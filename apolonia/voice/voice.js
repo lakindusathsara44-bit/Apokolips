@@ -234,7 +234,7 @@
 
   async function playGeminiSpeech(text) {
     if (!API_URL) throw new Error('Speech API is not configured.');
-    const response = await fetch(API_URL.replace(/\\/$/, '') + '/api/voice/speech', {
+    const response = await fetch(API_URL.replace(/\/$/, '') + '/api/voice/speech', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: String(text || '').slice(0, 4000) })
@@ -249,7 +249,7 @@
       const high = binary.charCodeAt(i * 2 + 1);
       pcm[i] = (high << 8) | low;
     }
-    const rateMatch = String(data.mimeType || '').match(/rate=(\\d+)/i);
+    const rateMatch = String(data.mimeType || '').match(/rate=(\d+)/i);
     const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) throw new Error('Web Audio is not supported.');
@@ -343,7 +343,7 @@
   function setLiveAvatarStatus(message, connected = false) {
     liveAvatarStatus.textContent = message;
     liveAvatarStatus.hidden = connected;
-    liveAvatarRetry.hidden = connected || (!message.includes('FAILED') && !message.includes('NOT CONFIGURED') && !message.includes('ERROR'));
+    liveAvatarRetry.hidden = connected || !/(FAILED|NOT CONFIGURED|ERROR|DISCONNECTED|CONNECTION LOST|TIMED OUT)/i.test(message);
     avatar.classList.toggle('live-avatar-active', connected);
     if (avatarMount) avatarMount.setAttribute('aria-hidden', String(connected));
   }
