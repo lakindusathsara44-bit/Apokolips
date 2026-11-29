@@ -84,5 +84,5 @@ export default async (request) => {
 export const config = {
   path: "/api/vision",
   method: ["POST", "OPTIONS"],
-  rateLimit: { action: "rate_limit", aggregateBy: "ip", windowSize: 60, windowLimit: 8 }
+  rateLimit: { action: "rate_limit", aggregateBy: ["ip", "domain"], windowSize: 60, windowLimit: 8 }
 };
