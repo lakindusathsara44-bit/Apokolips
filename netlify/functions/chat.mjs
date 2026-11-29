@@ -180,7 +180,7 @@ function offlineReply(message) {
 async function callGroq(apiKey, conversation, systemInstruction) {
   let response;
   try {
-    response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    response = await fetch("https://api.groq.com/openai/v1/responses", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${apiKey}`,
@@ -188,11 +188,9 @@ async function callGroq(apiKey, conversation, systemInstruction) {
       },
       body: JSON.stringify({
         model: "openai/gpt-oss-120b",
-        messages: [
-          { role: "system", content: systemInstruction },
-          ...conversation.map(({ role, content }) => ({ role, content }))
-        ],
-        max_completion_tokens: 2048,
+        instructions: systemInstruction,
+        input: conversation.map(({ role, content }) => ({ role, content })),
+        max_output_tokens: 2048,
         temperature: 0.3
       }),
       signal: AbortSignal.timeout(30000)
@@ -211,11 +209,17 @@ async function callGroq(apiKey, conversation, systemInstruction) {
     );
   }
 
-  const reply = data?.choices?.[0]?.message?.content;
-  if (typeof reply !== "string" || !reply.trim()) {
-    throw new ProviderError("groq", "empty_response", response.status);
-  }
-  return reply.trim();
+  const reply = typeof data?.output_text === "string"
+    ? data.output_text.trim()
+    : (data?.output || [])
+        .flatMap((item) => item.content || [])
+        .filter((item) => item.type === "output_text")
+        .map((item) => item.text || "")
+        .join("\n")
+        .trim();
+
+  if (!reply) throw new ProviderError("groq", "empty_response", response.status);
+  return reply;
 }
 
 async function callGemini(apiKey, conversation, systemInstruction) {
