@@ -8,11 +8,11 @@ This is an isolated Cloudflare Workers implementation of the existing Apolonia A
 | --- | --- | --- |
 | `POST /api/chat` | `src/handlers/chat.mjs` | Existing Groq → Gemini → OpenRouter → OpenAI fallback chain |
 | `POST /api/vision` | `src/handlers/vision.mjs` | Groq vision |
-| `POST /api/vision-test` | `src/handlers/vision-test.mjs` | Token-protected Hoppscotch smoke-test proxy to the same Groq vision handler |
+| `POST /api/vision-test` | `src/handlers/vision-test.mjs` | Token-protected browser smoke-test proxy to the same Groq vision handler |
 | `POST /api/realtime/session` | `src/handlers/realtime-session.mjs` | OpenAI Realtime client-secret creation |
 | `POST /api/voice/speech` | `src/handlers/voice-speech.mjs` | Gemini TTS |
 
-The handlers are ported from the current Netlify function sources. Provider request formats, prompts, response shapes, validation, and CORS allow-list are retained. The only runtime-specific change in the handlers is replacing `Netlify.env.get("NAME")` with Cloudflare's per-request `env.NAME` binding.
+The handlers are ported from the current Netlify function sources. Provider request formats, prompts, response shapes, validation, and the normal Vision CORS allow-list are retained. The only runtime-specific change in the handlers is replacing `Netlify.env.get("NAME")` with Cloudflare's per-request `env.NAME` binding.
 
 ## Safety boundary
 
@@ -33,6 +33,7 @@ npx --yes wrangler@4.36.0 secret put GEMINI_API_KEY
 npx --yes wrangler@4.36.0 secret put OPENROUTER_API_KEY
 npx --yes wrangler@4.36.0 secret put OPENAI_API_KEY
 npx --yes wrangler@4.36.0 secret put OPENAI_API_KEY_2
+npx --yes wrangler@4.36.0 secret put VISION_TEST_TOKEN
 ```
 
 If a provider is not configured, its existing fallback behaviour remains in effect. `GROQ_VISION_MODEL` is a non-secret variable already defined in `wrangler.jsonc`.
@@ -44,32 +45,32 @@ npx --yes wrangler@4.36.0 deploy --dry-run
 npx --yes wrangler@4.36.0 dev
 ```
 
-Use the local Worker URL to verify all four routes, preflight handling, allowed/disallowed origins, invalid payloads, provider fallbacks, and rate-limit responses. Never test with production API keys in a shared environment.
+Use the local Worker URL to verify all routes, preflight handling, allowed/disallowed origins, invalid payloads, provider fallbacks, and rate-limit responses. Never test with production API keys in a shared environment.
 
 ## Deployment and cutover (not performed by this PR)
 
 1. Deploy to the account's `workers.dev` hostname first.
-2. Add the five secrets in the Cloudflare Worker environment.
-3. Verify chat, vision, realtime token creation, Gemini speech, CORS, and per-route rate limits.
+2. Add the required provider secrets and the temporary Vision test token in the Cloudflare Worker environment.
+3. Verify chat, vision, realtime token creation, Gemini speech, CORS, and per-route rate limits. Gemini speech remains unavailable until its provider secret is configured.
 4. Only after explicit approval, attach an API custom domain such as `api.apokolips.xyz` and update the frontend API base URL in a separate, reviewed change.
 5. Keep the Netlify production backend available during the rollback window. Do not delete its project or secrets as part of this migration.
 
 ## Git-connected deployment trigger
 
-This branch is configured as the Cloudflare Workers Builds production branch. Cloudflare Workers Builds installs dependencies with `npm ci` when it detects a `package.json`; this isolated Worker intentionally uses `npx wrangler@4.36.0` without a package manifest so the build does not require a generated lockfile. A new commit on this branch should trigger a build/deployment; verify the result in Cloudflare Deployments before configuring secrets or testing the API.
+This branch is configured as the Cloudflare Workers Builds production branch. Cloudflare Workers Builds installs dependencies with `npm ci` when it detects a `package.json`; this isolated Worker intentionally uses `npx wrangler@4.36.0` without a package manifest so the build does not require a generated lockfile. A new commit on this branch should trigger a build/deployment; verify the result in Cloudflare Deployments before testing the API.
 
 ## Isolated Vision smoke test
 
 The normal `/api/vision` route keeps its strict Apokolips-origin allow-list. Do not add Hoppscotch or other test origins to that list.
 
-A separate `/api/vision-test` route is provided for manual testing from Hoppscotch. It accepts only the exact origin `https://hoppscotch.io`, requires a bearer token, and forwards the request internally to the normal Vision handler using the approved Apokolips origin. The test route has the same Cloudflare Vision rate limiter; keep this route temporary and remove it after verification if it is no longer needed.
+A separate `/api/vision-test` route is provided for manual browser testing. This isolated route allows browser-based API clients from different origins, but it still requires the bearer token, enforces a small request-size limit, and has a strict rate limit. It forwards the request internally to the normal Vision handler using the approved Apokolips origin. The wildcard CORS policy applies only to this temporary, token-protected test route; it does not weaken the normal Vision route. Remove this test route after verification if it is no longer needed.
 
-Before using the test route, add a Worker secret named `VISION_TEST_TOKEN` in Cloudflare. Generate a long, random value locally (at least 32 random bytes); do not commit it, put it in a Worker variable, or share it in chat. The secret must be configured on the deployed Worker.
+Before using the test route, configure a Worker secret named `VISION_TEST_TOKEN`. Use a long, random value (at least 32 random bytes); do not commit it, put it in a Worker variable, or share it in chat. The secret must be configured on the deployed Worker.
 
 In Hoppscotch, send:
 - Method: `POST`
 - URL: `https://apolonia-ai-worker.lakindus78.workers.dev/api/vision-test`
 - Headers: `Content-Type: application/json` and `Authorization: Bearer <your VISION_TEST_TOKEN>`
-- JSON body: `{"question":"Describe this image briefly.","image":"data:image/png;base64,<BASE64_IMAGE_DATA>" }`
+- JSON body: `{"question":"Describe this image briefly.","image":"data:image/png;base64,<BASE64_IMAGE_DATA>"}`
 
-A successful response returns `provider: "groq-vision"`. A `401` means the token is missing or does not match; `403` means the request did not originate from the allowed Hoppscotch origin. The route does not change the frontend API URL or the production Netlify backend.
+A successful response returns `provider: "groq-vision"` and the configured model. A `401` means the token is missing or does not match; a `413` means the image payload is too large; a `429` indicates rate limiting. For other errors, inspect the response body and Worker logs. The route does not change the frontend API URL or the production Netlify backend.
