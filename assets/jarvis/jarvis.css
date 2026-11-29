@@ -73,7 +73,7 @@
 
 
 /* LiveAvatar — Pose 1 video stage */
-#apo-jarvis-panel{grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+#apo-jarvis-panel{grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto}
 #apo-jarvis-panel .j-avatar-stage{position:relative;display:grid;place-items:center;height:clamp(132px,22vh,190px);min-height:120px;margin:10px 14px 0;overflow:hidden;border:1px solid rgba(120,181,255,.24);border-radius:14px;background:radial-gradient(circle at 50% 38%,rgba(36,91,151,.2),transparent 48%),#05080d;box-shadow:inset 0 0 28px rgba(39,113,190,.08)}
 #apo-jarvis-panel .j-avatar-video{display:block;width:100%;height:100%;object-fit:contain;background:#05080d}
 #apo-jarvis-panel .j-avatar-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;color:#8bd8ed;font-size:10px;font-weight:700;letter-spacing:1.5px;text-align:center;text-shadow:0 0 16px rgba(75,180,255,.45);pointer-events:none}
