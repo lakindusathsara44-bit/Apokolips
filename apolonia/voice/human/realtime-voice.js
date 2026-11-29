@@ -21,7 +21,8 @@ button.addEventListener('click',async()=>{
  try{
   if(window.ApoloniaVoice?.isActive())window.ApoloniaVoice.endConversation();
   say('Requesting a short-lived secure voice session…');
-  const tokenResponse=await fetch(apiBase+tokenPath,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({purpose:'apolonia-human-interaction-v2'})});
+  const context=window.ApoloniaMemorySync?.getContext?.()||{messages:window.ApoloniaVoice?.getRecentContext?.()||[]};
+  const tokenResponse=await fetch(apiBase+tokenPath,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context})});
   const tokenData=await tokenResponse.json().catch(()=>({}));if(!tokenResponse.ok)throw new Error(tokenData.error||'Realtime token endpoint is not configured (HTTP '+tokenResponse.status+').');
   const secret=tokenData.client_secret?.value||tokenData.value;if(!secret)throw new Error('Server did not return a short-lived client secret.');
   const model=tokenData.model||window.APOLONIA_REALTIME_MODEL||'gpt-realtime';
@@ -29,7 +30,7 @@ button.addEventListener('click',async()=>{
   pc.ontrack=e=>{remoteAudio.srcObject=e.streams[0];};
   mic=await navigator.mediaDevices.getUserMedia({audio:true,video:false});mic.getAudioTracks().forEach(track=>pc.addTrack(track,mic));
   channel=pc.createDataChannel('oai-events');
-  channel.addEventListener('open',()=>{button.textContent='End real-time voice';say('Real-time conversation connected. Speak naturally; interruptions are supported.');window.dispatchEvent(new CustomEvent('apolonia:state',{detail:{state:'listening'}}));});
+  channel.addEventListener('open',()=>{button.textContent='End real-time voice';say('Connected. Apolonia has your recent conversation context. Speak naturally.');window.dispatchEvent(new CustomEvent('apolonia:state',{detail:{state:'listening'}}));});
   channel.addEventListener('message',event=>{try{const data=JSON.parse(event.data);if(data.type==='input_audio_buffer.speech_started')window.dispatchEvent(new CustomEvent('apolonia:state',{detail:{state:'listening'}}));if(data.type==='response.created')window.dispatchEvent(new CustomEvent('apolonia:state',{detail:{state:'thinking'}}));if(data.type==='response.audio.delta'){window.dispatchEvent(new CustomEvent('apolonia:state',{detail:{state:'speaking'}}));window.dispatchEvent(new CustomEvent('apolonia:mouth',{detail:{open:.22+Math.random()*.48}}));}if(data.type==='response.done'){window.dispatchEvent(new CustomEvent('apolonia:mouth',{detail:{open:0}}));window.dispatchEvent(new CustomEvent('apolonia:state',{detail:{state:'listening'}}));}}catch(_){}});
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   const answer=await fetch('https://api.openai.com/v1/realtime/calls?model='+encodeURIComponent(model),{method:'POST',body:offer.sdp,headers:{Authorization:'Bearer '+secret,'Content-Type':'application/sdp'}});
