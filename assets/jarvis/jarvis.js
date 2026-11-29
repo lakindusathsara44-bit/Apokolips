@@ -334,7 +334,7 @@
         context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
         const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
         if (!blob) throw new Error('Could not convert this image.');
-        if (blob.size > 2_700_000) throw new Error('This image is still too large. Please choose a smaller image.');
+        if (blob.size > 2_650_000) throw new Error('This image is still too large. Please choose a smaller image.');
         return await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(String(reader.result || ''));
