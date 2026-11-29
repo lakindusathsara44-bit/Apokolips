@@ -85,12 +85,23 @@ Completed user speech transcripts and Apolonia's completed audio transcripts are
 - Serve the site over HTTPS.
 
 
-## Hybrid AI architecture (Groq + OpenAI Realtime)\n\n- **Text chat:** the existing `/api/chat` function now uses Groq's OpenAI-compatible Responses API first, then preserves its configured Gemini/OpenAI fallback chain for resilience. The app supplies bounded conversation history on every request because Groq Responses API stateful conversations are not yet supported. Conversation history continues to be supplied by the existing chat client; no memory schema or storage key is changed by this architecture update.\n- **Image vision:** `/api/vision` now uses Groq's OpenAI-compatible Responses API endpoint with the vision-capable `qwen/qwen3.8-27b` model by default. `GROQ_VISION_MODEL` can override the model. The endpoint accepts the existing single-image data URL contract and does not persist the image.\n- **Realtime voice:** `/api/realtime/session` remains on OpenAI Realtime. It mints a five-minute ephemeral client secret; the permanent OpenAI key stays server-side.\n- **Memory:** existing browser-local context (`apolonia:conversation-context:v1`) and the `ApoloniaMemorySync` bridge are preserved. Realtime receives bounded recent context through the existing server validation path. This remains same-browser memory, not cross-device account memory.\n- **Required server secrets:** `GROQ_API_KEY` for chat/vision (chat's existing fallbacks remain intact) and `OPENAI_API_KEY` for Realtime. Optional `GROQ_VISION_MODEL` selects another currently supported Groq vision model. Never commit secrets.\n- **Rollout:** merge and deploy the PR, then configure/verify the Groq secret in Netlify before testing `/api/vision`. Realtime continues to require the existing OpenAI secret.\n\n## External asset and API references
+## Hybrid AI architecture (Groq + OpenAI Realtime)
+
+- **Text chat:** the existing `/api/chat` function now uses Groq's OpenAI-compatible Responses API first, then preserves its configured Gemini/OpenAI fallback chain for resilience. The app supplies bounded conversation history on every request because Groq Responses API stateful conversations are not yet supported. Conversation history continues to be supplied by the existing chat client; no memory schema or storage key is changed by this architecture update.
+- **Image vision:** `/api/vision` now uses Groq's OpenAI-compatible Responses API endpoint with the vision-capable `qwen/qwen3.8-27b` model by default. `GROQ_VISION_MODEL` can override the model. The endpoint accepts the existing single-image data URL contract and does not persist the image.
+- **Realtime voice:** `/api/realtime/session` remains on OpenAI Realtime. It mints a five-minute ephemeral client secret; the permanent OpenAI key stays server-side.
+- **Memory:** existing browser-local context (`apolonia:conversation-context:v1`) and the `ApoloniaMemorySync` bridge are preserved. Realtime receives bounded recent context through the existing server validation path. This remains same-browser memory, not cross-device account memory.
+- **Required server secrets:** `GROQ_API_KEY` for chat/vision (chat's existing fallbacks remain intact) and `OPENAI_API_KEY` for Realtime. Optional `GROQ_VISION_MODEL` selects another currently supported Groq vision model. Never commit secrets.
+- **Rollout:** merge and deploy the PR, then configure/verify the Groq secret in Netlify before testing `/api/vision`. Realtime continues to require the existing OpenAI secret.
+
+## External asset and API references
 
 - Innerscene CC0 Amara model: https://www.innerscene.com/tools/library/3d-parts/amara-3d-person-standing-office-2a16c294
 - OpenAI Realtime WebRTC: https://developers.openai.com/api/docs/guides/voice-webrtc
 - OpenAI Realtime client secrets: https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create
-- Groq Responses API (beta; manual conversation history): https://console.groq.com/docs/responses-api\n- Groq vision: https://console.groq.com/docs/vision\n- Groq Responses API: https://console.groq.com/docs/responses-api
+- Groq Responses API (beta; manual conversation history): https://console.groq.com/docs/responses-api
+- Groq vision: https://console.groq.com/docs/vision
+- Groq Responses API: https://console.groq.com/docs/responses-api
 
 
 ## Verification status
