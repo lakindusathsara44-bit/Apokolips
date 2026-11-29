@@ -16,6 +16,26 @@
   let liveAvatarStartPromise = null;
   let liveAvatarStopPromise = null;
   const liveAvatarAudioElements = new Set();
+  let liveKitSDKPromise = null;
+
+  function loadLiveKitSDK() {
+    if (window.LivekitClient?.Room) return Promise.resolve(window.LivekitClient);
+    if (liveKitSDKPromise) return liveKitSDKPromise;
+    liveKitSDKPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/livekit-client@2.25.0/dist/livekit-client.umd.min.js';
+      script.async = true;
+      script.onload = () => window.LivekitClient?.Room
+        ? resolve(window.LivekitClient)
+        : reject(new Error('The LiveKit browser SDK did not initialize.'));
+      script.onerror = () => reject(new Error('Could not load the LiveKit browser SDK. Check your connection and retry.'));
+      document.head.append(script);
+    }).catch(error => {
+      liveKitSDKPromise = null;
+      throw error;
+    });
+    return liveKitSDKPromise;
+  }
   let sessionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'apo-' + Date.now();
   let lastTranscript = '';
   const CHAT_CONTEXT_KEY = 'apolonia:conversation-context:v1';
@@ -287,9 +307,9 @@
           sessionToken = data.session_token;
           liveAvatarSessionToken = sessionToken;
 
-          const livekit = window.LivekitClient;
+          const livekit = await loadLiveKitSDK();
           if (!livekit?.Room || !livekit?.RoomEvent || !livekit?.Track) {
-            throw new Error('The LiveKit browser SDK did not load. Refresh the page and try again.');
+            throw new Error('The LiveKit browser SDK did not initialize correctly.');
           }
           const { Room, RoomEvent, Track } = livekit;
           const room = new Room({ adaptiveStream: true, dynacast: true });
