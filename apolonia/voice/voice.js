@@ -1,9 +1,36 @@
 (() => {
   'use strict';
   const API_URL = window.APOKOLIPS_APOLONIA_API || '';
+  const LIVEAVATAR_API_URL = window.APOKOLIPS_LIVEAVATAR_API || '';
+  let liveAvatarRoom = null;
+  let liveAvatarSessionToken = '';
+  let liveAvatarSocket = null;
+  let liveAvatarKeepAliveTimer = null;
+  let liveAvatarStartPromise = null;
+  let liveAvatarStopPromise = null;
+  const liveAvatarAudioElements = new Set();
+  let liveKitSDKPromise = null;
   const sessionId = window.crypto && typeof window.crypto.randomUUID === 'function' ? window.crypto.randomUUID() : 'apolonia-' + Date.now();
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const avatar = document.getElementById('globeWrap');
+  const avatarMount = document.getElementById('avatarMount');
+  const liveAvatarVideo = document.createElement('video');
+  liveAvatarVideo.className = 'live-avatar-video';
+  liveAvatarVideo.autoplay = true;
+  liveAvatarVideo.playsInline = true;
+  liveAvatarVideo.muted = true;
+  liveAvatarVideo.hidden = true;
+  liveAvatarVideo.setAttribute('aria-label', 'APOLONIA LiveAvatar video');
+  const liveAvatarStatus = document.createElement('div');
+  liveAvatarStatus.className = 'live-avatar-status';
+  liveAvatarStatus.textContent = 'LIVE AVATAR · READY';
+  const liveAvatarRetry = document.createElement('button');
+  liveAvatarRetry.className = 'live-avatar-retry';
+  liveAvatarRetry.type = 'button';
+  liveAvatarRetry.textContent = 'RETRY AVATAR';
+  liveAvatarRetry.hidden = true;
+  avatar.append(liveAvatarVideo, liveAvatarStatus, liveAvatarRetry);
+  liveAvatarRetry.addEventListener('click', () => { void startLiveAvatar(); });
   const statusLine = document.getElementById('statusLine');
   const readout = document.getElementById('phonemeReadout');
   const hint = document.getElementById('controlHint');
@@ -36,6 +63,25 @@
     } catch (_) {}
   }
   let phonemeTimer = 0;
+
+  function loadLiveKitSDK() {
+    if (window.LivekitClient?.Room) return Promise.resolve(window.LivekitClient);
+    if (liveKitSDKPromise) return liveKitSDKPromise;
+    liveKitSDKPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/livekit-client@2.25.0/dist/livekit-client.umd.min.js';
+      script.async = true;
+      script.onload = () => window.LivekitClient?.Room
+        ? resolve(window.LivekitClient)
+        : reject(new Error('The LiveKit browser SDK did not initialize.'));
+      script.onerror = () => reject(new Error('Could not load the LiveKit browser SDK. Check your connection and retry.'));
+      document.head.append(script);
+    }).catch(error => {
+      liveKitSDKPromise = null;
+      throw error;
+    });
+    return liveKitSDKPromise;
+  }
 
   function emit(name, detail = {}) {
     window.dispatchEvent(new CustomEvent('apolonia:' + name, { detail }));
@@ -130,6 +176,7 @@
       recognition.onerror = event => {
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           active = false;
+          void stopLiveAvatar();
           updateControls();
           setState('idle', 'Microphone permission was denied.', 'Allow microphone access in your browser settings.');
         } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
@@ -293,6 +340,201 @@
     muteButton.setAttribute('aria-label', muted ? 'Resume microphone' : 'Pause microphone');
   }
 
+  function setLiveAvatarStatus(message, connected = false) {
+    liveAvatarStatus.textContent = message;
+    liveAvatarStatus.hidden = connected;
+    liveAvatarRetry.hidden = connected || (!message.includes('FAILED') && !message.includes('NOT CONFIGURED') && !message.includes('ERROR'));
+    avatar.classList.toggle('live-avatar-active', connected);
+    if (avatarMount) avatarMount.setAttribute('aria-hidden', String(connected));
+  }
+
+  async function startLiveAvatar() {
+    if (!LIVEAVATAR_API_URL) {
+      setLiveAvatarStatus('LIVE AVATAR NOT CONFIGURED');
+      return;
+    }
+    if (liveAvatarStopPromise) await liveAvatarStopPromise;
+    if (liveAvatarRoom) return;
+    if (liveAvatarStartPromise) return liveAvatarStartPromise;
+
+    setLiveAvatarStatus('CONNECTING TO LIVE AVATAR…');
+    liveAvatarStartPromise = (async () => {
+      let sessionToken = '';
+      try {
+        const response = await fetch(LIVEAVATAR_API_URL.replace(/\/$/, '') + '/api/liveavatar/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}'
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'LiveAvatar returned ' + response.status);
+        if (!data.livekit_url || !data.livekit_client_token || !data.session_token) {
+          throw new Error('LiveAvatar returned incomplete connection details.');
+        }
+        sessionToken = data.session_token;
+        liveAvatarSessionToken = sessionToken;
+
+        if (data.ws_url) {
+          const socket = new WebSocket(data.ws_url);
+          liveAvatarSocket = socket;
+          socket.addEventListener('message', event => {
+            let message;
+            try { message = JSON.parse(event.data); } catch (_) { return; }
+            if (message?.type === 'session.state_updated' && message.state === 'connected' && !liveAvatarKeepAliveTimer) {
+              liveAvatarKeepAliveTimer = window.setInterval(() => {
+                if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'session.keep_alive' }));
+              }, 120000);
+            }
+          });
+          socket.addEventListener('close', () => {
+            if (liveAvatarSocket === socket) {
+              liveAvatarSocket = null;
+              if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
+              liveAvatarKeepAliveTimer = null;
+            }
+          });
+          await new Promise((resolve, reject) => {
+            const timeout = window.setTimeout(() => {
+              socket.close();
+              reject(new Error('LiveAvatar control connection timed out.'));
+            }, 12000);
+            socket.addEventListener('open', () => { window.clearTimeout(timeout); resolve(); }, { once: true });
+            socket.addEventListener('error', () => {
+              window.clearTimeout(timeout);
+              reject(new Error('LiveAvatar control connection could not be opened.'));
+            }, { once: true });
+          });
+        }
+
+        const livekit = await loadLiveKitSDK();
+        if (!livekit?.Room || !livekit?.RoomEvent || !livekit?.Track) {
+          throw new Error('The LiveKit browser SDK did not initialize correctly.');
+        }
+        const { Room, RoomEvent, Track } = livekit;
+        const room = new Room({ adaptiveStream: true, dynacast: true });
+        liveAvatarRoom = room;
+
+        room.on(RoomEvent.TrackSubscribed, track => {
+          if (track.kind === Track.Kind.Video) {
+            track.attach(liveAvatarVideo);
+            liveAvatarVideo.hidden = false;
+            setLiveAvatarStatus('', true);
+            liveAvatarVideo.play().catch(() => {});
+          } else if (track.kind === Track.Kind.Audio) {
+            const audio = track.attach();
+            audio.autoplay = true;
+            audio.style.display = 'none';
+            liveAvatarAudioElements.add(audio);
+            document.body.append(audio);
+          }
+        });
+        room.on(RoomEvent.TrackUnsubscribed, track => {
+          if (track.kind === Track.Kind.Video) {
+            track.detach(liveAvatarVideo);
+            liveAvatarVideo.hidden = true;
+            setLiveAvatarStatus('LIVE AVATAR VIDEO DISCONNECTED');
+          } else {
+            track.detach().forEach(element => {
+              liveAvatarAudioElements.delete(element);
+              element.remove();
+            });
+          }
+        });
+        room.on(RoomEvent.Disconnected, () => {
+          if (liveAvatarRoom !== room) return;
+          liveAvatarRoom = null;
+          liveAvatarVideo.hidden = true;
+          setLiveAvatarStatus('LIVE AVATAR CONNECTION LOST');
+        });
+
+        await room.connect(data.livekit_url, data.livekit_client_token);
+        room.remoteParticipants.forEach(participant => {
+          participant.trackPublications.forEach(publication => {
+            if (!publication.track) return;
+            if (publication.track.kind === Track.Kind.Video) {
+              publication.track.attach(liveAvatarVideo);
+              liveAvatarVideo.hidden = false;
+              setLiveAvatarStatus('', true);
+            } else if (publication.track.kind === Track.Kind.Audio) {
+              const audio = publication.track.attach();
+              audio.autoplay = true;
+              audio.style.display = 'none';
+              liveAvatarAudioElements.add(audio);
+              document.body.append(audio);
+            }
+          });
+        });
+        if (liveAvatarVideo.hidden) setLiveAvatarStatus('LIVE AVATAR CONNECTED · WAITING FOR VIDEO');
+      } catch (error) {
+        if (liveAvatarRoom) {
+          const room = liveAvatarRoom;
+          liveAvatarRoom = null;
+          try { await room.disconnect(); } catch (_) {}
+        }
+        if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
+        liveAvatarKeepAliveTimer = null;
+        if (liveAvatarSocket) {
+          try { liveAvatarSocket.close(); } catch (_) {}
+          liveAvatarSocket = null;
+        }
+        liveAvatarAudioElements.forEach(audio => { try { audio.pause(); audio.remove(); } catch (_) {} });
+        liveAvatarAudioElements.clear();
+        const token = liveAvatarSessionToken || sessionToken;
+        liveAvatarSessionToken = '';
+        if (token) {
+          fetch(LIVEAVATAR_API_URL.replace(/\/$/, '') + '/api/liveavatar/stop', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_token: token })
+          }).catch(() => {});
+        }
+        liveAvatarVideo.hidden = true;
+        setLiveAvatarStatus('LIVE AVATAR FAILED · ' + (error?.message || 'CONNECTION ERROR'));
+        console.warn('APOLONIA LiveAvatar connection failed:', error?.message || error);
+      }
+    })().finally(() => { liveAvatarStartPromise = null; });
+    return liveAvatarStartPromise;
+  }
+
+  async function stopLiveAvatar() {
+    if (liveAvatarStopPromise) return liveAvatarStopPromise;
+    liveAvatarStopPromise = (async () => {
+      if (liveAvatarStartPromise) {
+        try { await liveAvatarStartPromise; } catch (_) {}
+      }
+      const room = liveAvatarRoom;
+      const token = liveAvatarSessionToken;
+      liveAvatarRoom = null;
+      liveAvatarSessionToken = '';
+      if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
+      liveAvatarKeepAliveTimer = null;
+      if (liveAvatarSocket) {
+        try { liveAvatarSocket.close(); } catch (_) {}
+        liveAvatarSocket = null;
+      }
+      if (room) { try { await room.disconnect(); } catch (_) {} }
+      liveAvatarAudioElements.forEach(audio => {
+        try { audio.pause(); audio.srcObject = null; audio.remove(); } catch (_) {}
+      });
+      liveAvatarAudioElements.clear();
+      if (token && LIVEAVATAR_API_URL) {
+        try {
+          await fetch(LIVEAVATAR_API_URL.replace(/\/$/, '') + '/api/liveavatar/stop', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_token: token }),
+            keepalive: true
+          });
+        } catch (_) {}
+      }
+      liveAvatarVideo.pause();
+      liveAvatarVideo.srcObject = null;
+      liveAvatarVideo.hidden = true;
+      setLiveAvatarStatus('LIVE AVATAR · READY');
+    })().finally(() => { liveAvatarStopPromise = null; });
+    return liveAvatarStopPromise;
+  }
+
   function startConversation() {
     if (!SpeechRecognition) {
       setState('idle', 'This browser does not support voice recognition.', 'Open APOLONIA Voice in Chrome for the best experience.');
@@ -302,6 +544,7 @@
     muted = false;
     updateControls();
     startRecognition();
+    void startLiveAvatar();
   }
 
   function endConversation() {
@@ -309,6 +552,7 @@
     muted = false;
     processing = false;
     speaking = false;
+    void stopLiveAvatar();
     if (recognition) {
       try { recognition.stop(); } catch (_) {}
       recognition = null;
@@ -339,6 +583,7 @@
   endButton.addEventListener('click', endConversation);
   muteButton.addEventListener('click', toggleMute);
   window.addEventListener('pagehide', () => {
+    void stopLiveAvatar();
     active = false;
     if (recognition) {
       try { recognition.stop(); } catch (_) {}
