@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./voice.css?v=20261130-liveavatar-voice2">
+  <link rel="stylesheet" href="./voice.css?v=20261130-avatar-respect-ui1">
   <script>
     window.APOKOLIPS_APOLONIA_API='https://apolonia-ai-worker.lakindus78.workers.dev';
     window.APOKOLIPS_LIVEAVATAR_API='https://apolonia-ai-worker.lakindus78.workers.dev';
@@ -33,14 +33,13 @@
     </header>
 
     <section class="stage" aria-label="APOLONIA voice assistant">
-      <div class="ambient ambient-one" aria-hidden="true"></div>
-      <div class="ambient ambient-two" aria-hidden="true"></div>
-
-      <div class="avatar-column">
+            <div class="avatar-column">
         <div class="avatar-wrap" id="globeWrap" data-state="idle">
-          <div id="avatarMount" class="avatar-mount" role="img" aria-label="APOLONIA animated humanoid robot"></div>
-          <div class="avatar-caption">APOLONIA <span>• HUMAN INTERACTION 2.0</span></div>
-          <div class="human-model-status" id="humanModelStatus" role="status">2D companion active · 3D model can be connected</div>
+          <div class="avatar-scene" id="avatarScene">
+            <div id="avatarMount" class="avatar-mount" role="img" aria-label="APOLONIA companion avatar"></div>
+          </div>
+          <div class="avatar-caption">APOLONIA <span>• LIVE PRESENCE</span></div>
+          <div class="human-model-status" id="humanModelStatus" role="status">Preparing APOLONIA’s presence…</div>
         </div>
       </div>
 
