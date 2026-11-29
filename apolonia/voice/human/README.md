@@ -42,7 +42,7 @@ Both routes restrict browser origins to the Apokolips / Constantine origins and 
 
 ## Memory synchronization
 
-The voice page keeps up to eight recent user/assistant turns in local browser storage under apolonia:conversation-context:v1 and sends them to /api/realtime/session. The page includes a Clear saved context control. The server sanitizes the payload and places it inside an explicitly untrusted conversation-context section of the Realtime session instructions. It never accepts client-supplied system instructions. The main text-chat UI can synchronize its history by calling window.ApoloniaMemorySync.setContext({ summary, messages }) before opening the voice page.
+The voice page keeps up to eight recent user/assistant turns in local browser storage under apolonia:conversation-context:v1, records completed Realtime audio transcripts, and sends recent context to /api/realtime/session. The page includes a Clear saved context control. The server sanitizes the payload and places it inside an explicitly untrusted conversation-context section of the Realtime session instructions. It never accepts client-supplied system instructions. The main text-chat UI can synchronize its history by calling window.ApoloniaMemorySync.setContext({ summary, messages }) before opening the voice page.
 
 The bridge exposes window.ApoloniaMemorySync.setContext({ summary, messages }) and getContext(). The Apokolips text-chat UI can call setContext with its existing conversation history before opening the voice page. The current legacy voice page automatically supplies its own in-memory recent turns. This is context hand-off, not a permanent cross-device memory database; persistent cross-device memory requires authenticated user identity and a protected database.
 
