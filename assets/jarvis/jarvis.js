@@ -164,7 +164,7 @@
     const brand = make('div', { className: 'j-brand' });
     brand.append(make('span', { className: 'j-brand-orb', 'aria-hidden': 'true' }, '◈'));
     const brandText = make('div');
-    brandText.append(make('strong', {}, 'APOLONIA AI'), make('small', {}, 'APOKOLIPS INTELLIGENCE'));
+    brandText.append(make('strong', {}, 'APOLONIA AI'), make('small', {}, 'PERSONAL COMPANION · TEXT'));
     brand.append(brandText);
     const close = make('button', { className: 'j-close', type: 'button', 'aria-label': 'Hide APOLONIA AI' }, '×');
     const viewControls = make('div', { className: 'j-view-controls', 'aria-label': 'Display options' });
@@ -198,7 +198,7 @@
 
     const body = make('div', { className: 'j-body', 'aria-live': 'polite' });
     const welcome = make('div', { className: 'j-welcome' });
-    welcome.append(make('h2', {}, 'At your service.'), make('p', {}, 'I am ready when you are. Start voice listening and say “Hey Apolonia”, or type a message below.'));
+    welcome.append(make('h2', {}, 'A quieter space to think.'), make('p', {}, 'I’m here whenever you need a hand. Write naturally, or open Voice when you’d like a live conversation with APOLONIA.'));
     body.append(welcome);
 
     const compose = make('form', { className: 'j-compose' });
