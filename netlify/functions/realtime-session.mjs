@@ -52,6 +52,8 @@ export default async (request, context) => {
     "Vary": "Origin"
   }});
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 18_000) return json({ error: "Conversation context is too large." }, 413, origin);
 
   let payload;
   try { payload = await request.json(); }
@@ -70,11 +72,20 @@ export default async (request, context) => {
   if (!apiKey) return json({ error: "Realtime voice is not configured on the server." }, 503, origin);
 
   const clientIp = context?.ip || request.headers.get("x-nf-client-connection-ip") || "";
-  const salt = Netlify.env.get("APOLONIA_SAFETY_SALT");
-  const safetyIdentifier = clientIp && salt
-    ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + clientIp))))
-        .map(byte => byte.toString(16).padStart(2, "0")).join("")
-    : "";
+  let safetyIdentifier = "";
+  if (clientIp && globalThis.crypto?.subtle) {
+    try {
+      const encoder = new TextEncoder();
+      const hmacKey = await crypto.subtle.importKey(
+        "raw", encoder.encode(apiKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+      );
+      const digest = await crypto.subtle.sign("HMAC", hmacKey, encoder.encode(clientIp));
+      safetyIdentifier = Array.from(new Uint8Array(digest))
+        .map(byte => byte.toString(16).padStart(2, "0")).join("");
+    } catch {
+      safetyIdentifier = "";
+    }
+  }
 
   let upstream;
   try {
