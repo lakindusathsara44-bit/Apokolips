@@ -214,3 +214,22 @@ button:disabled{opacity:.35;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+
+/* APOLONIA HUMAN INTERACTION 2.0 - additive controls */
+.human-model-status{position:absolute;top:2%;left:50%;transform:translateX(-50%);z-index:4;max-width:90%;padding:7px 11px;border:1px solid rgba(125,185,255,.18);border-radius:20px;background:rgba(4,12,24,.72);color:#9ebbd8;font:8px "DM Mono",monospace;letter-spacing:.6px;text-align:center;white-space:nowrap}
+.avatar-mount{position:relative}
+#apoloniaHumanCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:4;display:block;pointer-events:none}
+.human-tools{width:100%;display:grid;gap:10px}
+.human-tool-row{display:flex;flex-wrap:wrap;gap:8px}
+.human-tool-button,.camera-panel button{border:1px solid rgba(125,185,255,.24);border-radius:999px;padding:10px 13px;background:rgba(12,30,51,.86);color:#dceeff;font:10px "DM Mono",monospace;letter-spacing:.3px;cursor:pointer;transition:border-color .2s,background .2s}
+.human-tool-button:hover:not(:disabled),.camera-panel button:hover:not(:disabled){border-color:var(--cyan);background:rgba(17,54,77,.9)}
+.human-tool-button:disabled,.camera-panel button:disabled{opacity:.4;cursor:not-allowed}
+.human-tool-note{margin:0;color:#829ab5;font-size:10px;line-height:1.5}
+.camera-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(4,12,24,.82)}
+.camera-panel[hidden]{display:none}
+.camera-panel video{width:100%;max-height:220px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#02060d}
+.camera-panel-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.camera-panel-actions span{color:#a9c4df;font:9px "DM Mono",monospace}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 20px 24px}.avatar-wrap{width:min(52vh,78vw,460px);height:min(52vh,78vw,460px);min-height:270px}.assistant-column{max-width:720px;margin:0 auto}.assistant-copy{text-align:center}.human-tool-row{justify-content:center}.human-tool-note{text-align:center}}
+@media(max-width:600px){.human-model-status{font-size:7px;top:0}.human-tool-button{padding:9px 11px;font-size:9px}.camera-panel-actions{justify-content:center}}
