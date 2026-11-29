@@ -26,12 +26,12 @@ The handlers are ported from the current Netlify function sources. Provider requ
 From this directory, authenticate with Wrangler and add secrets interactively:
 
 ```sh
-npx wrangler login
-npx wrangler secret put GROQ_API_KEY
-npx wrangler secret put GEMINI_API_KEY
-npx wrangler secret put OPENROUTER_API_KEY
-npx wrangler secret put OPENAI_API_KEY
-npx wrangler secret put OPENAI_API_KEY_2
+npx --yes wrangler@4.36.0 login
+npx --yes wrangler@4.36.0 secret put GROQ_API_KEY
+npx --yes wrangler@4.36.0 secret put GEMINI_API_KEY
+npx --yes wrangler@4.36.0 secret put OPENROUTER_API_KEY
+npx --yes wrangler@4.36.0 secret put OPENAI_API_KEY
+npx --yes wrangler@4.36.0 secret put OPENAI_API_KEY_2
 ```
 
 If a provider is not configured, its existing fallback behaviour remains in effect. `GROQ_VISION_MODEL` is a non-secret variable already defined in `wrangler.jsonc`.
@@ -39,9 +39,8 @@ If a provider is not configured, its existing fallback behaviour remains in effe
 ## Local validation
 
 ```sh
-npm install
-npm run check
-npm run dev
+npx --yes wrangler@4.36.0 deploy --dry-run
+npx --yes wrangler@4.36.0 dev
 ```
 
 Use the local Worker URL to verify all four routes, preflight handling, allowed/disallowed origins, invalid payloads, provider fallbacks, and rate-limit responses. Never test with production API keys in a shared environment.
@@ -56,4 +55,4 @@ Use the local Worker URL to verify all four routes, preflight handling, allowed/
 
 ## Git-connected deployment trigger
 
-This branch is configured as the Cloudflare Workers Builds production branch. A new commit on this branch should trigger a build/deployment; verify the resulting build in the Cloudflare Deployments view before proceeding with secrets or API testing.
+This branch is configured as the Cloudflare Workers Builds production branch. Cloudflare Workers Builds installs dependencies with `npm ci` when it detects a `package.json`; this isolated Worker intentionally uses `npx wrangler@4.36.0` without a package manifest so the build does not require a generated lockfile. A new commit on this branch should trigger a build/deployment; verify the result in Cloudflare Deployments before configuring secrets or testing the API.
