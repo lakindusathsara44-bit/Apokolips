@@ -316,7 +316,7 @@
       item.append(button);
     }
     async function imageToDataUrl(file) {
-      if (!file || !/^image\\/(jpeg|png|webp)$/i.test(file.type)) {
+      if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) {
         throw new Error('Choose a JPEG, PNG or WEBP image.');
       }
       if (typeof createImageBitmap !== 'function') {
@@ -353,7 +353,7 @@
         return;
       }
       const cleanQuestion = question.trim() || 'Describe what you can see in this image.';
-      const userText = '📷 ' + file.name + (question.trim() ? '\\n' + question.trim() : '');
+      const userText = '📷 ' + file.name + (question.trim() ? '\n' + question.trim() : '');
       addMessage(userText, 'user');
       chatHistory.push({ role: 'user', content: userText });
       persistChatHistory();
@@ -362,7 +362,7 @@
       setStatus('ANALYZING IMAGE…', true);
       try {
         const image = await imageToDataUrl(file);
-        const response = await fetch(VISION_API_URL.replace(/\\/$/, '') + '/api/vision', {
+        const response = await fetch(VISION_API_URL.replace(/\/$/, '') + '/api/vision', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ question: cleanQuestion, image })
