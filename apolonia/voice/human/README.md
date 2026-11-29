@@ -35,10 +35,10 @@ Keep the provider's license and attribution record with the asset.
 ## Backend routes added in this branch
 
 The Netlify Functions in netlify/functions provide:
-- /api/vision — accepts one user-captured JPEG/PNG/WEBP image, sends it to a vision-capable OpenAI model with store:false, returns a short description, and does not save the image.
+- /api/vision — accepts one user-captured JPEG/PNG/WEBP image, sends it to Groq's vision-capable Qwen model, returns a short description, and does not save the image.
 - /api/realtime/session — validates and bounds conversation context, creates a GA Realtime client secret with a 5-minute expiry, and returns only the short-lived secret. The permanent API key remains in Netlify environment variables.
 
-Both routes restrict browser origins to the Apokolips / Constantine origins and apply per-IP rate limits. They require OPENAI_API_KEY (already configured on the apolonia-ai-api Netlify project). The API project must deploy this branch's netlify/functions files before the routes become live.
+Both routes restrict browser origins to the Apokolips / Constantine origins and apply per-IP rate limits. The vision route requires GROQ_API_KEY. The Realtime route requires OPENAI_API_KEY. Keep both keys in Netlify environment variables only. The API project must deploy this branch's netlify/functions files before the routes become live.
 
 ## Memory synchronization
 
@@ -50,7 +50,7 @@ The bridge exposes window.ApoloniaMemorySync.setContext({ summary, messages }) a
 
 Configure window.APOLONIA_VISION_PATH if the route differs from /api/vision.
 
-The browser sends one JPEG data URL only after explicit user action. The server route must validate origin, payload size and MIME type, forward the image to a vision-capable model, and return JSON with a reply string (or description string). Do not store image payloads by default. Do not create a continuous camera upload loop.
+The browser sends one JPEG data URL only after explicit user action. The server route must validate origin, payload size and MIME type, forward the image to Groq's vision-capable model, and return JSON with a reply string (or description string). Do not store image payloads by default. Do not create a continuous camera upload loop.
 
 ## Realtime voice backend contract
 
@@ -85,12 +85,12 @@ Completed user speech transcripts and Apolonia's completed audio transcripts are
 - Serve the site over HTTPS.
 
 
-## External asset and API references
+## Hybrid AI architecture (Groq + OpenAI Realtime)\n\n- **Text chat:** the existing `/api/chat` function already tries Groq first, then preserves its configured Gemini/OpenAI fallback chain for resilience. Conversation history continues to be supplied by the existing chat client; no memory schema or storage key is changed by this architecture update.\n- **Image vision:** `/api/vision` now uses Groq's OpenAI-compatible Chat Completions endpoint with the vision-capable `qwen/qwen3.8-27b` model by default. `GROQ_VISION_MODEL` can override the model. The endpoint accepts the existing single-image data URL contract and does not persist the image.\n- **Realtime voice:** `/api/realtime/session` remains on OpenAI Realtime. It mints a five-minute ephemeral client secret; the permanent OpenAI key stays server-side.\n- **Memory:** existing browser-local context (`apolonia:conversation-context:v1`) and the `ApoloniaMemorySync` bridge are preserved. Realtime receives bounded recent context through the existing server validation path. This remains same-browser memory, not cross-device account memory.\n- **Required server secrets:** `GROQ_API_KEY` for chat/vision (chat's existing fallbacks remain intact) and `OPENAI_API_KEY` for Realtime. Optional `GROQ_VISION_MODEL` selects another currently supported Groq vision model. Never commit secrets.\n- **Rollout:** merge and deploy the PR, then configure/verify the Groq secret in Netlify before testing `/api/vision`. Realtime continues to require the existing OpenAI secret.\n\n## External asset and API references
 
 - Innerscene CC0 Amara model: https://www.innerscene.com/tools/library/3d-parts/amara-3d-person-standing-office-2a16c294
 - OpenAI Realtime WebRTC: https://developers.openai.com/api/docs/guides/voice-webrtc
 - OpenAI Realtime client secrets: https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create
-- OpenAI image input: https://developers.openai.com/api/docs/guides/images-vision
+- Groq vision: https://console.groq.com/docs/vision\n- Groq Responses API: https://console.groq.com/docs/responses-api
 
 
 ## Verification status
