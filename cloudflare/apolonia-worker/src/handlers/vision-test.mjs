@@ -1,13 +1,13 @@
 import vision from "./vision.mjs";
 
-const TEST_ORIGIN = "https://hoppscotch.io";
 const PRODUCTION_ORIGIN = "https://apokolips.xyz";
 
+// This isolated, token-protected test route allows browser-based API clients
+// from any origin. The normal /api/vision route keeps its strict allow-list.
 const cors = {
-  "Access-Control-Allow-Origin": TEST_ORIGIN,
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  "Vary": "Origin"
+  "Access-Control-Allow-Headers": "Content-Type, Authorization"
 };
 
 const json = (payload, status) => new Response(JSON.stringify(payload), {
@@ -20,8 +20,6 @@ const json = (payload, status) => new Response(JSON.stringify(payload), {
 });
 
 export default async (request, env, context) => {
-  const origin = request.headers.get("Origin") || "";
-  if (origin !== TEST_ORIGIN) return json({ error: "Test client origin not allowed." }, 403);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
 
@@ -45,10 +43,10 @@ export default async (request, env, context) => {
 
   const response = await vision(forwarded, env, context);
   const responseHeaders = new Headers(response.headers);
-  responseHeaders.set("Access-Control-Allow-Origin", TEST_ORIGIN);
+  responseHeaders.set("Access-Control-Allow-Origin", "*");
   responseHeaders.set("Access-Control-Allow-Methods", "POST, OPTIONS");
   responseHeaders.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  responseHeaders.set("Vary", "Origin");
+  responseHeaders.delete("Vary");
   responseHeaders.set("Cache-Control", "no-store");
   return new Response(response.body, { status: response.status, headers: responseHeaders });
 };
