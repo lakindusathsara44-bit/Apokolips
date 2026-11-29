@@ -221,7 +221,7 @@
     await context.close().catch(() => {});
   }
 
-  function speakReply(markdown) {
+  async function speakReply(markdown) {
     const text = speechText(markdown);
     if (!text) {
       setState('idle', 'There is no speech text to play.', 'Try asking APOLONIA again.');
