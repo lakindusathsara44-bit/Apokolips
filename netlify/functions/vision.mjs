@@ -22,16 +22,13 @@ const json = (payload, status, headers) => new Response(JSON.stringify(payload),
 });
 
 function extractReply(data) {
-  const direct = data?.choices?.[0]?.message?.content;
-  if (typeof direct === "string") return direct.trim();
-  if (Array.isArray(direct)) {
-    return direct
-      .filter((part) => typeof part?.text === "string")
-      .map((part) => part.text)
-      .join("\n")
-      .trim();
-  }
-  return "";
+  if (typeof data?.output_text === "string") return data.output_text.trim();
+  return (data?.output || [])
+    .flatMap((item) => item.content || [])
+    .filter((item) => item.type === "output_text")
+    .map((item) => item.text || "")
+    .join("\n")
+    .trim();
 }
 
 export default async (request) => {
@@ -72,7 +69,7 @@ export default async (request) => {
 
   let upstream;
   try {
-    upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    upstream = await fetch("https://api.groq.com/openai/v1/responses", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -80,22 +77,16 @@ export default async (request) => {
       },
       body: JSON.stringify({
         model,
-        messages: [
-          {
-            role: "system",
-            content: "You are APOLONIA AI. Describe only visible, relevant details in the supplied image. Answer the user's question if one is supplied. Do not identify a person or infer sensitive traits. Be clear about uncertainty. Reply in the language of the question."
-          },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: question },
-              { type: "image_url", image_url: { url: image } }
-            ]
-          }
-        ],
-        max_completion_tokens: 700,
-        temperature: 0.2,
-        stream: false
+        instructions: "You are APOLONIA AI. Describe only visible, relevant details in the supplied image. Answer the user's question if one is supplied. Do not identify a person or infer sensitive traits. Be clear about uncertainty. Reply in the language of the question.",
+        input: [{
+          role: "user",
+          content: [
+            { type: "input_text", text: question },
+            { type: "input_image", detail: "auto", image_url: image }
+          ]
+        }],
+        max_output_tokens: 700,
+        temperature: 0.2
       }),
       signal: AbortSignal.timeout(30000)
     });
