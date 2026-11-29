@@ -14,6 +14,7 @@
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const avatar = document.getElementById('globeWrap');
   const avatarMount = document.getElementById('avatarMount');
+  const avatarScene = document.getElementById('avatarScene') || avatar;
   const liveAvatarVideo = document.createElement('video');
   liveAvatarVideo.className = 'live-avatar-video';
   liveAvatarVideo.autoplay = true;
@@ -29,7 +30,8 @@
   liveAvatarRetry.type = 'button';
   liveAvatarRetry.textContent = 'RETRY AVATAR';
   liveAvatarRetry.hidden = true;
-  avatar.append(liveAvatarVideo, liveAvatarStatus, liveAvatarRetry);
+  avatarScene.append(liveAvatarVideo);
+  avatar.append(liveAvatarStatus, liveAvatarRetry);
   liveAvatarRetry.addEventListener('click', () => { void startLiveAvatar(); });
   const statusLine = document.getElementById('statusLine');
   const readout = document.getElementById('phonemeReadout');
