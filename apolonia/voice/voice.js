@@ -18,6 +18,23 @@
   let processing = false;
   let speaking = false;
   let history = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem('apolonia:conversation-context:v1') || 'null');
+    if (Array.isArray(saved?.messages)) {
+      history = saved.messages.slice(-8).filter(item =>
+        item && ['user', 'assistant'].includes(item.role) &&
+        typeof item.content === 'string'
+      ).map(item => ({ role: item.role, content: item.content.slice(0, 900) }));
+    }
+  } catch (_) {}
+  function persistHistory() {
+    try {
+      localStorage.setItem('apolonia:conversation-context:v1', JSON.stringify({
+        summary: '',
+        messages: history.slice(-8)
+      }));
+    } catch (_) {}
+  }
   let phonemeTimer = 0;
 
   function emit(name, detail = {}) {
@@ -135,6 +152,7 @@
       try { recognition.stop(); } catch (_) {}
     }
     history.push({ role: 'user', content: message });
+    persistHistory();
     if (turnCommand(message)) {
       processing = false;
       setState('listening', 'Turning ' + (message.toLowerCase().includes('left') ? 'left' : message.toLowerCase().includes('right') ? 'right' : 'to the front') + '.', 'You can give another direction.');
@@ -156,7 +174,8 @@
       const reply = String(data.reply || '').trim();
       if (!reply) throw new Error('APOLONIA returned an empty reply.');
       history.push({ role: 'assistant', content: reply });
-      history = history.slice(-12);
+      history = history.slice(-8);
+      persistHistory();
       processing = false;
       speakReply(reply);
     } catch (error) {
