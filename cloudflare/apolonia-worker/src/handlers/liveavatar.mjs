@@ -52,11 +52,6 @@ export default async (request, env) => {
   }
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
 
-  const apiKey = env.LIVEAVATAR_API_KEY;
-  if (typeof apiKey !== "string" || !apiKey.trim()) {
-    return json({ error: "LiveAvatar is not configured on the server." }, 503, origin);
-  }
-
   const path = new URL(request.url).pathname;
   if (path === "/api/liveavatar/stop") {
     let payload;
@@ -85,6 +80,11 @@ export default async (request, env) => {
   }
 
   if (path !== "/api/liveavatar/session") return json({ error: "Not found." }, 404, origin);
+
+  const apiKey = env.LIVEAVATAR_API_KEY;
+  if (typeof apiKey !== "string" || !apiKey.trim()) {
+    return json({ error: "LiveAvatar is not configured on the server." }, 503, origin);
+  }
 
   let sessionToken = "";
   try {
