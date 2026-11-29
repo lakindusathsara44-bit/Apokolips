@@ -107,3 +107,12 @@ The frontend and backend source files are committed to the feature branch. The N
 - The browser still uploads a still image only after the user explicitly requests analysis. The vision function does not write the image to application storage.
 
 The Groq vision endpoint uses the documented OpenAI-compatible Chat Completions API with a vision-capable model. Provider-side processing and retention are governed by Groq's service terms; the function itself does not persist the submitted image.
+
+
+## Additional free-tier providers (additive)
+
+- Text chat: optional OpenRouter fallback is checked after Groq and Gemini and before the existing OpenAI fallback keys. It uses the OpenAI-compatible `openrouter/free` router. Configure `OPENROUTER_API_KEY` as a server-side Netlify Functions secret to enable it; free model availability and request limits are provider-controlled.
+- Voice output: `POST /api/voice/speech` uses the existing server-side `GEMINI_API_KEY` with the Gemini 3.8 Flash TTS model and the Kore prebuilt voice. The browser plays the returned PCM audio and falls back to the device's SpeechSynthesis engine if Gemini TTS is unavailable.
+- Native real-time voice: the existing OpenAI Realtime WebRTC button and short-lived client-secret endpoint remain unchanged. Gemini TTS is a speech-output fallback for the standard turn-based voice flow, not a replacement for full-duplex Realtime.
+- The existing browser speech recognition, eight-turn local context, `ApoloniaMemorySync` bridge, and clear-memory action are preserved. No memory migration or new database is introduced.
+- Gemini free-tier usage may be subject to rate limits and Google's data-use terms. Do not send sensitive content unless the applicable provider terms and user consent permit it.
