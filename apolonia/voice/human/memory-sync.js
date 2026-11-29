@@ -33,11 +33,18 @@
     }
     return normalize({ messages: window.ApoloniaVoice?.getRecentContext?.() || [] });
   }
+  function appendTurn(role, content) {
+    if (!['user', 'assistant'].includes(role) || typeof content !== 'string' || !content.trim()) return;
+    const current = getContext();
+    current.messages = clean([...(current.messages || []), { role, content }]);
+    supplied = current;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(current)); } catch (_) {}
+  }
   function clear() {
     supplied = null;
     try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
   }
-  window.ApoloniaMemorySync = { setContext, getContext, clear };
+  window.ApoloniaMemorySync = { setContext, getContext, appendTurn, clear };
   const clearButton = document.getElementById('clearMemoryButton');
   if (clearButton) clearButton.addEventListener('click', () => {
     clear();
