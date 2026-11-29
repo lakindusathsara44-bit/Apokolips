@@ -278,6 +278,7 @@
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   });
 
+  window.ApoloniaVoice = { endConversation, isActive: () => active, sessionId };
   updateComponents('idle');
   setState('idle', 'Your voice assistant is standing by.', 'Press start and allow microphone access.');
   updateControls();
