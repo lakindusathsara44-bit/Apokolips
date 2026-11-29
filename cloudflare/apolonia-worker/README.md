@@ -11,6 +11,8 @@ This is an isolated Cloudflare Workers implementation of the existing Apolonia A
 | `POST /api/vision-test` | `src/handlers/vision-test.mjs` | Token-protected browser smoke-test proxy to the same Groq vision handler |
 | `POST /api/realtime/session` | `src/handlers/realtime-session.mjs` | OpenAI Realtime client-secret creation |
 | `POST /api/voice/speech` | `src/handlers/voice-speech.mjs` | Gemini TTS |
+| `POST /api/liveavatar/session` | `src/handlers/liveavatar.mjs` | LiveAvatar LITE session (Pose 1) |
+| `POST /api/liveavatar/stop` | `src/handlers/liveavatar.mjs` | Stops the current LiveAvatar session |
 
 The handlers are ported from the current Netlify function sources. Provider request formats, prompts, response shapes, validation, and the normal Vision CORS allow-list are retained. The only runtime-specific change in the handlers is replacing `Netlify.env.get("NAME")` with Cloudflare's per-request `env.NAME` binding.
 
@@ -34,6 +36,7 @@ npx --yes wrangler@4.36.0 secret put OPENROUTER_API_KEY
 npx --yes wrangler@4.36.0 secret put OPENAI_API_KEY
 npx --yes wrangler@4.36.0 secret put OPENAI_API_KEY_2
 npx --yes wrangler@4.36.0 secret put VISION_TEST_TOKEN
+npx --yes wrangler@4.36.0 secret put LIVEAVATAR_API_KEY
 ```
 
 If a provider is not configured, its existing fallback behaviour remains in effect. `GROQ_VISION_MODEL` is a non-secret variable already defined in `wrangler.jsonc`.
@@ -74,3 +77,15 @@ In Hoppscotch, send:
 - JSON body: `{"question":"Describe this image briefly.","image":"data:image/png;base64,<BASE64_IMAGE_DATA>"}`
 
 A successful response returns `provider: "groq-vision"` and the configured model. A `401` means the token is missing or does not match; a `413` means the image payload is too large; a `429` indicates rate limiting. For other errors, inspect the response body and Worker logs. The route does not change the frontend API URL or the production Netlify backend.
+
+
+## LiveAvatar Pose 1
+
+The LiveAvatar integration runs in LITE mode so Apolonia keeps its existing AI providers and conversation flow. The API key remains a Worker secret named `LIVEAVATAR_API_KEY`; never add it to source control or browser code.
+
+- `POST /api/liveavatar/session` creates a LITE session for the first supplied avatar ID and starts its LiveKit room.
+- `POST /api/liveavatar/stop` closes a session using its short-lived session token.
+- The frontend starts the avatar only when the APOLONIA panel is opened and requests session teardown when the panel is hidden, limiting unnecessary credit use.
+- The browser receives only the session-scoped LiveKit connection details and session token; the account API key never leaves the Worker.
+- The first implementation displays the live idle video stream. Automatic selection among the remaining six avatar IDs and speech/lip-sync audio streaming are separate follow-up work; do not imply those are enabled yet.
+- The frontend loads the pinned LiveKit browser client from jsDelivr (`livekit-client@2.15.6`) to subscribe to the LiveAvatar video room.
