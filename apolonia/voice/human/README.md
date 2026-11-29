@@ -60,14 +60,20 @@ The browser sends a POST request and expects JSON containing client_secret.value
 
 The Realtime button is optional and independent of the existing speech-recognition + /api/chat + speech-synthesis flow. Starting Realtime ends an already active legacy voice session to prevent two microphone owners at once. Realtime sessions do not automatically inherit the legacy /api/chat conversation history or its system instructions. The server-side session configuration must explicitly apply APOLONIA's approved personality/instructions and, if desired, a privacy-reviewed conversation summary. Do not assume that browser-local legacy history is shared with the Realtime model.
 
-## Deployment checklist
+## Backend routes in this branch
 
-1. Supply and license the realistic GLB avatar; configure its HTTPS URL.
-2. Implement and secure the /api/vision route in the separately hosted Apolonia API service.
-3. Implement and secure the /api/realtime/session token-minting route in that service.
-4. Restrict CORS to the Apokolips production origin and approved development origin.
-5. Test microphone/camera permissions, Android Chrome, desktop Chrome, denied permissions, offline mode and API errors.
-6. Verify the SVG fallback and standard /api/chat voice mode when optional services are unavailable.
+The following Netlify Functions are implemented in `netlify/functions/` and become live on the Apolonia API project after this branch is merged and its connected Netlify production deploy succeeds:
+
+- `vision.mjs` → `POST /api/vision`: validates a single JPEG/PNG/WEBP data URL, forwards it to OpenAI Responses with `store:false`, returns a short visual answer, and does not persist the image. Netlify rate-limits the route by IP.
+- `realtime-session.mjs` → `POST /api/realtime/session`: accepts bounded recent conversation context, sanitizes it, applies fixed server-side Apolonia instructions, requests a GA Realtime client secret with a 300-second expiry, and returns only the ephemeral credential and model name. Netlify rate-limits the route by IP. A privacy-preserving HMAC safety identifier is derived server-side from the request IP.
+
+Both routes allow only the Apokolips and Constantine HTTPS origins. They use the existing `OPENAI_API_KEY` (with `OPENAI_API_KEY_2` fallback for vision) in Netlify Functions; the permanent key is never returned to the browser. The Netlify project currently has `OPENAI_API_KEY` configured for production Functions. Do not copy it into the repository or frontend.
+
+## Memory synchronization
+
+The voice page stores up to eight recent user/assistant turns in browser local storage under `apolonia:conversation-context:v1`. The `Clear saved context` control removes this local history. `window.ApoloniaMemorySync.setContext({ summary, messages })` lets the main text-chat UI pass a bounded conversation history to the voice page. The Realtime client sends that context to `/api/realtime/session`; the server validates roles and lengths, wraps it as untrusted historical context, and combines it with fixed server-side instructions. Client-supplied system prompts are never accepted.
+
+This is a same-browser context hand-off, not a permanent cross-device memory database. Cross-device memory requires authenticated users and a protected database with explicit retention and deletion controls.
 
 ## Privacy and security
 
@@ -85,3 +91,8 @@ The Realtime button is optional and independent of the existing speech-recogniti
 - OpenAI Realtime WebRTC: https://developers.openai.com/api/docs/guides/voice-webrtc
 - OpenAI Realtime client secrets: https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create
 - OpenAI image input: https://developers.openai.com/api/docs/guides/images-vision
+
+
+## Verification status
+
+The frontend and backend source files are committed to the feature branch. The deployed production API currently exposes the existing `/api/chat` and `/api/knowledge-base` functions only; the new routes are not live until PR #248 is merged and Netlify publishes the updated main branch. Browser/device integration tests and a production deploy check are still required before declaring this production-ready.
