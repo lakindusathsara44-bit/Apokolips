@@ -287,7 +287,11 @@
           sessionToken = data.session_token;
           liveAvatarSessionToken = sessionToken;
 
-          const { Room, RoomEvent, Track } = await import('https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/+esm');
+          const livekit = window.LivekitClient;
+          if (!livekit?.Room || !livekit?.RoomEvent || !livekit?.Track) {
+            throw new Error('The LiveKit browser SDK did not load. Refresh the page and try again.');
+          }
+          const { Room, RoomEvent, Track } = livekit;
           const room = new Room({ adaptiveStream: true, dynacast: true });
           liveAvatarRoom = room;
 
