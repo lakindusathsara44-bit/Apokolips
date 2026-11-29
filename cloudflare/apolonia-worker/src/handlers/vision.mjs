@@ -60,7 +60,7 @@ export default async (request, env) => {
 
   const apiKey = env.GROQ_API_KEY;
   if (!apiKey) {
-    return json({ error: "Apolonia vision is not configured. Add GROQ_API_KEY to the Netlify environment." }, 503, headers);
+    return json({ error: "Apolonia vision is not configured. Add GROQ_API_KEY as a Cloudflare Worker secret." }, 503, headers);
   }
 
   const question = typeof payload.question === "string" && payload.question.trim()
