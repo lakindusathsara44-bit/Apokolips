@@ -415,8 +415,8 @@
       try {
         const payload = { message: clean, sessionId, history: [] };
         const encoder = new TextEncoder();
-        // Netlify rejects request bodies above 20 KB. Keep recent context within 18 KB,
-        // accounting for UTF-8 Sinhala and other multibyte text.
+        // Keep recent context bounded for reliable requests, including UTF-8 Sinhala
+        // and other multibyte text, while preserving the latest conversation turns.
         for (const entry of chatHistory.slice(-16).reverse()) {
           const compactEntry = {
             role: entry.role,
