@@ -10,7 +10,35 @@
   let listening = false;
   let sessionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'apo-' + Date.now();
   let lastTranscript = '';
-  const chatHistory = [];
+  const CHAT_CONTEXT_KEY = 'apolonia:conversation-context:v1';
+  const chatHistory = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CHAT_CONTEXT_KEY) || 'null');
+      if (!Array.isArray(saved?.messages)) return [];
+      return saved.messages.slice(-8).filter(item =>
+        item && ['user', 'assistant'].includes(item.role) &&
+        typeof item.content === 'string'
+      ).map(item => ({
+        role: item.role,
+        content: item.content.replace(/[\\u0000-\\u001f]/g, ' ').trim().slice(0, 900)
+      }));
+    } catch (_) {
+      return [];
+    }
+  })();
+
+  function persistChatHistory() {
+    const context = { summary: '', messages: chatHistory.slice(-8) };
+    try { localStorage.setItem(CHAT_CONTEXT_KEY, JSON.stringify(context)); } catch (_) {}
+  }
+
+  // Expose only the recent, bounded user/assistant transcript to the voice-page bridge.
+  window.ApoloniaChat = {
+    getRecentMessages: () => chatHistory.slice(-8).map(item => ({
+      role: item.role,
+      content: String(item.content || '').slice(0, 900)
+    }))
+  };
 
   const make = (tag, attrs = {}, text = '') => {
     const el = document.createElement(tag);
@@ -296,10 +324,13 @@
       }
       addMessage(clean, 'user');
       chatHistory.push({ role: 'user', content: clean });
+      persistChatHistory();
       input.value = '';
       if (!API_URL) {
         const reply = 'My interface is online, but the APOLONIA AI backend is not connected yet. I cannot generate a real AI answer until the secure backend is deployed.';
         const offlineReply = addMessage(reply, 'ai');
+        chatHistory.push({ role: 'assistant', content: reply });
+        persistChatHistory();
         addSpeakerControl(offlineReply, reply);
         setStatus('INTERFACE ONLINE · AI SERVICE NOT CONNECTED');
         return;
@@ -335,6 +366,7 @@
         const reply = typeof data.reply === 'string' ? data.reply : 'The assistant service returned an unsupported response.';
         renderMarkdown(pending, reply);
         chatHistory.push({ role: 'assistant', content: reply });
+        persistChatHistory();
         addSpeakerControl(pending, reply);
         setStatus('CONNECTED · READY', true);
       } catch (error) {

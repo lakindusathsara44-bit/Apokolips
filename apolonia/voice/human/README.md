@@ -11,11 +11,40 @@ This is an additive enhancement. The current SVG companion, /api/chat flow, brow
 - A still frame is uploaded only after the user presses the capture button.
 - Optional WebRTC Realtime voice uses a short-lived client secret minted by the server. No permanent API key is embedded in the browser.
 
-## Enable the realistic 3D human
+## Realistic female 3D model currently configured
 
-Host a licensed, optimized GLB/GLTF avatar over HTTPS. Prefer a model with facial morph targets (ARKit-style names such as jawOpen, mouthSmile, browInnerUp, or compatible visemes) and an idle animation.
+The page is configured to load **Amara - 3D Person, Standing, office** from Innerscene:
+- Asset page: https://www.innerscene.com/tools/library/3d-parts/amara-3d-person-standing-office-2a16c294
+- License: CC0 public-domain dedication; the asset page states commercial use, modification and redistribution are allowed without attribution.
+- Format / size: GLB, approximately 16.6 MB.
+- Source description: adult woman in office clothing, static mesh, no armature or animation.
 
-Before loading the page, configure window.APOLONIA_HUMAN_MODEL_URL to the approved HTTPS model URL. The model must be supplied by the project owner or a properly licensed avatar provider. No third-party model is silently downloaded. If no model URL is configured or loading fails, the existing SVG avatar stays visible.
+The GLB is hosted by the asset provider and is loaded over HTTPS. The Three.js loader uses a reduced pixel ratio for mobile GPUs. If the provider URL or CORS policy changes, the existing SVG companion remains the fallback.
+
+**Important animation limitation:** this particular CC0 model is static and does not contain facial morph targets or a skeleton. It provides the realistic human appearance, but mouth/face movement requires a separate rigged model with ARKit-style morph targets or compatible visemes. The avatar engine already supports those morph targets when a suitable licensed model is supplied; do not claim facial lip-sync works with the current static asset.
+
+## Replace or upgrade the avatar
+
+Set window.APOLONIA_HUMAN_MODEL_URL to an approved HTTPS GLB/GLTF URL. For full interaction, choose a clothed adult female model with:
+- a facial rig / morph targets (jawOpen, mouthSmile, browInnerUp, or ARKit visemes),
+- a skeleton and at least one idle/breathing animation,
+- optimized textures and geometry suitable for mobile (preferably under 8 MB).
+
+Keep the provider's license and attribution record with the asset.
+
+## Backend routes added in this branch
+
+The Netlify Functions in netlify/functions provide:
+- /api/vision — accepts one user-captured JPEG/PNG/WEBP image, sends it to a vision-capable OpenAI model with store:false, returns a short description, and does not save the image.
+- /api/realtime/session — validates and bounds conversation context, creates a GA Realtime client secret with a 5-minute expiry, and returns only the short-lived secret. The permanent API key remains in Netlify environment variables.
+
+Both routes restrict browser origins to the Apokolips / Constantine origins and apply per-IP rate limits. They require OPENAI_API_KEY (already configured on the apolonia-ai-api Netlify project). The API project must deploy this branch's netlify/functions files before the routes become live.
+
+## Memory synchronization
+
+The voice page keeps up to eight recent user/assistant turns in local browser storage under apolonia:conversation-context:v1, records completed Realtime audio transcripts, and sends recent context to /api/realtime/session. The page includes a Clear saved context control. The server sanitizes the payload and places it inside an explicitly untrusted conversation-context section of the Realtime session instructions. It never accepts client-supplied system instructions. The main text-chat UI can synchronize its history by calling window.ApoloniaMemorySync.setContext({ summary, messages }) before opening the voice page.
+
+The bridge exposes window.ApoloniaMemorySync.setContext({ summary, messages }) and getContext(). The Apokolips text-chat UI can call setContext with its existing conversation history before opening the voice page. The current legacy voice page automatically supplies its own in-memory recent turns. This is context hand-off, not a permanent cross-device memory database; persistent cross-device memory requires authenticated user identity and a protected database.
 
 ## Camera vision backend contract
 
@@ -31,14 +60,20 @@ The browser sends a POST request and expects JSON containing client_secret.value
 
 The Realtime button is optional and independent of the existing speech-recognition + /api/chat + speech-synthesis flow. Starting Realtime ends an already active legacy voice session to prevent two microphone owners at once. Realtime sessions do not automatically inherit the legacy /api/chat conversation history or its system instructions. The server-side session configuration must explicitly apply APOLONIA's approved personality/instructions and, if desired, a privacy-reviewed conversation summary. Do not assume that browser-local legacy history is shared with the Realtime model.
 
-## Deployment checklist
+## Backend routes in this branch
 
-1. Supply and license the realistic GLB avatar; configure its HTTPS URL.
-2. Implement and secure the /api/vision route in the separately hosted Apolonia API service.
-3. Implement and secure the /api/realtime/session token-minting route in that service.
-4. Restrict CORS to the Apokolips production origin and approved development origin.
-5. Test microphone/camera permissions, Android Chrome, desktop Chrome, denied permissions, offline mode and API errors.
-6. Verify the SVG fallback and standard /api/chat voice mode when optional services are unavailable.
+The following Netlify Functions are implemented in `netlify/functions/` and become live on the Apolonia API project after this branch is merged and its connected Netlify production deploy succeeds:
+
+- `vision.mjs` → `POST /api/vision`: validates a single JPEG/PNG/WEBP data URL, forwards it to OpenAI Responses with `store:false`, returns a short visual answer, and does not persist the image. Netlify rate-limits the route by IP and domain.
+- `realtime-session.mjs` → `POST /api/realtime/session`: accepts bounded recent conversation context, sanitizes it, applies fixed server-side Apolonia instructions, requests a GA Realtime client secret with a 300-second expiry, and returns only the ephemeral credential and model name. Netlify rate-limits the route by IP and domain. A privacy-preserving HMAC safety identifier is derived server-side from the request IP.
+
+Both routes allow only the Apokolips and Constantine HTTPS origins. They use the existing `OPENAI_API_KEY` (with `OPENAI_API_KEY_2` fallback for vision) in Netlify Functions; the permanent key is never returned to the browser. The Netlify project currently has `OPENAI_API_KEY` configured for production Functions. Do not copy it into the repository or frontend.
+
+## Memory synchronization
+
+The voice page stores up to eight recent user/assistant turns in browser local storage under `apolonia:conversation-context:v1`. The `Clear saved context` control removes this local history. `window.ApoloniaMemorySync.setContext({ summary, messages })` lets the main text-chat UI pass a bounded conversation history to the voice page. The Realtime client sends that context to `/api/realtime/session`; the server validates roles and lengths, wraps it as untrusted historical context, and combines it with fixed server-side instructions. Client-supplied system prompts are never accepted.
+
+Completed user speech transcripts and Apolonia's completed audio transcripts are also appended to the local memory bridge while Realtime mode is active. This is a same-browser context hand-off, not a permanent cross-device memory database. Cross-device memory requires authenticated users and a protected database with explicit retention and deletion controls.
 
 ## Privacy and security
 
@@ -48,3 +83,16 @@ The Realtime button is optional and independent of the existing speech-recogniti
 - A still image is uploaded only after the user chooses to analyze it.
 - Realtime uses a short-lived token; permanent API keys remain server-side.
 - Serve the site over HTTPS.
+
+
+## External asset and API references
+
+- Innerscene CC0 Amara model: https://www.innerscene.com/tools/library/3d-parts/amara-3d-person-standing-office-2a16c294
+- OpenAI Realtime WebRTC: https://developers.openai.com/api/docs/guides/voice-webrtc
+- OpenAI Realtime client secrets: https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create
+- OpenAI image input: https://developers.openai.com/api/docs/guides/images-vision
+
+
+## Verification status
+
+The frontend and backend source files are committed to the feature branch. The Netlify deploy preview is ready, but provider smoke tests, camera/microphone browser tests, external GLB CORS checks and a successful production deploy are still required before declaring this production-ready. The production API remains unchanged until this PR is merged and deployed.
