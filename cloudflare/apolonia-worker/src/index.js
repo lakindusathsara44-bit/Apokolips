@@ -1,5 +1,6 @@
 import chat from "./handlers/chat.mjs";
 import vision from "./handlers/vision.mjs";
+import visionTest from "./handlers/vision-test.mjs";
 import realtimeSession from "./handlers/realtime-session.mjs";
 import voiceSpeech from "./handlers/voice-speech.mjs";
 
@@ -13,6 +14,7 @@ const ALLOWED_ORIGINS = new Set([
 const ROUTES = new Map([
   ["/api/chat", { handler: chat, limiter: "CHAT_LIMITER" }],
   ["/api/vision", { handler: vision, limiter: "VISION_LIMITER" }],
+  ["/api/vision-test", { handler: visionTest, limiter: "VISION_LIMITER" }],
   ["/api/realtime/session", { handler: realtimeSession, limiter: "REALTIME_LIMITER" }],
   ["/api/voice/speech", { handler: voiceSpeech, limiter: "VOICE_LIMITER" }]
 ]);
