@@ -15,6 +15,7 @@
   let liveAvatarSessionToken = '';
   let liveAvatarStartPromise = null;
   let liveAvatarStopPromise = null;
+  const liveAvatarAudioElements = new Set();
   let sessionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'apo-' + Date.now();
   let lastTranscript = '';
   const CHAT_CONTEXT_KEY = 'apolonia:conversation-context:v1';
@@ -250,7 +251,7 @@
       else setStatus('APP CONTROL MODULE NOT LOADED');
     });
     tools.append(listen, stop, hide, contacts);
-    const note = make('div', { className: 'j-note' }, 'Microphone access is used only after you press “Start listening”. Browser voice recognition availability varies by device. AI replies require the secure APOLONIA AI backend.');
+    const note = make('div', { className: 'j-note' }, 'Microphone access is used only after you press “Start listening”. Browser voice recognition availability varies by device. The LiveAvatar session starts when this panel opens and is stopped when you hide it.');
     panel.append(head, status, avatarStage, body, compose, tools, note);
     root.append(launch, panel);
     document.body.append(root);
@@ -302,6 +303,7 @@
               const audioElement = track.attach();
               audioElement.autoplay = true;
               audioElement.style.display = 'none';
+              liveAvatarAudioElements.add(audioElement);
               root.append(audioElement);
             }
           });
@@ -311,7 +313,10 @@
               avatarVideo.style.display = 'none';
               avatarStage.classList.remove('j-avatar-live');
             } else {
-              track.detach().forEach(element => element.remove());
+              track.detach().forEach(element => {
+                liveAvatarAudioElements.delete(element);
+                element.remove();
+              });
             }
           });
           room.on(RoomEvent.Disconnected, () => {
@@ -378,6 +383,10 @@
         if (room) {
           try { await room.disconnect(); } catch (_) {}
         }
+        liveAvatarAudioElements.forEach(element => {
+          try { element.pause(); element.srcObject = null; element.remove(); } catch (_) {}
+        });
+        liveAvatarAudioElements.clear();
         if (token && LIVEAVATAR_API_URL) {
           try {
             await fetch(LIVEAVATAR_API_URL.replace(/\/$/, '') + '/api/liveavatar/stop', {
@@ -701,6 +710,21 @@
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && panel.classList.contains('j-open')) hidePanel();
+    });
+    window.addEventListener('pagehide', () => {
+      const token = liveAvatarSessionToken;
+      const room = liveAvatarRoom;
+      liveAvatarSessionToken = '';
+      liveAvatarRoom = null;
+      if (room) { try { room.disconnect(); } catch (_) {} }
+      if (token && LIVEAVATAR_API_URL) {
+        fetch(LIVEAVATAR_API_URL.replace(/\/$/, '') + '/api/liveavatar/stop', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_token: token }),
+          keepalive: true
+        }).catch(() => {});
+      }
     });
     const assistantRoute = new URLSearchParams(location.search).get('assistant');
     if (assistantRoute === 'apolonia' || assistantRoute === 'jarvis') {
