@@ -5,6 +5,7 @@
   window.__APO_APOLONIA_LOADED__ = true;
 
   const API_URL = window.APOKOLIPS_APOLONIA_API || window.APOKOLIPS_JARVIS_API || '';
+  const VISION_API_URL = window.APOKOLIPS_APOLONIA_VISION_API || '';
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
   let listening = false;
@@ -204,9 +205,19 @@
     body.append(welcome);
 
     const compose = make('form', { className: 'j-compose' });
+    const imagePicker = make('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', 'aria-label': 'Choose an image for APOLONIA AI' });
+    imagePicker.style.display = 'none';
+    const attachImage = make('button', { type: 'button', 'aria-label': 'Attach an image' }, 'IMAGE');
     const input = make('input', { type: 'text', placeholder: 'Message APOLONIA AI…', autocomplete: 'off', 'aria-label': 'Message APOLONIA AI' });
     const send = make('button', { type: 'submit' }, 'SEND');
-    compose.append(input, send);
+    attachImage.addEventListener('click', () => imagePicker.click());
+    imagePicker.addEventListener('change', () => {
+      const file = imagePicker.files && imagePicker.files[0];
+      attachImage.textContent = file ? 'IMAGE ✓' : 'IMAGE';
+      attachImage.title = file ? file.name : 'Attach an image';
+      if (file) setStatus('IMAGE READY · ADD A QUESTION OR PRESS SEND', true);
+    });
+    compose.append(imagePicker, input, attachImage, send);
 
     const tools = make('div', { className: 'j-tools' });
     const listen = make('button', { className: 'j-listen', type: 'button' }, '● Start listening');
@@ -304,6 +315,73 @@
       });
       item.append(button);
     }
+    async function imageToDataUrl(file) {
+      if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+        throw new Error('Choose a JPEG, PNG or WEBP image.');
+      }
+      if (typeof createImageBitmap !== 'function') {
+        throw new Error('This browser cannot prepare images for analysis. Please update Chrome.');
+      }
+      const bitmap = await createImageBitmap(file);
+      try {
+        const maxDimension = 1600;
+        const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Could not prepare this image.');
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+        if (!blob) throw new Error('Could not convert this image.');
+        if (blob.size > 2_650_000) throw new Error('This image is still too large. Please choose a smaller image.');
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Could not read this image.'));
+          reader.readAsDataURL(blob);
+        });
+      } finally {
+        bitmap.close?.();
+      }
+    }
+
+    async function sendImage(file, question) {
+      if (!VISION_API_URL) {
+        addMessage('Image analysis is not connected yet. The chat service remains available.', 'ai');
+        setStatus('VISION SERVICE NOT CONFIGURED');
+        return;
+      }
+      const cleanQuestion = question.trim() || 'Describe what you can see in this image.';
+      const userText = '📷 ' + file.name + (question.trim() ? '\n' + question.trim() : '');
+      addMessage(userText, 'user');
+      chatHistory.push({ role: 'user', content: userText });
+      persistChatHistory();
+      input.value = '';
+      const pending = addMessage('Analyzing image…', 'ai');
+      setStatus('ANALYZING IMAGE…', true);
+      try {
+        const image = await imageToDataUrl(file);
+        const response = await fetch(VISION_API_URL.replace(/\/$/, '') + '/api/vision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: cleanQuestion, image })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Vision service returned ' + response.status);
+        const reply = typeof data.reply === 'string' ? data.reply : 'The vision service returned an unsupported response.';
+        renderMarkdown(pending, reply);
+        chatHistory.push({ role: 'assistant', content: reply });
+        persistChatHistory();
+        addSpeakerControl(pending, reply);
+        setStatus('VISION CONNECTED · READY', true);
+      } catch (error) {
+        pending.textContent = error?.message || 'I could not analyze this image. Please try again.';
+        setStatus('VISION REQUEST FAILED');
+      }
+      body.scrollTop = body.scrollHeight;
+    }
+
     async function sendMessage(message) {
       const clean = message.trim();
       if (!clean) return;
@@ -445,7 +523,15 @@
     listen.addEventListener('click', beginListening);
     compose.addEventListener('submit', event => {
       event.preventDefault();
-      sendMessage(input.value);
+      const file = imagePicker.files && imagePicker.files[0];
+      if (file) {
+        imagePicker.value = '';
+        attachImage.textContent = 'IMAGE';
+        attachImage.title = 'Attach an image';
+        sendImage(file, input.value);
+      } else {
+        sendMessage(input.value);
+      }
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && panel.classList.contains('j-open')) hidePanel();
