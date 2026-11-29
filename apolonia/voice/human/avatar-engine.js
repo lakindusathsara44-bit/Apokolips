@@ -11,8 +11,8 @@ if(MODEL_URL&&host){
   import('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js')
  ]).then(([THREE,loaderModule])=>{
   const canvas=document.createElement('canvas');canvas.id='apoloniaHumanCanvas';canvas.setAttribute('aria-label','Apolonia realistic 3D avatar');host.appendChild(canvas);
-  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0,0);
-  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(28,1,.1,100);camera.position.set(0,1.35,4.7);
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0,0);
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(28,1,.1,100);camera.position.set(0,1.28,5.15);
   const key=new THREE.DirectionalLight(0xc7eaff,2.2);key.position.set(-2,3,4);scene.add(key);
   const fill=new THREE.DirectionalLight(0x4a9eff,1.15);fill.position.set(3,1,-2);scene.add(fill);scene.add(new THREE.AmbientLight(0xffffff,1.15));
   let model=null,mixer=null,morphTargets=[],lastTime=0;
