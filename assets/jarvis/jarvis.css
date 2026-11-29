@@ -72,3 +72,112 @@
 @media(max-width:360px){.j-head{padding:9px;gap:5px}.j-brand small{display:none}.j-brand-orb{width:28px;height:28px}.j-view-controls{gap:3px}#apo-jarvis-panel .j-view-button{width:26px;height:26px}.j-voice-mode{padding:6px 6px;font-size:8px}.j-close{width:28px;height:28px}}
 
 
+
+
+/* APOLONIA Text — companion-first visual language shared with Voice.
+   Deliberately no LiveAvatar stream is loaded in Text mode. */
+#apo-jarvis-root{
+  --j-bg:#151919;--j-panel:#1c2221;--j-line:rgba(224,226,215,.16);
+  --j-blue:#a9c1c7;--j-cyan:#bfd6ce;--j-text:#f1f0e9;--j-muted:#a7afa7;
+}
+#apo-jarvis-launch{
+  border-color:rgba(191,214,206,.38);
+  background:rgba(21,26,25,.96);
+  color:#f1f0e9;
+  box-shadow:0 8px 28px rgba(0,0,0,.3);
+}
+#apo-jarvis-launch:hover{border-color:rgba(191,214,206,.72)}
+#apo-jarvis-launch .j-orb{background:#b9d2c7;box-shadow:0 0 10px rgba(185,210,199,.5)}
+#apo-jarvis-panel{
+  width:min(460px,calc(100vw - 28px));
+  height:min(720px,calc(100dvh - 112px));
+  background:rgba(25,30,29,.985);
+  border-color:rgba(224,226,215,.18);
+  box-shadow:0 22px 72px rgba(0,0,0,.5);
+  backdrop-filter:blur(20px);
+}
+.j-head{border-bottom-color:rgba(224,226,215,.12)}
+.j-brand-orb{
+  border-color:rgba(191,214,206,.4);
+  color:#c6d9d0;
+  box-shadow:inset 0 0 12px rgba(191,214,206,.07);
+}
+.j-brand small{color:#a0aaa2}
+.j-close{border-color:rgba(224,226,215,.18);color:#e0e5dc}
+.j-close:hover{border-color:rgba(191,214,206,.5);background:rgba(191,214,206,.06)}
+.j-status{color:#aab2aa;border-bottom-color:rgba(224,226,215,.09)}
+.j-status-dot{background:#c7b58d;box-shadow:0 0 7px rgba(199,181,141,.4)}
+.j-status.j-ready .j-status-dot{background:#a9ccb7;box-shadow:0 0 7px rgba(169,204,183,.45)}
+.j-body{min-height:0;padding:18px}
+.j-welcome{
+  border-color:rgba(224,226,215,.13);
+  border-radius:15px;
+  background:linear-gradient(135deg,rgba(191,214,206,.075),rgba(255,255,255,.018));
+}
+.j-welcome h2{color:#f0f0e9;font-weight:650;letter-spacing:-.35px}
+.j-welcome p{color:#b0b7af;line-height:1.75}
+.j-message{border-radius:14px;line-height:1.72}
+.j-message.j-user{
+  background:rgba(139,165,160,.14);
+  border-color:rgba(191,214,206,.18);
+  color:#f0f2eb;
+}
+.j-message.j-ai{
+  background:rgba(255,255,255,.045);
+  border-color:rgba(224,226,215,.11);
+  color:#e6e9e1;
+}
+#apo-jarvis-panel .j-markdown h1,#apo-jarvis-panel .j-markdown h2,
+#apo-jarvis-panel .j-markdown h3,#apo-jarvis-panel .j-markdown h4{color:#f0f0e9}
+#apo-jarvis-panel .j-markdown strong{color:#fff}
+#apo-jarvis-panel .j-markdown a{color:#c2ddd3}
+#apo-jarvis-panel .j-markdown blockquote{
+  border-left-color:#a9c1b8;background:rgba(191,214,206,.07);color:#c3cbc2
+}
+#apo-jarvis-panel .j-markdown pre{
+  border-color:rgba(224,226,215,.13);background:#111615
+}
+#apo-jarvis-panel .j-markdown pre code{color:#d4e2da}
+#apo-jarvis-panel .j-markdown :not(pre)>code{background:rgba(191,214,206,.1);color:#d0e2d9}
+#apo-jarvis-panel .j-markdown th,#apo-jarvis-panel .j-markdown td{border-color:rgba(224,226,215,.16)}
+#apo-jarvis-panel .j-markdown th{background:rgba(191,214,206,.09);color:#f0f0e9}
+#apo-jarvis-panel .j-markdown tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+#apo-jarvis-panel .j-markdown hr{border-top-color:rgba(224,226,215,.16)}
+.j-compose{border-top-color:rgba(224,226,215,.12)}
+.j-compose input{
+  background:rgba(9,13,13,.48);
+  border-color:rgba(224,226,215,.16);
+  border-radius:13px;color:#f1f0e9;
+}
+.j-compose input::placeholder{color:#8f9991}
+.j-compose input:focus{border-color:rgba(191,214,206,.5)}
+.j-compose button,.j-tools button{
+  border-color:rgba(191,214,206,.22);
+  background:rgba(191,214,206,.075);color:#e6eee8;
+}
+.j-compose button:hover,.j-tools button:hover{border-color:rgba(191,214,206,.48);background:rgba(191,214,206,.12)}
+.j-tools button{background:rgba(255,255,255,.025);border-color:rgba(224,226,215,.12);color:#c4ccc3}
+.j-tools button.j-listen{border-color:rgba(191,214,206,.45);color:#d0e3da}
+.j-note{color:#929d94}
+.j-speak-btn{
+  border-color:rgba(191,214,206,.24)!important;
+  background:rgba(191,214,206,.06)!important;color:#cfe0d8!important;
+}
+.j-speak-btn:hover,.j-speak-btn.j-speaking{
+  border-color:rgba(191,214,206,.55)!important;background:rgba(191,214,206,.12)!important;color:#f0f4ed!important;
+}
+.j-voice-mode{
+  border-color:rgba(191,214,206,.28);color:#cfe0d8;
+  background:rgba(191,214,206,.055);
+}
+.j-voice-mode:hover{border-color:rgba(191,214,206,.58);background:rgba(191,214,206,.12)}
+#apo-jarvis-panel .j-view-button{
+  border-color:rgba(191,214,206,.2);background:rgba(191,214,206,.06);color:#d0e2d9
+}
+#apo-jarvis-panel .j-view-button:hover,#apo-jarvis-panel .j-view-button[aria-pressed="true"]{
+  border-color:rgba(191,214,206,.55);background:rgba(191,214,206,.13)
+}
+@media(max-width:520px){
+  #apo-jarvis-panel{width:calc(100vw - 16px);height:min(700px,calc(100dvh - 88px));right:8px;bottom:70px}
+  .j-body{padding:14px}
+}
