@@ -3,6 +3,7 @@ import vision from "./handlers/vision.mjs";
 import visionTest from "./handlers/vision-test.mjs";
 import realtimeSession from "./handlers/realtime-session.mjs";
 import voiceSpeech from "./handlers/voice-speech.mjs";
+import liveAvatar from "./handlers/liveavatar.mjs";
 
 const ALLOWED_ORIGINS = new Set([
   "https://apokolips.xyz",
@@ -16,7 +17,9 @@ const ROUTES = new Map([
   ["/api/vision", { handler: vision, limiter: "VISION_LIMITER" }],
   ["/api/vision-test", { handler: visionTest, limiter: "VISION_LIMITER" }],
   ["/api/realtime/session", { handler: realtimeSession, limiter: "REALTIME_LIMITER" }],
-  ["/api/voice/speech", { handler: voiceSpeech, limiter: "VOICE_LIMITER" }]
+  ["/api/voice/speech", { handler: voiceSpeech, limiter: "VOICE_LIMITER" }],
+  ["/api/liveavatar/session", { handler: liveAvatar, limiter: "REALTIME_LIMITER" }],
+  ["/api/liveavatar/stop", { handler: liveAvatar, limiter: "REALTIME_LIMITER" }]
 ]);
 
 function rateLimitResponse(origin) {
