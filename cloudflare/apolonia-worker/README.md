@@ -88,4 +88,4 @@ The LiveAvatar integration runs in LITE mode so Apolonia keeps its existing AI p
 - The frontend starts the avatar only when the APOLONIA panel is opened and requests session teardown when the panel is hidden, limiting unnecessary credit use.
 - The browser receives only the session-scoped LiveKit connection details and session token; the account API key never leaves the Worker.
 - The first implementation displays the live idle video stream. Automatic selection among the remaining six avatar IDs and speech/lip-sync audio streaming are separate follow-up work; do not imply those are enabled yet.
-- The frontend loads the pinned LiveKit browser UMD client from jsDelivr (`livekit-client@2.15.6`) before the APOLONIA script and subscribes to the LiveAvatar video room.
+- The frontend loads the pinned LiveKit browser UMD client from jsDelivr (`livekit-client@2.25.0`) on demand when the APOLONIA avatar starts, avoiding an extra SDK download on normal page visits.
