@@ -132,5 +132,5 @@ export default async (request, context) => {
 export const config = {
   path: "/api/realtime/session",
   method: ["POST", "OPTIONS"],
-  rateLimit: { action: "rate_limit", aggregateBy: "ip", windowSize: 60, windowLimit: 6 }
+  rateLimit: { action: "rate_limit", aggregateBy: ["ip", "domain"], windowSize: 60, windowLimit: 6 }
 };
