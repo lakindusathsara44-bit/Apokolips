@@ -154,6 +154,7 @@ export default async (request, env) => {
       session_token: sessionToken,
       livekit_url: livekitUrl,
       livekit_client_token: livekitClientToken,
+      ws_url: startData?.data?.ws_url || "",
       avatar_id: POSE_1_AVATAR_ID,
       mode: "LITE"
     }, 200, origin);
