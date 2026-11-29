@@ -1,0 +1,55 @@
+# Apolonia AI — Cloudflare Workers backend
+
+This is an isolated Cloudflare Workers implementation of the existing Apolonia API. It is intentionally separate from the GitHub Pages frontend and the current Netlify production backend.
+
+## Routes
+
+| Route | Handler | Provider |
+| --- | --- | --- |
+| `POST /api/chat` | `src/handlers/chat.mjs` | Existing Groq → Gemini → OpenRouter → OpenAI fallback chain |
+| `POST /api/vision` | `src/handlers/vision.mjs` | Groq vision |
+| `POST /api/realtime/session` | `src/handlers/realtime-session.mjs` | OpenAI Realtime client-secret creation |
+| `POST /api/voice/speech` | `src/handlers/voice-speech.mjs` | Gemini TTS |
+
+The handlers are ported from the current Netlify function sources. Provider request formats, prompts, response shapes, validation, and CORS allow-list are retained. The only runtime-specific change in the handlers is replacing `Netlify.env.get("NAME")` with Cloudflare's per-request `env.NAME` binding.
+
+## Safety boundary
+
+- No production domain route is configured in `wrangler.jsonc`; `workers_dev` is enabled for isolated testing only.
+- The existing Netlify backend remains the production API until the Worker has been deployed, tested, and explicitly approved for cutover.
+- The Apokolips frontend API base URL is deliberately unchanged in this PR.
+- No browser storage, conversation-memory key, recent-message cap, memory synchronization code, clear-memory control, or Realtime context handoff is modified.
+- Do not put provider API keys in source control, `vars`, or this file.
+
+## Configure secrets
+
+From this directory, authenticate with Wrangler and add secrets interactively:
+
+```sh
+npx wrangler login
+npx wrangler secret put GROQ_API_KEY
+npx wrangler secret put GEMINI_API_KEY
+npx wrangler secret put OPENROUTER_API_KEY
+npx wrangler secret put OPENAI_API_KEY
+npx wrangler secret put OPENAI_API_KEY_2
+```
+
+If a provider is not configured, its existing fallback behaviour remains in effect. `GROQ_VISION_MODEL` is a non-secret variable already defined in `wrangler.jsonc`.
+
+## Local validation
+
+```sh
+npm install
+npm run check
+npm run dev
+```
+
+Use the local Worker URL to verify all four routes, preflight handling, allowed/disallowed origins, invalid payloads, provider fallbacks, and rate-limit responses. Never test with production API keys in a shared environment.
+
+## Deployment and cutover (not performed by this PR)
+
+1. Deploy to the account's `workers.dev` hostname first.
+2. Add the five secrets in the Cloudflare Worker environment.
+3. Verify chat, vision, realtime token creation, Gemini speech, CORS, and per-route rate limits.
+4. Only after explicit approval, attach an API custom domain such as `api.apokolips.xyz` and update the frontend API base URL in a separate, reviewed change.
+5. Keep the Netlify production backend available during the rollback window. Do not delete its project or secrets as part of this migration.
