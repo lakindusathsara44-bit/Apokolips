@@ -27,9 +27,9 @@ The browser sends one JPEG data URL only after explicit user action. The server 
 
 Configure window.APOLONIA_REALTIME_TOKEN_PATH if the route differs from /api/realtime/session.
 
-The browser sends a POST request and expects JSON containing client_secret.value (a short-lived token) and optionally model (default gpt-realtime). The server must mint this short-lived client secret using its server-side OpenAI API key. Never return or expose the permanent API key. Apply authentication, rate limits and a privacy-preserving safety identifier server-side. The browser uses the ephemeral secret for the WebRTC SDP exchange with https://api.openai.com/v1/realtime/calls.
+The browser sends a POST request and expects JSON containing client_secret.value (a short-lived token) and optionally model (default gpt-realtime). The server must mint this short-lived client secret using its server-side OpenAI API key. Never return or expose the permanent API key. Apply authentication, rate limits and a privacy-preserving safety identifier server-side. The browser uses the ephemeral secret for the WebRTC SDP exchange with https://api.openai.com/v1/realtime/calls. The recommended browser WebRTC flow uses a server-minted short-lived credential; the permanent API key stays on the server. See the official guide: https://developers.openai.com/api/docs/guides/voice-webrtc.
 
-The Realtime button is optional and independent of the existing speech-recognition + /api/chat + speech-synthesis flow. Starting Realtime ends an already active legacy voice session to prevent two microphone owners at once.
+The Realtime button is optional and independent of the existing speech-recognition + /api/chat + speech-synthesis flow. Starting Realtime ends an already active legacy voice session to prevent two microphone owners at once. Realtime sessions do not automatically inherit the legacy /api/chat conversation history or its system instructions. The server-side session configuration must explicitly apply APOLONIA's approved personality/instructions and, if desired, a privacy-reviewed conversation summary. Do not assume that browser-local legacy history is shared with the Realtime model.
 
 ## Deployment checklist
 
