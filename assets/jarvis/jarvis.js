@@ -13,6 +13,8 @@
   let avatarRequested = false;
   let liveAvatarRoom = null;
   let liveAvatarSessionToken = '';
+  let liveAvatarSocket = null;
+  let liveAvatarKeepAliveTimer = null;
   let liveAvatarStartPromise = null;
   let liveAvatarStopPromise = null;
   const liveAvatarAudioElements = new Set();
@@ -307,6 +309,45 @@
           sessionToken = data.session_token;
           liveAvatarSessionToken = sessionToken;
 
+          if (data.ws_url) {
+            const socket = new WebSocket(data.ws_url);
+            liveAvatarSocket = socket;
+            socket.addEventListener('message', event => {
+              let message;
+              try { message = JSON.parse(event.data); } catch (_) { return; }
+              if (message?.type === 'session.state_updated' && message.state === 'connected') {
+                if (!liveAvatarKeepAliveTimer) {
+                  liveAvatarKeepAliveTimer = window.setInterval(() => {
+                    if (socket.readyState === WebSocket.OPEN) {
+                      socket.send(JSON.stringify({ type: 'session.keep_alive' }));
+                    }
+                  }, 120000);
+                }
+              }
+            });
+            socket.addEventListener('close', () => {
+              if (liveAvatarSocket === socket) {
+                liveAvatarSocket = null;
+                if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
+                liveAvatarKeepAliveTimer = null;
+              }
+            });
+            await new Promise((resolve, reject) => {
+              const timeout = window.setTimeout(() => {
+                socket.close();
+                reject(new Error('LiveAvatar control connection timed out.'));
+              }, 12000);
+              socket.addEventListener('open', () => {
+                window.clearTimeout(timeout);
+                resolve();
+              }, { once: true });
+              socket.addEventListener('error', () => {
+                window.clearTimeout(timeout);
+                reject(new Error('LiveAvatar control connection could not be opened.'));
+              }, { once: true });
+            });
+          }
+
           const livekit = await loadLiveKitSDK();
           if (!livekit?.Room || !livekit?.RoomEvent || !livekit?.Track) {
             throw new Error('The LiveKit browser SDK did not initialize correctly.');
@@ -374,6 +415,12 @@
             liveAvatarRoom = null;
             try { await room.disconnect(); } catch (_) {}
           }
+          if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
+          liveAvatarKeepAliveTimer = null;
+          if (liveAvatarSocket) {
+            try { liveAvatarSocket.close(); } catch (_) {}
+            liveAvatarSocket = null;
+          }
           const tokenToStop = liveAvatarSessionToken || sessionToken;
           liveAvatarSessionToken = '';
           if (tokenToStop) {
@@ -404,6 +451,12 @@
         const token = liveAvatarSessionToken;
         liveAvatarRoom = null;
         liveAvatarSessionToken = '';
+        if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
+        liveAvatarKeepAliveTimer = null;
+        if (liveAvatarSocket) {
+          try { liveAvatarSocket.close(); } catch (_) {}
+          liveAvatarSocket = null;
+        }
         if (room) {
           try { await room.disconnect(); } catch (_) {}
         }
@@ -740,6 +793,9 @@
       const room = liveAvatarRoom;
       liveAvatarSessionToken = '';
       liveAvatarRoom = null;
+      if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
+      liveAvatarKeepAliveTimer = null;
+      if (liveAvatarSocket) { try { liveAvatarSocket.close(); } catch (_) {} liveAvatarSocket = null; }
       if (room) { try { room.disconnect(); } catch (_) {} }
       if (token && LIVEAVATAR_API_URL) {
         fetch(LIVEAVATAR_API_URL.replace(/\/$/, '') + '/api/liveavatar/stop', {
