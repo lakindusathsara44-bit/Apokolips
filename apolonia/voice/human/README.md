@@ -64,8 +64,8 @@ The Realtime button is optional and independent of the existing speech-recogniti
 
 The following Netlify Functions are implemented in `netlify/functions/` and become live on the Apolonia API project after this branch is merged and its connected Netlify production deploy succeeds:
 
-- `vision.mjs` → `POST /api/vision`: validates a single JPEG/PNG/WEBP data URL, forwards it to OpenAI Responses with `store:false`, returns a short visual answer, and does not persist the image. Netlify rate-limits the route by IP.
-- `realtime-session.mjs` → `POST /api/realtime/session`: accepts bounded recent conversation context, sanitizes it, applies fixed server-side Apolonia instructions, requests a GA Realtime client secret with a 300-second expiry, and returns only the ephemeral credential and model name. Netlify rate-limits the route by IP. A privacy-preserving HMAC safety identifier is derived server-side from the request IP.
+- `vision.mjs` → `POST /api/vision`: validates a single JPEG/PNG/WEBP data URL, forwards it to OpenAI Responses with `store:false`, returns a short visual answer, and does not persist the image. Netlify rate-limits the route by IP and domain.
+- `realtime-session.mjs` → `POST /api/realtime/session`: accepts bounded recent conversation context, sanitizes it, applies fixed server-side Apolonia instructions, requests a GA Realtime client secret with a 300-second expiry, and returns only the ephemeral credential and model name. Netlify rate-limits the route by IP and domain. A privacy-preserving HMAC safety identifier is derived server-side from the request IP.
 
 Both routes allow only the Apokolips and Constantine HTTPS origins. They use the existing `OPENAI_API_KEY` (with `OPENAI_API_KEY_2` fallback for vision) in Netlify Functions; the permanent key is never returned to the browser. The Netlify project currently has `OPENAI_API_KEY` configured for production Functions. Do not copy it into the repository or frontend.
 
