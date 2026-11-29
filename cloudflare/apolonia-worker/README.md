@@ -53,3 +53,7 @@ Use the local Worker URL to verify all four routes, preflight handling, allowed/
 3. Verify chat, vision, realtime token creation, Gemini speech, CORS, and per-route rate limits.
 4. Only after explicit approval, attach an API custom domain such as `api.apokolips.xyz` and update the frontend API base URL in a separate, reviewed change.
 5. Keep the Netlify production backend available during the rollback window. Do not delete its project or secrets as part of this migration.
+
+## Git-connected deployment trigger
+
+This branch is configured as the Cloudflare Workers Builds production branch. A new commit on this branch should trigger a build/deployment; verify the resulting build in the Cloudflare Deployments view before proceeding with secrets or API testing.
