@@ -215,7 +215,7 @@ async function callGroq(apiKey, conversation, systemInstruction) {
         .flatMap((item) => item.content || [])
         .filter((item) => item.type === "output_text")
         .map((item) => item.text || "")
-        .join("\\n")
+        .join("\n")
         .trim();
 
   if (!reply) throw new ProviderError("groq", "empty_response", response.status);
