@@ -13,6 +13,11 @@
   <script>window.APOKOLIPS_APOLONIA_API='https://apolonia-ai-api.netlify.app';</script>
   <script defer src="./voice.js?v=20261125-mechanical-helmet"></script>
   <script defer src="./avatar-svg.js?v=20261125-mechanical-helmet"></script>
+  <script defer src="./human/facial-expressions.js?v=2.0.0"></script>
+  <script defer src="./human/lip-sync.js?v=2.0.0"></script>
+  <script defer src="./human/camera-vision.js?v=2.0.0"></script>
+  <script defer src="./human/realtime-voice.js?v=2.0.0"></script>
+  <script type="module" src="./human/avatar-engine.js?v=2.0.0"></script>
 </head>
 <body>
   <main class="voice-shell">
@@ -29,7 +34,8 @@
       <div class="avatar-column">
         <div class="avatar-wrap" id="globeWrap" data-state="idle">
           <div id="avatarMount" class="avatar-mount" role="img" aria-label="APOLONIA animated humanoid robot"></div>
-          <div class="avatar-caption">APOLONIA <span>• EXPRESSIVE AVATAR</span></div>
+          <div class="avatar-caption">APOLONIA <span>• HUMAN INTERACTION 2.0</span></div>
+          <div class="human-model-status" id="humanModelStatus" role="status">2D companion active · 3D model can be connected</div>
         </div>
       </div>
 
@@ -40,6 +46,19 @@
           <p class="status-line" id="statusLine" aria-live="polite">Your voice assistant is standing by.</p>
           <p class="phoneme-readout" id="phonemeReadout">VOICE CORE <i>·</i> STANDBY</p>
         </div>
+
+        <section class="human-tools" aria-label="Human interaction controls">
+          <div class="human-tool-row">
+            <button class="human-tool-button" id="cameraStartButton" type="button"><span aria-hidden="true">◉</span> Enable camera</button>
+            <button class="human-tool-button" id="cameraStopButton" type="button" disabled>Stop camera</button>
+            <button class="human-tool-button" id="realtimeButton" type="button">Try real-time voice</button>
+          </div>
+          <div class="camera-panel" id="cameraPanel" hidden>
+            <video id="apoloniaCameraPreview" autoplay muted playsinline aria-label="Your live camera preview"></video>
+            <div class="camera-panel-actions"><span id="cameraStatus" role="status">Camera is off</span><button id="cameraCaptureButton" type="button" disabled>Ask Apolonia about this view</button></div>
+          </div>
+          <p class="human-tool-note" id="humanToolStatus" role="status">Camera stays off until you enable it. Existing voice chat remains available.</p>
+        </section>
 
         <section class="components" aria-labelledby="componentsTitle">
           <div class="components-heading">
@@ -86,7 +105,7 @@
         <button class="start-button" id="startButton" type="button"><span class="mic-icon" aria-hidden="true">⌁</span><span id="startLabel">Start conversation</span></button>
         <button class="mute-button" id="muteButton" type="button" disabled aria-label="Mute or resume microphone"><span id="muteIcon">Ⅱ</span></button>
       </div>
-      <div class="footer-note">VOICE ONLY <span>•</span> APOLONIA AI <span>•</span> APOKOLIPS</div>
+      <div class="footer-note">HUMAN INTERACTION 2.0 <span>•</span> APOLONIA AI <span>•</span> APOKOLIPS</div>
     </footer>
   </main>
 </body>
