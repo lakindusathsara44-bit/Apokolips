@@ -6,38 +6,6 @@
 
   const API_URL = window.APOKOLIPS_APOLONIA_API || window.APOKOLIPS_JARVIS_API || '';
   const VISION_API_URL = window.APOKOLIPS_APOLONIA_VISION_API || '';
-  const LIVEAVATAR_API_URL = window.APOKOLIPS_LIVEAVATAR_API || VISION_API_URL;
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null;
-  let listening = false;
-  let avatarRequested = false;
-  let liveAvatarRoom = null;
-  let liveAvatarSessionToken = '';
-  let liveAvatarSocket = null;
-  let liveAvatarKeepAliveTimer = null;
-  let liveAvatarStartPromise = null;
-  let liveAvatarStopPromise = null;
-  const liveAvatarAudioElements = new Set();
-  let liveKitSDKPromise = null;
-
-  function loadLiveKitSDK() {
-    if (window.LivekitClient?.Room) return Promise.resolve(window.LivekitClient);
-    if (liveKitSDKPromise) return liveKitSDKPromise;
-    liveKitSDKPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/livekit-client@2.25.0/dist/livekit-client.umd.min.js';
-      script.async = true;
-      script.onload = () => window.LivekitClient?.Room
-        ? resolve(window.LivekitClient)
-        : reject(new Error('The LiveKit browser SDK did not initialize.'));
-      script.onerror = () => reject(new Error('Could not load the LiveKit browser SDK. Check your connection and retry.'));
-      document.head.append(script);
-    }).catch(error => {
-      liveKitSDKPromise = null;
-      throw error;
-    });
-    return liveKitSDKPromise;
-  }
   let sessionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'apo-' + Date.now();
   let lastTranscript = '';
   const CHAT_CONTEXT_KEY = 'apolonia:conversation-context:v1';
@@ -228,21 +196,6 @@
     const statusText = make('span', {}, 'STANDBY · VOICE ACTIVATION AVAILABLE');
     status.append(statusDot, statusText);
 
-    const avatarStage = make('div', { className: 'j-avatar-stage', 'aria-label': 'APOLONIA live avatar' });
-    const avatarVideo = make('video', { className: 'j-avatar-video', 'aria-label': 'APOLONIA avatar video' });
-    avatarVideo.autoplay = true;
-    avatarVideo.playsInline = true;
-    avatarVideo.muted = true;
-    avatarVideo.style.display = 'none';
-    const avatarOverlay = make('div', { className: 'j-avatar-overlay' }, 'APOLONIA AVATAR · STANDBY');
-    const avatarRetry = make('button', { className: 'j-avatar-retry', type: 'button' }, 'RETRY CONNECTION');
-    avatarRetry.hidden = true;
-    avatarStage.append(avatarVideo, avatarOverlay, avatarRetry);
-    avatarRetry.addEventListener('click', () => {
-      avatarRequested = true;
-      void startLiveAvatar();
-    });
-
     const body = make('div', { className: 'j-body', 'aria-live': 'polite' });
     const welcome = make('div', { className: 'j-welcome' });
     welcome.append(make('h2', {}, 'At your service.'), make('p', {}, 'I am ready when you are. Start voice listening and say “Hey Apolonia”, or type a message below.'));
@@ -273,8 +226,8 @@
       else setStatus('APP CONTROL MODULE NOT LOADED');
     });
     tools.append(listen, stop, hide, contacts);
-    const note = make('div', { className: 'j-note' }, 'Microphone access is used only after you press “Start listening”. Browser voice recognition availability varies by device. The LiveAvatar session starts when this panel opens and is stopped when you hide it.');
-    panel.append(head, status, avatarStage, body, compose, tools, note);
+    const note = make('div', { className: 'j-note' }, 'Microphone access is used only after you press “Start listening”. Browser voice recognition availability varies by device. Open APOLONIA Voice for the live avatar experience.');
+    panel.append(head, status, body, compose, tools, note);
     root.append(launch, panel);
     document.body.append(root);
 
@@ -282,215 +235,9 @@
       statusText.textContent = message;
       status.classList.toggle('j-ready', ready);
     }
-    async function startLiveAvatar() {
-      if (!avatarRequested || !LIVEAVATAR_API_URL) {
-        if (!LIVEAVATAR_API_URL) avatarOverlay.textContent = 'AVATAR SERVICE NOT CONFIGURED';
-        return;
-      }
-      if (liveAvatarStopPromise) await liveAvatarStopPromise;
-      if (liveAvatarRoom) return;
-      if (liveAvatarStartPromise) return liveAvatarStartPromise;
-
-      avatarRetry.hidden = true;
-      avatarOverlay.textContent = 'CONNECTING TO APOLONIA…';
-      liveAvatarStartPromise = (async () => {
-        let sessionToken = '';
-        try {
-          const response = await fetch(LIVEAVATAR_API_URL.replace(/\/$/, '') + '/api/liveavatar/session', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: '{}'
-          });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(data.error || 'Avatar service returned ' + response.status);
-          if (!data.livekit_url || !data.livekit_client_token || !data.session_token) {
-            throw new Error('Avatar service returned incomplete connection details.');
-          }
-          sessionToken = data.session_token;
-          liveAvatarSessionToken = sessionToken;
-
-          if (data.ws_url) {
-            const socket = new WebSocket(data.ws_url);
-            liveAvatarSocket = socket;
-            socket.addEventListener('message', event => {
-              let message;
-              try { message = JSON.parse(event.data); } catch (_) { return; }
-              if (message?.type === 'session.state_updated' && message.state === 'connected') {
-                if (!liveAvatarKeepAliveTimer) {
-                  liveAvatarKeepAliveTimer = window.setInterval(() => {
-                    if (socket.readyState === WebSocket.OPEN) {
-                      socket.send(JSON.stringify({ type: 'session.keep_alive' }));
-                    }
-                  }, 120000);
-                }
-              }
-            });
-            socket.addEventListener('close', () => {
-              if (liveAvatarSocket === socket) {
-                liveAvatarSocket = null;
-                if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
-                liveAvatarKeepAliveTimer = null;
-              }
-            });
-            await new Promise((resolve, reject) => {
-              const timeout = window.setTimeout(() => {
-                socket.close();
-                reject(new Error('LiveAvatar control connection timed out.'));
-              }, 12000);
-              socket.addEventListener('open', () => {
-                window.clearTimeout(timeout);
-                resolve();
-              }, { once: true });
-              socket.addEventListener('error', () => {
-                window.clearTimeout(timeout);
-                reject(new Error('LiveAvatar control connection could not be opened.'));
-              }, { once: true });
-            });
-          }
-
-          const livekit = await loadLiveKitSDK();
-          if (!livekit?.Room || !livekit?.RoomEvent || !livekit?.Track) {
-            throw new Error('The LiveKit browser SDK did not initialize correctly.');
-          }
-          const { Room, RoomEvent, Track } = livekit;
-          const room = new Room({ adaptiveStream: true, dynacast: true });
-          liveAvatarRoom = room;
-
-          room.on(RoomEvent.TrackSubscribed, track => {
-            if (track.kind === Track.Kind.Video) {
-              track.attach(avatarVideo);
-              avatarVideo.style.display = 'block';
-              avatarStage.classList.add('j-avatar-live');
-              avatarOverlay.textContent = 'APOLONIA · ONLINE';
-              avatarRetry.hidden = true;
-              avatarVideo.play().catch(() => {});
-            } else if (track.kind === Track.Kind.Audio) {
-              const audioElement = track.attach();
-              audioElement.autoplay = true;
-              audioElement.style.display = 'none';
-              liveAvatarAudioElements.add(audioElement);
-              root.append(audioElement);
-            }
-          });
-          room.on(RoomEvent.TrackUnsubscribed, track => {
-            if (track.kind === Track.Kind.Video) {
-              track.detach(avatarVideo);
-              avatarVideo.style.display = 'none';
-              avatarStage.classList.remove('j-avatar-live');
-            } else {
-              track.detach().forEach(element => {
-                liveAvatarAudioElements.delete(element);
-                element.remove();
-              });
-            }
-          });
-          room.on(RoomEvent.Disconnected, () => {
-            if (liveAvatarRoom !== room) return;
-            liveAvatarRoom = null;
-            avatarVideo.style.display = 'none';
-            avatarStage.classList.remove('j-avatar-live');
-            if (avatarRequested) {
-              avatarOverlay.textContent = 'AVATAR CONNECTION LOST';
-              avatarRetry.hidden = false;
-            }
-          });
-
-          await room.connect(data.livekit_url, data.livekit_client_token);
-          room.remoteParticipants.forEach(participant => {
-            participant.trackPublications.forEach(publication => {
-              if (publication.track && publication.track.kind === Track.Kind.Video) {
-                publication.track.attach(avatarVideo);
-                avatarVideo.style.display = 'block';
-                avatarStage.classList.add('j-avatar-live');
-                avatarOverlay.textContent = 'APOLONIA · ONLINE';
-              }
-            });
-          });
-          if (!avatarStage.classList.contains('j-avatar-live')) {
-            avatarOverlay.textContent = 'AVATAR CONNECTED · WAITING FOR VIDEO';
-          }
-        } catch (error) {
-          if (liveAvatarRoom) {
-            const room = liveAvatarRoom;
-            liveAvatarRoom = null;
-            try { await room.disconnect(); } catch (_) {}
-          }
-          if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
-          liveAvatarKeepAliveTimer = null;
-          if (liveAvatarSocket) {
-            try { liveAvatarSocket.close(); } catch (_) {}
-            liveAvatarSocket = null;
-          }
-          const tokenToStop = liveAvatarSessionToken || sessionToken;
-          liveAvatarSessionToken = '';
-          if (tokenToStop) {
-            fetch(LIVEAVATAR_API_URL.replace(/\/$/, '') + '/api/liveavatar/stop', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ session_token: tokenToStop })
-            }).catch(() => {});
-          }
-          avatarVideo.style.display = 'none';
-          avatarStage.classList.remove('j-avatar-live');
-          avatarOverlay.textContent = error?.message || 'AVATAR CONNECTION FAILED';
-          avatarRetry.hidden = false;
-        }
-      })().finally(() => {
-        liveAvatarStartPromise = null;
-      });
-      return liveAvatarStartPromise;
-    }
-
-    async function stopLiveAvatar() {
-      if (liveAvatarStopPromise) return liveAvatarStopPromise;
-      liveAvatarStopPromise = (async () => {
-        if (liveAvatarStartPromise) {
-          try { await liveAvatarStartPromise; } catch (_) {}
-        }
-        const room = liveAvatarRoom;
-        const token = liveAvatarSessionToken;
-        liveAvatarRoom = null;
-        liveAvatarSessionToken = '';
-        if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
-        liveAvatarKeepAliveTimer = null;
-        if (liveAvatarSocket) {
-          try { liveAvatarSocket.close(); } catch (_) {}
-          liveAvatarSocket = null;
-        }
-        if (room) {
-          try { await room.disconnect(); } catch (_) {}
-        }
-        liveAvatarAudioElements.forEach(element => {
-          try { element.pause(); element.srcObject = null; element.remove(); } catch (_) {}
-        });
-        liveAvatarAudioElements.clear();
-        if (token && LIVEAVATAR_API_URL) {
-          try {
-            await fetch(LIVEAVATAR_API_URL.replace(/\/$/, '') + '/api/liveavatar/stop', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ session_token: token }),
-              keepalive: true
-            });
-          } catch (_) {}
-        }
-        avatarVideo.pause();
-        avatarVideo.srcObject = null;
-        avatarVideo.style.display = 'none';
-        avatarStage.classList.remove('j-avatar-live');
-        avatarRetry.hidden = true;
-        avatarOverlay.textContent = 'APOLONIA AVATAR · STANDBY';
-      })().finally(() => {
-        liveAvatarStopPromise = null;
-      });
-      return liveAvatarStopPromise;
-    }
-
     function open() {
       panel.classList.add('j-open');
       launch.setAttribute('aria-expanded', 'true');
-      avatarRequested = true;
-      void startLiveAvatar();
       input.focus({ preventScroll: true });
     }
     function stopListening() {
@@ -504,8 +251,6 @@
     }
     function hidePanel(keepWakeListening = false) {
       if (!keepWakeListening) stopListening();
-      avatarRequested = false;
-      void stopLiveAvatar();
       if (window.speechSynthesis) window.speechSynthesis.cancel();
       resetSpeechButton();
       panel.classList.remove('j-open');
@@ -787,24 +532,6 @@
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && panel.classList.contains('j-open')) hidePanel();
-    });
-    window.addEventListener('pagehide', () => {
-      const token = liveAvatarSessionToken;
-      const room = liveAvatarRoom;
-      liveAvatarSessionToken = '';
-      liveAvatarRoom = null;
-      if (liveAvatarKeepAliveTimer) window.clearInterval(liveAvatarKeepAliveTimer);
-      liveAvatarKeepAliveTimer = null;
-      if (liveAvatarSocket) { try { liveAvatarSocket.close(); } catch (_) {} liveAvatarSocket = null; }
-      if (room) { try { room.disconnect(); } catch (_) {} }
-      if (token && LIVEAVATAR_API_URL) {
-        fetch(LIVEAVATAR_API_URL.replace(/\/$/, '') + '/api/liveavatar/stop', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ session_token: token }),
-          keepalive: true
-        }).catch(() => {});
-      }
     });
     const assistantRoute = new URLSearchParams(location.search).get('assistant');
     if (assistantRoute === 'apolonia' || assistantRoute === 'jarvis') {
