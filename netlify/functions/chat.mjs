@@ -259,6 +259,48 @@ async function callGemini(apiKey, conversation, systemInstruction) {
   return reply;
 }
 
+async function callOpenRouter(apiKey, conversation, systemInstruction) {
+  let response;
+  try {
+    response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://apokolips.xyz",
+        "X-Title": "Apolonia AI"
+      },
+      body: JSON.stringify({
+        model: "openrouter/free",
+        messages: [
+          { role: "system", content: systemInstruction },
+          ...conversation.map(({ role, content }) => ({ role, content }))
+        ],
+        max_tokens: 2048,
+        temperature: 0.3
+      }),
+      signal: AbortSignal.timeout(30000)
+    });
+  } catch (error) {
+    throw new ProviderError("openrouter", error?.name || "network_error");
+  }
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ProviderError(
+      "openrouter",
+      "http_error",
+      response.status,
+      data?.error?.code || data?.error?.type || null
+    );
+  }
+  const reply = data?.choices?.[0]?.message?.content;
+  if (typeof reply !== "string" || !reply.trim()) {
+    throw new ProviderError("openrouter", "empty_response", response.status);
+  }
+  return reply.trim();
+}
+
 async function callOpenAI(apiKey, conversation, systemInstruction) {
   let response;
   try {
@@ -369,6 +411,7 @@ export default async (request) => {
     + "\n\nWEBSITE KNOWLEDGE:\n" + knowledgeContext;
   const groqKey = Netlify.env.get("GROQ_API_KEY");
   const geminiKey = Netlify.env.get("GEMINI_API_KEY");
+  const openRouterKey = Netlify.env.get("OPENROUTER_API_KEY");
   const openAIKeys = [
     { name: "openai-fallback-1", key: Netlify.env.get("OPENAI_API_KEY") },
     { name: "openai-fallback-2", key: Netlify.env.get("OPENAI_API_KEY_2") }
@@ -385,6 +428,7 @@ export default async (request) => {
     requestId,
     hasGroqKey: Boolean(groqKey),
     hasGeminiKey: Boolean(geminiKey),
+    hasOpenRouterKey: Boolean(openRouterKey),
     openAIKeysConfigured: openAIKeys.length,
     historyMessages: conversation.length,
     knowledgeVersion: KNOWLEDGE_VERSION,
@@ -437,6 +481,33 @@ export default async (request) => {
       logDiagnostic("provider_failed", {
         requestId,
         provider: "gemini",
+        reason: error?.reason || error?.name || "unknown_error",
+        status: Number.isInteger(error?.status) ? error.status : null,
+        code: typeof error?.code === "string" ? error.code : null,
+        durationMs: Date.now() - startedAt
+      });
+    }
+  }
+
+  if (openRouterKey) {
+    logDiagnostic("provider_started", { requestId, provider: "openrouter" });
+    try {
+      const reply = await callOpenRouter(openRouterKey, conversation, systemInstruction);
+      logDiagnostic("provider_succeeded", {
+        requestId,
+        provider: "openrouter",
+        durationMs: Date.now() - startedAt
+      });
+      return json({
+        reply,
+        provider: "openrouter",
+        knowledgeVersion: KNOWLEDGE_VERSION,
+        requestId
+      }, 200, headers);
+    } catch (error) {
+      logDiagnostic("provider_failed", {
+        requestId,
+        provider: "openrouter",
         reason: error?.reason || error?.name || "unknown_error",
         status: Number.isInteger(error?.status) ? error.status : null,
         code: typeof error?.code === "string" ? error.code : null,

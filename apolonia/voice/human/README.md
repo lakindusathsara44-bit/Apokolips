@@ -35,10 +35,10 @@ Keep the provider's license and attribution record with the asset.
 ## Backend routes added in this branch
 
 The Netlify Functions in netlify/functions provide:
-- /api/vision — accepts one user-captured JPEG/PNG/WEBP image, sends it to a vision-capable OpenAI model with store:false, returns a short description, and does not save the image.
-- /api/realtime/session — validates and bounds conversation context, creates a GA Realtime client secret with a 5-minute expiry, and returns only the short-lived secret. The permanent API key remains in Netlify environment variables.
+- /api/vision — accepts one user-captured JPEG/PNG/WEBP image and sends it to Groq's vision-capable Qwen model. The image is processed for the request and is not saved by this function.
+- /api/realtime/session — validates and bounds conversation context, creates an OpenAI GA Realtime client secret with a 5-minute expiry, and returns only the short-lived secret. The permanent API key remains in Netlify environment variables.
 
-Both routes restrict browser origins to the Apokolips / Constantine origins and apply per-IP rate limits. They require OPENAI_API_KEY (already configured on the apolonia-ai-api Netlify project). The API project must deploy this branch's netlify/functions files before the routes become live.
+Both routes restrict browser origins to the Apokolips / Constantine origins and apply per-IP rate limits. Groq vision uses the existing GROQ_API_KEY used by /api/chat; OpenAI Realtime uses OPENAI_API_KEY. The API project must deploy this branch's netlify/functions files before the updated vision route becomes live.
 
 ## Memory synchronization
 
@@ -64,10 +64,10 @@ The Realtime button is optional and independent of the existing speech-recogniti
 
 The following Netlify Functions are implemented in `netlify/functions/` and become live on the Apolonia API project after this branch is merged and its connected Netlify production deploy succeeds:
 
-- `vision.mjs` → `POST /api/vision`: validates a single JPEG/PNG/WEBP data URL, forwards it to OpenAI Responses with `store:false`, returns a short visual answer, and does not persist the image. Netlify rate-limits the route by IP and domain.
+- `vision.mjs` → `POST /api/vision`: validates a single JPEG/PNG/WEBP data URL, forwards it to Groq Chat Completions using the vision-capable `qwen/qwen3.8-27b` model by default, returns a short visual answer, and does not persist the image. Set `GROQ_VISION_MODEL` to override the model. Netlify rate-limits the route by IP and domain.
 - `realtime-session.mjs` → `POST /api/realtime/session`: accepts bounded recent conversation context, sanitizes it, applies fixed server-side Apolonia instructions, requests a GA Realtime client secret with a 300-second expiry, and returns only the ephemeral credential and model name. Netlify rate-limits the route by IP and domain. A privacy-preserving HMAC safety identifier is derived server-side from the request IP.
 
-Both routes allow only the Apokolips and Constantine HTTPS origins. They use the existing `OPENAI_API_KEY` (with `OPENAI_API_KEY_2` fallback for vision) in Netlify Functions; the permanent key is never returned to the browser. The Netlify project currently has `OPENAI_API_KEY` configured for production Functions. Do not copy it into the repository or frontend.
+Both routes allow only the Apokolips and Constantine HTTPS origins. Groq vision uses the same server-side `GROQ_API_KEY` already used by `/api/chat`; OpenAI Realtime uses `OPENAI_API_KEY`. Permanent API keys are never returned to the browser. Do not copy any key into the repository or frontend.
 
 ## Memory synchronization
 
@@ -96,3 +96,23 @@ Completed user speech transcripts and Apolonia's completed audio transcripts are
 ## Verification status
 
 The frontend and backend source files are committed to the feature branch. The Netlify deploy preview is ready, but provider smoke tests, camera/microphone browser tests, external GLB CORS checks and a successful production deploy are still required before declaring this production-ready. The production API remains unchanged until this PR is merged and deployed.
+
+
+## Hybrid provider architecture (2026-11)
+
+- Text chat: Groq is the primary provider in `/api/chat`; the existing Gemini and OpenAI fallback order remains unchanged.
+- Image vision: Groq is the provider in `/api/vision`, using `qwen/qwen3.8-27b` by default. The optional `GROQ_VISION_MODEL` environment variable can override the model.
+- Natural real-time speech: OpenAI Realtime remains in `/api/realtime/session` and the browser WebRTC client. Its short-lived client-secret flow is unchanged.
+- Conversation memory: unchanged. The existing `apolonia:conversation-context:v1` localStorage key, eight-message limit, `ApoloniaMemorySync` bridge, clear-memory control, and bounded Realtime context hand-off are preserved. No new database, account system, or cross-device memory is introduced.
+- The browser still uploads a still image only after the user explicitly requests analysis. The vision function does not write the image to application storage.
+
+The Groq vision endpoint uses the documented OpenAI-compatible Chat Completions API with a vision-capable model. Provider-side processing and retention are governed by Groq's service terms; the function itself does not persist the submitted image.
+
+
+## Additional free-tier providers (additive)
+
+- Text chat: optional OpenRouter fallback is checked after Groq and Gemini and before the existing OpenAI fallback keys. It uses the OpenAI-compatible `openrouter/free` router. Configure `OPENROUTER_API_KEY` as a server-side Netlify Functions secret to enable it; free model availability and request limits are provider-controlled.
+- Voice output: `POST /api/voice/speech` uses the existing server-side `GEMINI_API_KEY` with the Gemini 3.8 Flash TTS model and the Kore prebuilt voice. The browser plays the returned PCM audio and falls back to the device's SpeechSynthesis engine if Gemini TTS is unavailable.
+- Native real-time voice: the existing OpenAI Realtime WebRTC button and short-lived client-secret endpoint remain unchanged. Gemini TTS is a speech-output fallback for the standard turn-based voice flow, not a replacement for full-duplex Realtime.
+- The existing browser speech recognition, eight-turn local context, `ApoloniaMemorySync` bridge, and clear-memory action are preserved. No memory migration or new database is introduced.
+- Gemini free-tier usage may be subject to rate limits and Google's data-use terms. Do not send sensitive content unless the applicable provider terms and user consent permit it.

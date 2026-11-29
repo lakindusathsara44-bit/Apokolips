@@ -185,17 +185,66 @@
     }
   }
 
-  function speakReply(markdown) {
+  async function playGeminiSpeech(text) {
+    if (!API_URL) throw new Error('Speech API is not configured.');
+    const response = await fetch(API_URL.replace(/\\/$/, '') + '/api/voice/speech', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: String(text || '').slice(0, 4000) })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.audio) throw new Error(data.error || 'Gemini speech is unavailable.');
+
+    const binary = atob(data.audio);
+    const pcm = new Int16Array(Math.floor(binary.length / 2));
+    for (let i = 0; i < pcm.length; i++) {
+      const low = binary.charCodeAt(i * 2);
+      const high = binary.charCodeAt(i * 2 + 1);
+      pcm[i] = (high << 8) | low;
+    }
+    const rateMatch = String(data.mimeType || '').match(/rate=(\\d+)/i);
+    const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) throw new Error('Web Audio is not supported.');
+    const context = new AudioContextClass({ sampleRate });
+    await context.resume();
+    const buffer = context.createBuffer(1, pcm.length, sampleRate);
+    const channel = buffer.getChannelData(0);
+    for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 32768;
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+    await new Promise((resolve, reject) => {
+      source.onended = resolve;
+      try { source.start(0); } catch (error) { reject(error); }
+    });
+    await context.close().catch(() => {});
+  }
+
+  async function speakReply(markdown) {
     const text = speechText(markdown);
-    if (!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-      setState('idle', 'Speech output is not available on this device.', 'Try a browser with speech synthesis support.');
+    if (!text) {
+      setState('idle', 'There is no speech text to play.', 'Try asking APOLONIA again.');
       if (active && !muted) setTimeout(startRecognition, 700);
       return;
     }
-    window.speechSynthesis.cancel();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
     speaking = true;
     setState('speaking', 'APOLONIA is speaking…', 'Listen to the reply. The microphone reopens afterwards.');
     setPhoneme('REST', .45);
+    try {
+      await playGeminiSpeech(text);
+      finishSpeaking();
+      return;
+    } catch (error) {
+      console.warn('Apolonia Gemini TTS unavailable; using device speech synthesis:', error?.message || 'provider_error');
+    }
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      speaking = false;
+      setState('idle', 'Neither Gemini speech nor device speech is available.', 'Check your connection or browser audio support.');
+      if (active && !muted) setTimeout(startRecognition, 900);
+      return;
+    }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = /[\u0D80-\u0DFF]/.test(text) ? 'si-LK' : 'en-US';
     utterance.rate = 1;
