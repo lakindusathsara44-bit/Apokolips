@@ -215,7 +215,7 @@
       if (!API_URL) throw new Error('APOLONIA service is not configured.');
       const recent = history.slice(-10);
       const payload = { message, sessionId, history: recent.slice(0, -1) };
-      const response = await fetch(API_URL.replace(/\/$/, '') + '/api/chat', {
+      const response = await fetch(API_URL.replace(/\/$/, '') + '/api/voice/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -603,7 +603,7 @@
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   });
 
-  window.ApoloniaVoice = { endConversation, isActive: () => active, sessionId, getRecentContext: () => history.slice(-8).map(item => ({ role: item.role, content: String(item.content || '').slice(0, 900) })) };
+  window.ApoloniaVoice = { startConversation, endConversation, isActive: () => active, sessionId, getRecentContext: () => history.slice(-8).map(item => ({ role: item.role, content: String(item.content || '').slice(0, 900) })) };
   updateComponents('idle');
   setState('idle', 'Your voice assistant is standing by.', 'Press start and allow microphone access.');
   updateControls();
