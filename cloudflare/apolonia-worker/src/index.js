@@ -14,6 +14,7 @@ const ALLOWED_ORIGINS = new Set([
 
 const ROUTES = new Map([
   ["/api/chat", { handler: chat, limiter: "CHAT_LIMITER" }],
+  ["/api/voice/chat", { handler: chat, limiter: "CHAT_LIMITER" }],
   ["/api/vision", { handler: vision, limiter: "VISION_LIMITER" }],
   ["/api/vision-test", { handler: visionTest, limiter: "VISION_LIMITER" }],
   ["/api/realtime/session", { handler: realtimeSession, limiter: "REALTIME_LIMITER" }],
