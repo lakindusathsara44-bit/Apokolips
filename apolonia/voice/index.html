@@ -9,20 +9,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./voice.css?v=20261130-avatar-respect-ui1">
+  <link rel="stylesheet" href="./voice.css?v=20261130-liveavatar-only1">
   <script>
     window.APOKOLIPS_APOLONIA_API='https://apolonia-ai-worker.lakindus78.workers.dev';
     window.APOKOLIPS_LIVEAVATAR_API='https://apolonia-ai-worker.lakindus78.workers.dev';
     window.APOLONIA_HUMAN_MODEL_URL='https://files.innerscene.com/library/amara-3d-person-standing-office-2a16c294/bc0b8cf6d7fb55755f82/amara-woman.glb';
   </script>
-  <script defer src="./voice.js?v=20261130-liveavatar-voice2"></script>
-  <script defer src="./avatar-svg.js?v=20261129-hybrid-voice"></script>
+  <script defer src="./voice.js?v=20261130-liveavatar-only1"></script>
   <script defer src="./human/facial-expressions.js?v=2.0.0"></script>
   <script defer src="./human/lip-sync.js?v=2.0.0"></script>
   <script defer src="./human/camera-vision.js?v=2.0.0"></script>
   <script defer src="./human/memory-sync.js?v=2.0.0"></script>
   <script defer src="./human/realtime-voice.js?v=2.0.0"></script>
-  <script type="module" src="./human/avatar-engine.js?v=2.0.0"></script>
 </head>
 <body>
   <main class="voice-shell">
@@ -36,10 +34,9 @@
       <div class="avatar-column">
         <div class="avatar-wrap" id="globeWrap" data-state="idle">
           <div class="avatar-scene" id="avatarScene">
-            <div id="avatarMount" class="avatar-mount" role="img" aria-label="APOLONIA companion avatar"></div>
+            <div id="avatarMount" class="avatar-mount" aria-hidden="true"></div>
           </div>
           <div class="avatar-caption">APOLONIA <span>• LIVE PRESENCE</span></div>
-          <div class="human-model-status" id="humanModelStatus" role="status">Preparing APOLONIA’s presence…</div>
         </div>
       </div>
 
