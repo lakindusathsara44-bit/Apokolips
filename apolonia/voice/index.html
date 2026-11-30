@@ -52,14 +52,14 @@
           <div class="human-tool-row">
             <button class="human-tool-button" id="cameraStartButton" type="button"><span aria-hidden="true">◉</span> Enable camera</button>
             <button class="human-tool-button" id="cameraStopButton" type="button" disabled>Stop camera</button>
-            <button class="human-tool-button" id="realtimeButton" type="button">Try real-time voice</button>
+            <button class="human-tool-button" id="realtimeButton" type="button">Try hybrid voice</button>
             <button class="human-tool-button" id="clearMemoryButton" type="button">Clear saved context</button>
           </div>
           <div class="camera-panel" id="cameraPanel" hidden>
             <video id="apoloniaCameraPreview" autoplay muted playsinline aria-label="Your live camera preview"></video>
             <div class="camera-panel-actions"><span id="cameraStatus" role="status">Camera is off</span><button id="cameraCaptureButton" type="button" disabled>Ask Apolonia about this view</button></div>
           </div>
-          <p class="human-tool-note" id="humanToolStatus" role="status">Camera stays off until you enable it. Existing voice chat remains available.</p>
+          <p class="human-tool-note" id="humanToolStatus" role="status">Hybrid voice uses Groq first and OpenAI only if Groq is unavailable. LiveAvatar remains connected to voice conversations.</p>
         </section>
 
         <section class="components" aria-labelledby="componentsTitle">
@@ -80,7 +80,7 @@
             <article class="component-card">
               <span class="component-number">02 / INTELLIGENCE</span>
               <h3>AI Core</h3>
-              <p>APOLONIA response service and conversation logic.</p>
+              <p>Groq primary with OpenAI fallback for voice replies.</p>
               <span class="component-state" data-component-state="core">READY</span>
             </article>
             <article class="component-card">
