@@ -30,6 +30,8 @@
   liveAvatarRetry.type = 'button';
   liveAvatarRetry.textContent = 'RETRY AVATAR';
   liveAvatarRetry.hidden = true;
+  liveAvatarVideo.addEventListener('playing', () => setLiveAvatarStatus('', true));
+  liveAvatarVideo.addEventListener('error', () => setLiveAvatarStatus('LIVE AVATAR VIDEO COULD NOT PLAY'));
   avatarScene.append(liveAvatarVideo);
   avatar.append(liveAvatarStatus, liveAvatarRetry);
   liveAvatarRetry.addEventListener('click', () => { void startLiveAvatar(); });
@@ -462,7 +464,8 @@
             if (publication.track.kind === Track.Kind.Video) {
               publication.track.attach(liveAvatarVideo);
               liveAvatarVideo.hidden = false;
-              setLiveAvatarStatus('', true);
+              setLiveAvatarStatus('LIVE AVATAR VIDEO RECEIVED · STARTING…');
+              liveAvatarVideo.play().catch(error => setLiveAvatarStatus('LIVE AVATAR VIDEO PLAYBACK BLOCKED · ' + (error?.message || 'CHECK BROWSER')));
             } else if (publication.track.kind === Track.Kind.Audio) {
               const audio = publication.track.attach();
               audio.autoplay = true;
