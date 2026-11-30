@@ -24,7 +24,7 @@
   liveAvatarVideo.setAttribute('aria-label', 'APOLONIA LiveAvatar video');
   const liveAvatarStatus = document.createElement('div');
   liveAvatarStatus.className = 'live-avatar-status';
-  liveAvatarStatus.textContent = 'LIVE AVATAR · READY';
+  liveAvatarStatus.textContent = 'PRESS START TO CONNECT LIVE AVATAR';
   const liveAvatarRetry = document.createElement('button');
   liveAvatarRetry.className = 'live-avatar-retry';
   liveAvatarRetry.type = 'button';
@@ -420,8 +420,14 @@
           if (track.kind === Track.Kind.Video) {
             track.attach(liveAvatarVideo);
             liveAvatarVideo.hidden = false;
-            setLiveAvatarStatus('', true);
-            liveAvatarVideo.play().catch(() => {});
+            setLiveAvatarStatus('LIVE AVATAR VIDEO RECEIVED · STARTING…');
+            liveAvatarVideo.play().then(() => {
+              if (liveAvatarVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+                setLiveAvatarStatus('', true);
+              }
+            }).catch(error => {
+              setLiveAvatarStatus('LIVE AVATAR VIDEO PLAYBACK BLOCKED · ' + (error?.message || 'CHECK BROWSER'));
+            });
           } else if (track.kind === Track.Kind.Audio) {
             const audio = track.attach();
             audio.autoplay = true;
@@ -466,7 +472,8 @@
             }
           });
         });
-        if (liveAvatarVideo.hidden) setLiveAvatarStatus('LIVE AVATAR CONNECTED · WAITING FOR VIDEO');
+        if (liveAvatarVideo.hidden) setLiveAvatarStatus('LIVE AVATAR CONNECTED · WAITING FOR VIDEO TRACK');
+        else if (liveAvatarVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) setLiveAvatarStatus('', true);
       } catch (error) {
         if (liveAvatarRoom) {
           const room = liveAvatarRoom;
@@ -532,7 +539,7 @@
       liveAvatarVideo.pause();
       liveAvatarVideo.srcObject = null;
       liveAvatarVideo.hidden = true;
-      setLiveAvatarStatus('LIVE AVATAR · READY');
+      setLiveAvatarStatus('PRESS START TO CONNECT LIVE AVATAR');
     })().finally(() => { liveAvatarStopPromise = null; });
     return liveAvatarStopPromise;
   }
