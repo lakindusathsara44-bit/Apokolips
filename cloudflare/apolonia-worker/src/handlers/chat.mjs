@@ -373,6 +373,7 @@ export default async (request, env) => {
     return json({ error: "A valid JSON body is required." }, 400, headers);
   }
 
+  const voiceMode = new URL(request.url).pathname === "/api/voice/chat";
   const message = typeof payload.message === "string" ? payload.message.trim() : "";
   if (!message || message.length > 4000) {
     return json({ error: "Message must contain 1–4000 characters." }, 400, headers);
@@ -426,6 +427,7 @@ export default async (request, env) => {
 
   logDiagnostic("request_received", {
     requestId,
+    voiceMode,
     hasGroqKey: Boolean(groqKey),
     hasGeminiKey: Boolean(geminiKey),
     hasOpenRouterKey: Boolean(openRouterKey),
@@ -462,7 +464,7 @@ export default async (request, env) => {
     }
   }
 
-  if (geminiKey) {
+  if (!voiceMode && geminiKey) {
     logDiagnostic("provider_started", { requestId, provider: "gemini" });
     try {
       const reply = await callGemini(geminiKey, conversation, systemInstruction);
@@ -489,7 +491,7 @@ export default async (request, env) => {
     }
   }
 
-  if (openRouterKey) {
+  if (!voiceMode && openRouterKey) {
     logDiagnostic("provider_started", { requestId, provider: "openrouter" });
     try {
       const reply = await callOpenRouter(openRouterKey, conversation, systemInstruction);
