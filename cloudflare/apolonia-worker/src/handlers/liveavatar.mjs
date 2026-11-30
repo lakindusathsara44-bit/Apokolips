@@ -6,7 +6,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 const LIVEAVATAR_API = "https://api.liveavatar.com";
-const POSE_1_AVATAR_ID = "0cbed480-e2e3-453e-a85d-3cd69b97e2b2";
+const POSE_2_AVATAR_ID = "47b9f63c-f41c-4459-af1e-ccda66224b46";
 
 function json(payload, status, origin) {
   return new Response(JSON.stringify(payload), {
@@ -97,7 +97,7 @@ export default async (request, env) => {
       },
       body: JSON.stringify({
         mode: "LITE",
-        avatar_id: POSE_1_AVATAR_ID,
+        avatar_id: POSE_2_AVATAR_ID,
         is_sandbox: false
       }),
       signal: AbortSignal.timeout(20000)
@@ -155,7 +155,7 @@ export default async (request, env) => {
       livekit_url: livekitUrl,
       livekit_client_token: livekitClientToken,
       ws_url: startData?.data?.ws_url || "",
-      avatar_id: POSE_1_AVATAR_ID,
+      avatar_id: POSE_2_AVATAR_ID,
       mode: "LITE"
     }, 200, origin);
   } catch {
