@@ -70,6 +70,8 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <h3>02 / System telemetry</h3>
 <div class="sci-metrics">
 <div class="sci-metric"><span>CURRENT SOUND</span><strong id="sciMetricNoise">10%</strong></div>
+<div class="sci-metric"><span>LIVE SOUND LEVEL</span><strong id="sciMetricDb">— dB</strong></div>
+<div class="sci-metric"><span>CALIBRATED BASELINE</span><strong id="sciMetricCalDb">NOT SET</strong></div>
 <div class="sci-metric"><span>TRIGGER THRESHOLD</span><strong id="sciMetricThreshold">50 ADC</strong></div>
 <div class="sci-metric"><span>BINARY STATE</span><strong id="sciBinaryState">STATE,0</strong></div>
 <div class="sci-metric"><span>HIGH-NOISE TIMER</span><strong id="sciTimer">00:00</strong></div>
@@ -83,7 +85,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <div class="sci-io-row"><i class="sci-led" id="sciRedLed"></i>Red LED <span class="sci-state" id="sciRedState">OFF</span></div>
 <div class="sci-io-row"><i class="sci-led" id="sciBuzzerLed"></i>Buzzer <span class="sci-state" id="sciBuzzerState">OFF</span></div>
 </div>
-<p class="sci-footnote">Hardware-free model: virtual MAX4466 ADC signal → firmware-matched 70/650 ms filter → WEB/FIXED threshold with 6-count hysteresis → 1.5-second silence grace → 5-minute warning timer → 5-minute alert. Calibration affects the displayed sound percentage, not the Arduino ADC trigger.</p>
+<p class="sci-footnote">Hardware-free model: virtual MAX4466 ADC signal → firmware-matched 70/650 ms filter → WEB/FIXED threshold with 6-count hysteresis → 1.5-second silence grace → 5-minute warning timer → 5-minute alert. Calibration sets the simulated dB reference and displayed sound percentage; it does not change the Arduino ADC trigger. The dB value is an estimate for this simulation, not a real sound-pressure measurement.</p>
 </aside>
 </div>
 <div class="sci-footer"><span>SCI / SIM-01 · CLASSROOM ACOUSTIC MONITORING</span><span><a href="My-project.html">BACK TO MY PROJECTS ↑</a></span></div>
@@ -149,6 +151,8 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
   const releaseThreshold = () => Math.max(0, activeThreshold() - HYSTERESIS);
   const soundPercent = () => Math.max(0, Math.min(100,
     Math.round((filteredSignal - noiseFloor) / Math.max(1, fullScale - noiseFloor) * 100)));
+  // Approximate display scale for this browser simulation (not a calibrated SPL instrument).
+  const estimatedDb = (adc) => 30 + 70 * Math.sqrt(Math.max(0, Math.min(1, adc / Math.max(1, fullScale))));
 
   function setAudioMessage(message) {
     const info = $('sciAudioInfo');
@@ -299,6 +303,8 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
     const percent = soundPercent();
     $('sciNoiseValue').textContent = Math.round(Number(noiseSlider.value)) + '%';
     $('sciMetricNoise').textContent = percent + '%';
+    $('sciMetricDb').textContent = Math.round(estimatedDb(filteredSignal)) + ' dB';
+    $('sciMetricCalDb').textContent = calibrated ? Math.round(estimatedDb(noiseFloor)) + ' dB' : 'NOT SET';
     $('sciSensitivityValue').textContent = fullScale + ' ADC';
     $('sciThresholdValue').textContent = activeThreshold() + ' ADC';
     $('sciMetricThreshold').textContent = activeThreshold() + ' ADC';
@@ -332,8 +338,8 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
       status.textContent = 'NORMAL — Virtual microphone signal is below the active ADC threshold.';
     }
     const calibrationText = calibrated
-      ? 'Virtual quiet-room calibration: ' + noiseFloor + ' ADC counts. Calibration changes the displayed percentage only; the Arduino threshold still uses raw ADC counts.'
-      : 'Calibration: not set. Move the sound slider to a quiet-room level, then press CALIBRATE QUIET ROOM. This is a virtual calibration; no microphone is accessed.';
+      ? 'Virtual calibration reference: ' + noiseFloor + ' ADC (' + Math.round(estimatedDb(noiseFloor)) + ' dB). The live dB reading rises and falls with the simulated sound; recalibrate to capture a different room level. The Arduino trigger still uses raw ADC counts.'
+      : 'Calibration: not set. Set the simulated sound to the room level you want to use as the reference, then press CALIBRATE QUIET ROOM. The 3-second calibration follows the sound level during sampling. This is an estimated browser scale, not a real SPL measurement.';
     $('sciInputDescription').textContent =
       'Filtered MAX4466 envelope: ' + Math.round(filteredSignal) + ' ADC · active threshold: ' +
       activeThreshold() + ' ADC · release: ' + releaseThreshold() + ' ADC. ' + calibrationText;
@@ -424,7 +430,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
     calibrationEndsAt = performance.now() + 3000;
     $('sciCalibrate').disabled = true;
     $('sciCalibrate').textContent = 'CALIBRATING…';
-    setAudioMessage('Virtual calibration running for 3 seconds. Keep the simulated sound slider at a quiet-room level.');
+    setAudioMessage('Calibration running for 3 seconds. The reference follows the simulated sound level during this period; keep it at the level you want to record.');
   }
 
   function tick(now) {
@@ -468,13 +474,13 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
       if (now >= calibrationEndsAt) {
         calibrationSamples.sort((a, b) => a - b);
         noiseFloor = calibrationSamples.length
-          ? calibrationSamples[Math.floor((calibrationSamples.length - 1) * 0.2)]
+          ? calibrationSamples[Math.floor((calibrationSamples.length - 1) * 0.5)]
           : filteredSignal;
         calibrated = true;
         calibrating = false;
         $('sciCalibrate').disabled = false;
         $('sciCalibrate').textContent = 'RECALIBRATE QUIET ROOM';
-        setAudioMessage('Virtual quiet-room calibration complete: ' + Math.round(noiseFloor) + ' ADC counts.');
+        setAudioMessage('Calibration complete: reference set to ' + Math.round(estimatedDb(noiseFloor)) + ' dB (' + Math.round(noiseFloor) + ' ADC).');
       }
     }
 
