@@ -49,7 +49,8 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <button type="button" class="sci-btn" id="sciFull">FULL SCREEN</button>
 <button type="button" class="sci-btn" id="sciTest">TEST BUZZER</button>
 </div>
-<p id="sciAudioInfo" class="sci-audio-status">Audio is disabled. Enable audio to hear the buzzer when an alert is triggered.</p>\n<p class="sci-footnote">Simulation model: MAX4466 microphone → filtered signal envelope → threshold with hysteresis → 5-minute warning qualification → 5-minute red LED / buzzer alert. This browser model mirrors the Hardware Monitor logic; it does not read a physical microphone.</p>
+<p id="sciAudioInfo" class="sci-audio-status">Audio is disabled. Enable audio to hear the buzzer when an alert is triggered.</p>
+<p class="sci-footnote">Simulation model: MAX4466 microphone → filtered signal envelope → threshold with hysteresis → 5-minute warning qualification → 5-minute red LED / buzzer alert. This browser model mirrors the Hardware Monitor logic; it does not read a physical microphone.</p>
 <div class="sci-section"><div><h2>01 / Acoustic input</h2><p>Set a simulated classroom sound level and compare it with the configured trigger threshold.</p></div><span class="sci-label">INPUT / SIGNAL</span></div>
 <div class="sci-grid">
 <section class="sci-card">
@@ -57,7 +58,8 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <div class="sci-chart"><canvas id="sciWave" aria-label="Animated waveform display reflecting the selected sound level and threshold"></canvas></div>
 <div class="sci-legend"><span class="sci-key"><i class="sci-dot" style="background:var(--sci-cyan)"></i>Input signal</span><span class="sci-key"><i class="sci-dot" style="background:var(--sci-red)"></i>Trigger threshold</span></div>
 <div class="sci-control"><div><label for="sciNoise">SIMULATED CLASSROOM SOUND</label><input id="sciNoise" type="range" min="0" max="100" value="25"></div><div class="sci-value" id="sciNoiseValue">25%</div></div>
-<div class="sci-control"><div><label for="sciThreshold">WARNING THRESHOLD / WEB MODE</label><input id="sciThreshold" type="range" min="10" max="95" value="60"></div><div class="sci-value" id="sciThresholdValue">60%</div></div>\n<p class="sci-footnote" id="sciInputDescription">Filtered microphone envelope: 25% · release level: 54%</p>
+<div class="sci-control"><div><label for="sciThreshold">WARNING THRESHOLD / WEB MODE</label><input id="sciThreshold" type="range" min="10" max="95" value="60"></div><div class="sci-value" id="sciThresholdValue">60%</div></div>
+<p class="sci-footnote" id="sciInputDescription">Filtered microphone envelope: 25% · release level: 54%</p>
 <div class="sci-presets"><button type="button" class="sci-btn" id="sciNormal">NORMAL NOISE</button><button type="button" class="sci-btn" id="sciHigh">HIGH NOISE</button><button type="button" class="sci-btn" id="sciSilence" disabled>SILENCE / RESET ALERT</button><button type="button" class="sci-btn" id="sciReset">RESET SYSTEM</button></div>
 <div class="sci-speed" role="group" aria-label="Simulation time speed"><span class="sci-speed-label">SIMULATION TIME SCALE</span><button type="button" class="sci-speed-btn" data-speed="1">1×</button><button type="button" class="sci-speed-btn active" data-speed="1.5">1.5×</button><button type="button" class="sci-speed-btn" data-speed="2">2×</button><button type="button" class="sci-speed-btn" data-speed="3">3×</button><button type="button" class="sci-speed-btn" data-speed="5">5×</button><button type="button" class="sci-speed-btn" data-speed="6">6×</button><button type="button" class="sci-speed-btn" data-speed="7">7×</button></div><div class="sci-speed-hint" id="sciSpeedHint">Selected speed: 1.5× — five simulated minutes take about 3 minutes 20 seconds.</div>
 </section>
@@ -433,7 +435,8 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
     // Match the firmware's fast attack / slower release envelope filter.
     const target = Number(noiseSlider.value);
     const timeConstant = target > filteredNoise ? ATTACK_TIME_MS : RELEASE_TIME_MS;
-    const filterElapsedMs = Math.min(250, elapsedMs);\n    const alpha = filterElapsedMs / (timeConstant + filterElapsedMs);
+    const filterElapsedMs = Math.min(250, elapsedMs);
+    const alpha = filterElapsedMs / (timeConstant + filterElapsedMs);
     filteredNoise += (target - filteredNoise) * Math.min(1, alpha);
 
     const simulatedSeconds = elapsedSeconds * timeSpeed;
