@@ -50,22 +50,27 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <button type="button" class="sci-btn" id="sciTest">TEST BUZZER</button>
 </div>
 <p id="sciAudioInfo" class="sci-audio-status">Audio is disabled. Enable audio to hear the buzzer when an alert is triggered.</p>
+<p class="sci-footnote">Simulation model: MAX4466 microphone → filtered signal envelope → threshold with hysteresis → 5-minute warning qualification → 5-minute red LED / buzzer alert. This browser model mirrors the Hardware Monitor logic; it does not read a physical microphone.</p>
 <div class="sci-section"><div><h2>01 / Acoustic input</h2><p>Set a simulated classroom sound level and compare it with the configured trigger threshold.</p></div><span class="sci-label">INPUT / SIGNAL</span></div>
 <div class="sci-grid">
 <section class="sci-card">
 <h3>Signal level visualisation</h3>
 <div class="sci-chart"><canvas id="sciWave" aria-label="Animated waveform display reflecting the selected sound level and threshold"></canvas></div>
 <div class="sci-legend"><span class="sci-key"><i class="sci-dot" style="background:var(--sci-cyan)"></i>Input signal</span><span class="sci-key"><i class="sci-dot" style="background:var(--sci-red)"></i>Trigger threshold</span></div>
-<div class="sci-control"><div><label for="sciNoise">SIMULATED CLASSROOM SOUND</label><input id="sciNoise" type="range" min="0" max="100" value="25"></div><div class="sci-value" id="sciNoiseValue">25%</div></div>
-<div class="sci-control"><div><label for="sciThreshold">WARNING THRESHOLD / WEB MODE</label><input id="sciThreshold" type="range" min="10" max="95" value="60"></div><div class="sci-value" id="sciThresholdValue">60%</div></div>
-<div class="sci-presets"><button type="button" class="sci-btn" id="sciNormal">NORMAL NOISE</button><button type="button" class="sci-btn" id="sciHigh">HIGH NOISE</button><button type="button" class="sci-btn" id="sciReset">RESET SYSTEM</button></div>
+<div class="sci-control"><div><label for="sciNoise">SIMULATED CLASSROOM SOUND</label><input id="sciNoise" type="range" min="0" max="100" value="10"></div><div class="sci-value" id="sciNoiseValue">10%</div></div>
+<div class="sci-control"><div><label for="sciSensitivity">INPUT SENSITIVITY / FULL-SCALE RANGE</label><input id="sciSensitivity" type="range" min="80" max="700" step="10" value="250"></div><div class="sci-value" id="sciSensitivityValue">250 ADC</div></div>
+<div class="sci-control"><div><label for="sciMode">ARDUINO THRESHOLD MODE</label><select id="sciMode" style="width:100%;padding:9px;background:#080a0c;color:#edf0f2;border:1px solid #30373d"><option value="WEB">Website adjustable</option><option value="FIXED">Fixed in Arduino firmware (50 ADC)</option></select></div><div class="sci-value" id="sciModeValue">WEB</div></div>
+<div class="sci-control"><div><label for="sciThreshold">ARDUINO ADC THRESHOLD</label><input id="sciThreshold" type="range" min="1" max="500" value="50"></div><div class="sci-value" id="sciThresholdValue">50 ADC</div></div>
+<div class="sci-actions"><button type="button" class="sci-btn" id="sciCalibrate">CALIBRATE QUIET ROOM</button><button type="button" class="sci-btn" id="sciSilence" disabled>SILENCE ALERT</button></div>
+<p class="sci-footnote" id="sciInputDescription">Virtual MAX4466 input: 25 ADC · calibrated noise floor: not set</p>
+<div class="sci-presets"><button type="button" class="sci-btn" id="sciNormal">QUIET ROOM</button><button type="button" class="sci-btn" id="sciHigh">HIGH NOISE</button><button type="button" class="sci-btn" id="sciReset">RESET SYSTEM</button></div>
 <div class="sci-speed" role="group" aria-label="Simulation time speed"><span class="sci-speed-label">SIMULATION TIME SCALE</span><button type="button" class="sci-speed-btn" data-speed="1">1×</button><button type="button" class="sci-speed-btn active" data-speed="1.5">1.5×</button><button type="button" class="sci-speed-btn" data-speed="2">2×</button><button type="button" class="sci-speed-btn" data-speed="3">3×</button><button type="button" class="sci-speed-btn" data-speed="5">5×</button><button type="button" class="sci-speed-btn" data-speed="6">6×</button><button type="button" class="sci-speed-btn" data-speed="7">7×</button></div><div class="sci-speed-hint" id="sciSpeedHint">Selected speed: 1.5× — five simulated minutes take about 3 minutes 20 seconds.</div>
 </section>
 <aside class="sci-card">
 <h3>02 / System telemetry</h3>
 <div class="sci-metrics">
-<div class="sci-metric"><span>CURRENT SOUND</span><strong id="sciMetricNoise">25%</strong></div>
-<div class="sci-metric"><span>TRIGGER THRESHOLD</span><strong id="sciMetricThreshold">60%</strong></div>
+<div class="sci-metric"><span>CURRENT SOUND</span><strong id="sciMetricNoise">10%</strong></div>
+<div class="sci-metric"><span>TRIGGER THRESHOLD</span><strong id="sciMetricThreshold">50 ADC</strong></div>
 <div class="sci-metric"><span>BINARY STATE</span><strong id="sciBinaryState">STATE,0</strong></div>
 <div class="sci-metric"><span>HIGH-NOISE TIMER</span><strong id="sciTimer">00:00</strong></div>
 <div class="sci-metric"><span>AUTO-OFF COUNTDOWN</span><strong id="sciOffTimer">—</strong></div>
@@ -78,7 +83,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <div class="sci-io-row"><i class="sci-led" id="sciRedLed"></i>Red LED <span class="sci-state" id="sciRedState">OFF</span></div>
 <div class="sci-io-row"><i class="sci-led" id="sciBuzzerLed"></i>Buzzer <span class="sci-state" id="sciBuzzerState">OFF</span></div>
 </div>
-<p class="sci-footnote">The browser generates the buzzer tone. The five-minute noise trigger and five-minute alert auto-off period are separate timers.</p>
+<p class="sci-footnote">Hardware-free model: virtual MAX4466 ADC signal → firmware-matched 70/650 ms filter → WEB/FIXED threshold with 6-count hysteresis → 1.5-second silence grace → 5-minute warning timer → 5-minute alert. Calibration affects the displayed sound percentage, not the Arduino ADC trigger.</p>
 </aside>
 </div>
 <div class="sci-footer"><span>SCI / SIM-01 · CLASSROOM ACOUSTIC MONITORING</span><span><a href="My-project.html">BACK TO MY PROJECTS ↑</a></span></div>
@@ -86,44 +91,70 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <script>
 (() => {
   'use strict';
-
   const $ = (id) => document.getElementById(id);
   const canvas = $('sciWave');
   const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
-  const slider = $('sciNoise');
+  const noiseSlider = $('sciNoise');
+  const sensitivitySlider = $('sciSensitivity');
+  const modeSelect = $('sciMode');
   const thresholdSlider = $('sciThreshold');
 
-  if (!canvas || !ctx || !slider || !thresholdSlider) {
+  if (!canvas || !ctx || !noiseSlider || !sensitivitySlider || !modeSelect || !thresholdSlider) {
     const info = $('sciAudioInfo');
-    if (info) info.textContent = 'The simulation could not start because a required page element is missing.';
+    if (info) info.textContent = 'Simulation unavailable: a required interface element is missing.';
     return;
   }
 
+  // Values and timing mirror arduino/sci_max4466_uno.ino and the Hardware Monitor.
+  const FIXED_THRESHOLD = 50;
+  const HYSTERESIS = 6;
   const TRIGGER_SECONDS = 300;
   const ALERT_SECONDS = 300;
-  const RELEASE_HYSTERESIS = 6;
   const SILENCE_GRACE_MS = 1500;
+  const ATTACK_TIME_MS = 70;
+  const RELEASE_TIME_MS = 650;
 
-  let threshold = Number(thresholdSlider.value) || 60;
+  let fullScale = Number(sensitivitySlider.value);
+  let websiteThreshold = Number(thresholdSlider.value);
+  let noiseFloor = 0;
+  let calibrated = false;
+  let calibrating = false;
+  let calibrationEndsAt = 0;
+  let calibrationSamples = [];
+  let rawSignal = Math.round(Number(noiseSlider.value) / 100 * fullScale);
+  let filteredSignal = rawSignal;
+  let noiseState = false;
+  let belowSince = null;
   let highSeconds = 0;
   let alertSeconds = 0;
   let alertActive = false;
-  let alertLockout = false;
-  let noiseState = false;
-  let belowSince = null;
+  let timeSpeed = 1.5;
   let lastFrame = performance.now();
+  let wavePhase = 0;
+  let animationFrame = null;
   let audioCtx = null;
   let oscillator = null;
   let gainNode = null;
   let pulseTimer = null;
   let testStopTimer = null;
-  let timeSpeed = 1.5;
-  let wavePhase = 0;
-  let animationFrame = null;
+  let toneMode = 'off';
+  const history = Array(180).fill(0);
+
+  const mode = () => modeSelect.value;
+  const activeThreshold = () => mode() === 'FIXED' ? FIXED_THRESHOLD : websiteThreshold;
+  const releaseThreshold = () => Math.max(0, activeThreshold() - HYSTERESIS);
+  const soundPercent = () => Math.max(0, Math.min(100,
+    Math.round((filteredSignal - noiseFloor) / Math.max(1, fullScale - noiseFloor) * 100)));
 
   function setAudioMessage(message) {
     const info = $('sciAudioInfo');
     if (info) info.textContent = message;
+  }
+
+  function formatTime(seconds) {
+    const safe = Math.max(0, Math.ceil(seconds));
+    return String(Math.floor(safe / 60)).padStart(2, '0') + ':' +
+      String(safe % 60).padStart(2, '0');
   }
 
   function resizeCanvas() {
@@ -142,25 +173,24 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
   async function enableAudio() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) {
-      setAudioMessage('Web Audio is not supported by this browser. The visual simulation will still work.');
+      setAudioMessage('Web Audio is unavailable. Visual simulation remains fully functional.');
       return false;
     }
     try {
       if (!audioCtx) audioCtx = new AudioContextClass();
       if (audioCtx.state === 'suspended') await audioCtx.resume();
       if (audioCtx.state !== 'running') {
-        setAudioMessage('Audio could not be started. Check your browser audio permissions and try again.');
+        setAudioMessage('Audio could not start. Check browser audio permissions and try again.');
         return false;
       }
-      setAudioMessage('Audio enabled. The buzzer will sound when an alert is triggered.');
       return true;
     } catch (error) {
-      setAudioMessage('Audio could not be started in this browser. The visual simulation will still work.');
+      setAudioMessage('Audio could not start. The visual simulation remains functional.');
       return false;
     }
   }
 
-  function buzzerOff() {
+  function stopTone() {
     if (pulseTimer !== null) {
       clearInterval(pulseTimer);
       pulseTimer = null;
@@ -169,12 +199,12 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
     const oldGain = gainNode;
     oscillator = null;
     gainNode = null;
-
+    toneMode = 'off';
     if (!oldOscillator || !oldGain || !audioCtx) return;
     try {
       const now = audioCtx.currentTime;
       oldGain.gain.cancelScheduledValues(now);
-      oldGain.gain.setTargetAtTime(0, now, 0.025);
+      oldGain.gain.setTargetAtTime(0, now, 0.02);
       window.setTimeout(() => {
         try { oldOscillator.stop(); } catch (error) {}
         try { oldOscillator.disconnect(); } catch (error) {}
@@ -187,118 +217,128 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
     }
   }
 
-  async function buzzerOn() {
+  async function startTone(kind) {
     const ready = await enableAudio();
-    if (!ready) return;
-    buzzerOff();
-
+    if (!ready) return false;
+    if (kind === 'alert' && !alertActive) return false;
+    if (kind === 'test' && alertActive) return false;
+    stopTone();
     try {
-      const localOscillator = audioCtx.createOscillator();
-      const localGain = audioCtx.createGain();
-      localOscillator.type = 'square';
-      localOscillator.frequency.value = 880;
-      localGain.gain.value = 0;
-      localOscillator.connect(localGain);
-      localGain.connect(audioCtx.destination);
-      localOscillator.start();
-      oscillator = localOscillator;
-      gainNode = localGain;
-
+      const nextOscillator = audioCtx.createOscillator();
+      const nextGain = audioCtx.createGain();
+      nextOscillator.type = 'square';
+      nextOscillator.frequency.value = 880;
+      nextGain.gain.value = 0;
+      nextOscillator.connect(nextGain);
+      nextGain.connect(audioCtx.destination);
+      nextOscillator.start();
+      oscillator = nextOscillator;
+      gainNode = nextGain;
+      toneMode = kind;
       let high = true;
       const pulse = () => {
-        if (gainNode !== localGain || oscillator !== localOscillator || audioCtx.state !== 'running') return;
+        if (oscillator !== nextOscillator || gainNode !== nextGain ||
+            toneMode !== kind || audioCtx.state !== 'running') return;
+        if ((kind === 'alert' && !alertActive) || (kind === 'test' && alertActive)) {
+          stopTone();
+          return;
+        }
         const now = audioCtx.currentTime;
-        localGain.gain.cancelScheduledValues(now);
-        localGain.gain.setTargetAtTime(high ? 0.075 : 0.001, now, 0.012);
-        localOscillator.frequency.setTargetAtTime(high ? 880 : 660, now, 0.01);
+        nextGain.gain.cancelScheduledValues(now);
+        nextGain.gain.setTargetAtTime(high ? 0.065 : 0.001, now, 0.015);
+        nextOscillator.frequency.setTargetAtTime(high ? 880 : 660, now, 0.01);
         high = !high;
       };
       pulse();
-      pulseTimer = window.setInterval(pulse, 280);
+      pulseTimer = window.setInterval(pulse, 300);
+      return true;
     } catch (error) {
-      buzzerOff();
-      setAudioMessage('The browser could not create the buzzer sound. The visual alert remains active.');
+      stopTone();
+      setAudioMessage('The browser could not create the buzzer tone. Visual alerts remain active.');
+      return false;
     }
   }
 
-  function stopAlert() {
+  function endAlert() {
     alertActive = false;
     alertSeconds = 0;
-    buzzerOff();
+    stopTone();
   }
 
-  function startAlert() {
-    if (alertActive || alertLockout) return;
+  function beginAlert() {
+    if (alertActive) return;
     alertActive = true;
     alertSeconds = 0;
-    highSeconds = TRIGGER_SECONDS;
     if (testStopTimer !== null) {
       clearTimeout(testStopTimer);
       testStopTimer = null;
     }
-    void buzzerOn();
+    void startTone('alert');
   }
 
-  function formatTime(seconds) {
-    const safeSeconds = Math.max(0, Math.ceil(seconds));
-    const minutes = Math.floor(safeSeconds / 60);
-    const remainder = safeSeconds % 60;
-    return String(minutes).padStart(2, '0') + ':' + String(remainder).padStart(2, '0');
-  }
-
-  function setLed(id, active, colour) {
+  function setLed(id, active, colour, flashing) {
     const element = $(id);
     if (!element) return;
-    element.className = 'sci-led' + (active ? ' on ' + colour : '');
+    element.className = 'sci-led' + (active ? ' on ' + colour + (flashing ? ' flashing' : '') : '');
+  }
+
+  function updateModeControls() {
+    const fixed = mode() === 'FIXED';
+    thresholdSlider.disabled = fixed;
+    $('sciModeValue').textContent = fixed ? 'FIXED / 50' : 'WEB';
+    $('sciThresholdValue').textContent = activeThreshold() + ' ADC';
   }
 
   function render() {
-    const noise = Number(slider.value);
-    const isWarning = noiseState && !alertActive;
-    $('sciNoiseValue').textContent = noise + '%';
-    $('sciMetricNoise').textContent = noise + '%';
-    $('sciThresholdValue').textContent = threshold + '%';
-    $('sciMetricThreshold').textContent = threshold + '%';
+    const warning = noiseState && !alertActive;
+    const green = !noiseState && !alertActive;
+    const percent = soundPercent();
+    $('sciNoiseValue').textContent = Math.round(Number(noiseSlider.value)) + '%';
+    $('sciMetricNoise').textContent = percent + '%';
+    $('sciSensitivityValue').textContent = fullScale + ' ADC';
+    $('sciThresholdValue').textContent = activeThreshold() + ' ADC';
+    $('sciMetricThreshold').textContent = activeThreshold() + ' ADC';
     $('sciBinaryState').textContent = 'STATE,' + (noiseState ? '1' : '0');
     $('sciTimer').textContent = formatTime(highSeconds);
     $('sciOffTimer').textContent = alertActive ? formatTime(ALERT_SECONDS - alertSeconds) : '—';
-    $('sciProgress').style.width = Math.min(100, (highSeconds / TRIGGER_SECONDS) * 100) + '%';
-
-    setLed('sciGreenLed', !noiseState && !alertActive, 'green');
-    setLed('sciYellowLed', isWarning, 'yellow flashing');
-    setLed('sciRedLed', alertActive, 'red');
-    setLed('sciBuzzerLed', alertActive, 'cyan');
-
-    $('sciGreenState').textContent = !noiseState && !alertActive ? 'ON' : 'OFF';
-    $('sciYellowState').textContent = isWarning ? 'ON' : 'OFF';
+    $('sciProgress').style.width = Math.min(100, highSeconds / TRIGGER_SECONDS * 100) + '%';
+    setLed('sciGreenLed', green, 'green', false);
+    setLed('sciYellowLed', warning, 'yellow', true);
+    setLed('sciRedLed', alertActive, 'red', false);
+    setLed('sciBuzzerLed', alertActive, 'cyan', false);
+    $('sciGreenState').textContent = green ? 'ON' : 'OFF';
+    $('sciYellowState').textContent = warning ? 'FLASHING' : 'OFF';
     $('sciRedState').textContent = alertActive ? 'ON' : 'OFF';
     $('sciBuzzerState').textContent = alertActive ? 'ON' : 'OFF';
-
+    $('sciSilence').disabled = !alertActive;
     const status = $('sciStatus');
     if (alertActive) {
       status.className = 'sci-status alert';
-      status.textContent = 'ALERT ACTIVE — Red LED and buzzer are ON. Automatic shutdown in ' + formatTime(ALERT_SECONDS - alertSeconds) + '.';
-    } else if (alertLockout) {
-      status.className = 'sci-status wait';
-      status.textContent = 'AUTO-OFF COMPLETE — Alert is latched off. Lower the sound below the release level for 1.5 seconds to re-arm the system.';
+      status.textContent = 'ALERT ACTIVE — Red LED and buzzer are ON. Automatic shutdown in ' +
+        formatTime(ALERT_SECONDS - alertSeconds) + '.';
     } else if (noiseState && belowSince !== null) {
       status.className = 'sci-status wait';
-      status.textContent = 'BRIEF SOUND DIP — Timer paused. It resets only after the sound stays below the release level for 1.5 seconds.';
+      status.textContent = 'BRIEF SOUND DIP — Timer paused. It resets only after 1.5 seconds below ' +
+        releaseThreshold() + ' ADC.';
     } else if (noiseState) {
       status.className = 'sci-status wait';
-      status.textContent = 'WARNING — Yellow warning LED is ON. Five-minute trigger timer is running.';
+      status.textContent = 'WARNING — Yellow LED is flashing. Five-minute qualification timer is running.';
     } else {
       status.className = 'sci-status';
-      status.textContent = 'NORMAL — Sound level is below the configured threshold.';
+      status.textContent = 'NORMAL — Virtual microphone signal is below the active ADC threshold.';
     }
+    const calibrationText = calibrated
+      ? 'Virtual quiet-room calibration: ' + noiseFloor + ' ADC counts. Calibration changes the displayed percentage only; the Arduino threshold still uses raw ADC counts.'
+      : 'Calibration: not set. Move the sound slider to a quiet-room level, then press CALIBRATE QUIET ROOM. This is a virtual calibration; no microphone is accessed.';
+    $('sciInputDescription').textContent =
+      'Filtered MAX4466 envelope: ' + Math.round(filteredSignal) + ' ADC · active threshold: ' +
+      activeThreshold() + ' ADC · release: ' + releaseThreshold() + ' ADC. ' + calibrationText;
   }
 
   function draw() {
-    if (!ctx) return;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-
     ctx.clearRect(0, 0, width, height);
     ctx.strokeStyle = '#20262b';
     ctx.lineWidth = 1;
@@ -308,46 +348,79 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
       ctx.lineTo(width, y);
       ctx.stroke();
     }
-
-    const thresholdY = height - (threshold / 110) * (height - 36) - 12;
+    const thresholdY = height - (activeThreshold() / 1023) * (height - 36) - 12;
     ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = '#e35c62';
+    ctx.strokeStyle = '#e7c45a';
     ctx.beginPath();
     ctx.moveTo(0, thresholdY);
     ctx.lineTo(width, thresholdY);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#e89a9d';
+    ctx.fillStyle = '#e7c45a';
     ctx.font = '9px Arial';
-    ctx.fillText('TRIGGER LEVEL', 9, Math.max(14, thresholdY - 7));
-
-    const amplitude = 8 + (Number(slider.value) / 100) * (height * 0.37);
-    const middle = height * 0.57;
+    ctx.fillText('ADC THRESHOLD', 9, Math.max(14, thresholdY - 7));
     ctx.beginPath();
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#63c7d5';
-    for (let x = 0; x <= width; x += 2) {
-      const phase = (x / width) * Math.PI * 11 - wavePhase;
-      const y = middle + Math.sin(phase) * amplitude * (0.7 + 0.3 * Math.sin(phase * 1.7)) + Math.sin(phase * 2.6 + 1) * amplitude * 0.12;
-      if (x === 0) ctx.moveTo(x, y);
+    history.forEach((value, index) => {
+      const x = index / (history.length - 1) * width;
+      const y = height - 12 - (value / 1023) * (height - 28);
+      if (index === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
-    }
+    });
     ctx.stroke();
+    ctx.fillStyle = '#8da0aa';
+    ctx.font = '9px Arial';
+    ctx.fillText('FILTERED ADC INPUT', 9, height - 9);
   }
 
   function resetSystem() {
-    stopAlert();
-    highSeconds = 0;
-    alertSeconds = 0;
-    alertLockout = false;
+    endAlert();
     noiseState = false;
     belowSince = null;
-    slider.value = '25';
-    thresholdSlider.value = '60';
-    threshold = 60;
+    highSeconds = 0;
+    alertSeconds = 0;
+    noiseSlider.value = '10';
+    sensitivitySlider.value = '250';
+    fullScale = 250;
+    modeSelect.value = 'WEB';
+    thresholdSlider.value = '50';
+    websiteThreshold = 50;
+    noiseFloor = 0;
+    calibrated = false;
+    calibrating = false;
+    if (testStopTimer !== null) {
+      clearTimeout(testStopTimer);
+      testStopTimer = null;
+    }
+    rawSignal = Math.round(Number(noiseSlider.value) / 100 * fullScale);
+    filteredSignal = rawSignal;
     lastFrame = performance.now();
+    updateModeControls();
+    setAudioMessage(audioCtx && audioCtx.state === 'running'
+      ? 'Audio enabled. The browser buzzer will sound when the virtual alert activates.'
+      : 'Audio is disabled. Enable audio to hear the virtual buzzer.');
     render();
     draw();
+  }
+
+  function silenceAlert() {
+    if (!alertActive) return;
+    endAlert();
+    highSeconds = 0;
+    noiseState = false;
+    belowSince = null;
+    render();
+  }
+
+  function calibrateQuietRoom() {
+    if (calibrating) return;
+    calibrating = true;
+    calibrationSamples = [];
+    calibrationEndsAt = performance.now() + 3000;
+    $('sciCalibrate').disabled = true;
+    $('sciCalibrate').textContent = 'CALIBRATING…';
+    setAudioMessage('Virtual calibration running for 3 seconds. Keep the simulated sound slider at a quiet-room level.');
   }
 
   function tick(now) {
@@ -356,74 +429,111 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
       animationFrame = requestAnimationFrame(tick);
       return;
     }
-
-    const elapsed = Math.max(0, (now - lastFrame) / 1000);
+    const elapsedMs = Math.max(0, Math.min(now - lastFrame, 500));
     lastFrame = now;
-    wavePhase = (wavePhase + elapsed * 3.4) % (Math.PI * 2);
-    const simulatedElapsed = elapsed * timeSpeed;
+    const elapsedSeconds = elapsedMs / 1000;
+    wavePhase = (wavePhase + elapsedSeconds * 3.4) % (Math.PI * 2);
 
-    if (alertActive) {
-      alertSeconds += simulatedElapsed;
-      if (alertSeconds >= ALERT_SECONDS) {
-        stopAlert();
-        alertLockout = true;
-        highSeconds = TRIGGER_SECONDS;
-        belowSince = null;
-      }
-    } else {
-      const currentNoise = Number(slider.value);
-      const releaseThreshold = Math.max(0, threshold - RELEASE_HYSTERESIS);
+    // Firmware filter: 70 ms attack, 650 ms release, maximum 250 ms sample interval.
+    const target = Math.round(Number(noiseSlider.value) / 100 * fullScale);
+    rawSignal = target;
+    const timeConstant = target > filteredSignal ? ATTACK_TIME_MS : RELEASE_TIME_MS;
+    const filterElapsedMs = Math.min(250, elapsedMs);
+    const alpha = filterElapsedMs / (timeConstant + filterElapsedMs);
+    filteredSignal += (target - filteredSignal) * Math.min(1, alpha);
+    history.push(filteredSignal);
+    history.shift();
 
-      if (!noiseState && !alertLockout && currentNoise >= threshold) {
-        noiseState = true;
-        belowSince = null;
-      }
-
-      if (noiseState || alertLockout) {
-        if (currentNoise <= releaseThreshold) {
-          if (belowSince === null) belowSince = now;
-          if (now - belowSince >= SILENCE_GRACE_MS) {
-            noiseState = false;
-            alertLockout = false;
-            belowSince = null;
-            highSeconds = 0;
-          }
-        } else {
-          belowSince = null;
-        }
-      }
-
-      if (noiseState && !alertLockout && belowSince === null) {
-        highSeconds += simulatedElapsed;
-        if (highSeconds >= TRIGGER_SECONDS) startAlert();
+    if (calibrating) {
+      calibrationSamples.push(filteredSignal);
+      if (now >= calibrationEndsAt) {
+        calibrationSamples.sort((a, b) => a - b);
+        noiseFloor = calibrationSamples.length
+          ? calibrationSamples[Math.floor((calibrationSamples.length - 1) * 0.2)]
+          : filteredSignal;
+        calibrated = true;
+        calibrating = false;
+        $('sciCalibrate').disabled = false;
+        $('sciCalibrate').textContent = 'RECALIBRATE QUIET ROOM';
+        setAudioMessage('Virtual quiet-room calibration complete: ' + Math.round(noiseFloor) + ' ADC counts.');
       }
     }
 
+    const threshold = activeThreshold();
+    if (!noiseState && filteredSignal >= threshold) {
+      noiseState = true;
+      belowSince = null;
+    } else if (noiseState && filteredSignal < threshold - HYSTERESIS) {
+      if (belowSince === null) belowSince = now;
+      if (now - belowSince >= SILENCE_GRACE_MS) {
+        noiseState = false;
+        belowSince = null;
+        highSeconds = 0;
+      }
+    } else if (noiseState) {
+      belowSince = null;
+    }
+
+    const simulatedSeconds = elapsedSeconds * timeSpeed;
+    if (alertActive) {
+      alertSeconds += simulatedSeconds;
+      if (alertSeconds >= ALERT_SECONDS) {
+        endAlert();
+        highSeconds = 0;
+        noiseState = false;
+        belowSince = null;
+      }
+    } else if (noiseState && belowSince === null) {
+      highSeconds += simulatedSeconds;
+      if (highSeconds >= TRIGGER_SECONDS) beginAlert();
+    }
+
+    if (calibrating) {
+      $('sciCalibrate').textContent = 'CALIBRATING…';
+    }
     render();
     draw();
     animationFrame = requestAnimationFrame(tick);
   }
 
-  slider.addEventListener('input', () => { render(); draw(); });
+  noiseSlider.addEventListener('input', () => {
+    render();
+    draw();
+  });
+  sensitivitySlider.addEventListener('input', () => {
+    fullScale = Number(sensitivitySlider.value);
+    rawSignal = Math.round(Number(noiseSlider.value) / 100 * fullScale);
+    $('sciSensitivityValue').textContent = fullScale + ' ADC';
+    render();
+    draw();
+  });
   thresholdSlider.addEventListener('input', () => {
-    threshold = Number(thresholdSlider.value);
+    websiteThreshold = Number(thresholdSlider.value);
+    updateModeControls();
     render();
     draw();
   });
-
+  modeSelect.addEventListener('change', () => {
+    noiseState = false;
+    belowSince = null;
+    highSeconds = 0;
+    updateModeControls();
+    render();
+    draw();
+  });
   $('sciNormal').addEventListener('click', () => {
-    slider.value = '25';
+    noiseSlider.value = '10';
     render();
     draw();
   });
-
   $('sciHigh').addEventListener('click', () => {
-    slider.value = '85';
+    noiseSlider.value = '85';
     render();
     draw();
   });
-
   $('sciReset').addEventListener('click', resetSystem);
+  $('sciSilence').addEventListener('click', silenceAlert);
+  $('sciCalibrate').addEventListener('click', calibrateQuietRoom);
 
   document.querySelectorAll('.sci-speed-btn').forEach((button) => {
     button.addEventListener('click', () => {
@@ -441,37 +551,38 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
       const duration = minutes
         ? minutes + ' minute' + (minutes === 1 ? '' : 's') + (seconds ? ' ' + seconds + ' seconds' : '')
         : seconds + ' seconds';
-      $('sciSpeedHint').textContent = 'Selected speed: ' + timeSpeed + '× — five simulated minutes take about ' + duration + '.';
+      $('sciSpeedHint').textContent = 'Selected speed: ' + timeSpeed +
+        '× — five simulated minutes take about ' + duration + '.';
       lastFrame = performance.now();
     });
   });
 
   $('sciTest').addEventListener('click', async () => {
-    if (!await enableAudio()) return;
     if (alertActive) {
-      setAudioMessage('The real alert buzzer is already active.');
+      setAudioMessage('The alert buzzer is already active.');
       return;
     }
-    await buzzerOn();
-    setAudioMessage('Buzzer sound test is playing.');
+    if (!await startTone('test')) return;
+    setAudioMessage('Virtual buzzer sound test is playing.');
     if (testStopTimer !== null) clearTimeout(testStopTimer);
     testStopTimer = window.setTimeout(() => {
       testStopTimer = null;
-      if (!alertActive) {
-        buzzerOff();
-        setAudioMessage('Buzzer sound test completed.');
+      if (!alertActive && toneMode === 'test') {
+        stopTone();
+        setAudioMessage('Virtual buzzer sound test completed.');
       }
     }, 1800);
   });
-
   $('sciStart').addEventListener('click', async () => {
-    if (await enableAudio()) $('sciStart').textContent = 'AUDIO ENABLED';
+    if (await enableAudio()) {
+      $('sciStart').textContent = 'AUDIO ENABLED';
+      setAudioMessage('Audio enabled. The browser buzzer will sound when the virtual alert activates.');
+    }
   });
-
   $('sciFull').addEventListener('click', async () => {
     try {
       if (!document.fullscreenElement) {
-        if (!document.documentElement.requestFullscreen) throw new Error('Fullscreen is unavailable');
+        if (!document.documentElement.requestFullscreen) throw new Error('Fullscreen unavailable');
         await document.documentElement.requestFullscreen();
       } else if (document.exitFullscreen) {
         await document.exitFullscreen();
@@ -486,10 +597,12 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
   window.addEventListener('pagehide', () => {
     if (animationFrame !== null) cancelAnimationFrame(animationFrame);
     if (testStopTimer !== null) clearTimeout(testStopTimer);
-    buzzerOff();
+    stopTone();
     if (audioCtx && audioCtx.state !== 'closed') void audioCtx.close();
   });
 
+  updateModeControls();
+  $('sciCalibrate').textContent = 'CALIBRATE QUIET ROOM';
   document.querySelectorAll('.sci-speed-btn').forEach((button) => {
     button.setAttribute('aria-pressed', String(Number(button.dataset.speed) === timeSpeed));
   });
