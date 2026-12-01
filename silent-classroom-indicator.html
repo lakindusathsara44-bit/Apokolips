@@ -56,7 +56,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <section class="sci-card">
 <h3>Signal level visualisation</h3>
 <div class="sci-chart"><canvas id="sciWave" aria-label="Animated waveform display reflecting the selected sound level and threshold"></canvas></div>
-<div class="sci-legend"><span class="sci-key"><i class="sci-dot" style="background:var(--sci-cyan)"></i>Input signal</span><span class="sci-key"><i class="sci-dot" style="background:var(--sci-red)"></i>Trigger threshold</span></div>
+<div class="sci-legend"><span class="sci-key"><i class="sci-dot" style="background:var(--sci-cyan)"></i>Sine-shaped input waveform</span><span class="sci-key"><i class="sci-dot" style="background:var(--sci-red)"></i>Trigger threshold</span></div>
 <div class="sci-control"><div><label for="sciNoise">SIMULATED CLASSROOM SOUND</label><input id="sciNoise" type="range" min="0" max="100" value="10"></div><div class="sci-value" id="sciNoiseValue">10%</div></div>
 <div class="sci-control"><div><label for="sciSensitivity">INPUT SENSITIVITY / FULL-SCALE RANGE</label><input id="sciSensitivity" type="range" min="80" max="700" step="10" value="250"></div><div class="sci-value" id="sciSensitivityValue">250 ADC</div></div>
 <div class="sci-control"><div><label for="sciMode">ARDUINO THRESHOLD MODE</label><select id="sciMode" style="width:100%;padding:9px;background:#080a0c;color:#edf0f2;border:1px solid #30373d"><option value="WEB">Website adjustable</option><option value="FIXED">Fixed in Arduino firmware (50 ADC)</option></select></div><div class="sci-value" id="sciModeValue">WEB</div></div>
@@ -131,6 +131,10 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
   let timeSpeed = 1.5;
   let lastFrame = performance.now();
   let wavePhase = 0;
+  let waveFrequency = 7.5;
+  let targetWaveFrequency = 7.5;
+  let nextWaveChangeAt = 0;
+  let waveModulationPhase = 0;
   let animationFrame = null;
   let audioCtx = null;
   let oscillator = null;
@@ -358,7 +362,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
     ctx.setLineDash([]);
     ctx.fillStyle = '#e7c45a';
     ctx.font = '9px Arial';
-    ctx.fillText('ADC THRESHOLD', 9, Math.max(14, thresholdY - 7));
+    ctx.fillText('ENVELOPE THRESHOLD', 9, Math.max(14, thresholdY - 7));
     ctx.beginPath();
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#63c7d5';
@@ -432,7 +436,15 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
     const elapsedMs = Math.max(0, Math.min(now - lastFrame, 500));
     lastFrame = now;
     const elapsedSeconds = elapsedMs / 1000;
-    wavePhase = (wavePhase + elapsedSeconds * 3.4) % (Math.PI * 2);
+    // A living, sine-shaped microphone waveform: its amplitude follows the filtered
+    // sound envelope, while frequency and modulation drift randomly over time.
+    if (now >= nextWaveChangeAt) {
+      targetWaveFrequency = 3.5 + Math.random() * 9.5;
+      nextWaveChangeAt = now + 650 + Math.random() * 1500;
+    }
+    waveFrequency += (targetWaveFrequency - waveFrequency) * Math.min(1, elapsedSeconds * 1.8);
+    wavePhase = (wavePhase + elapsedSeconds * waveFrequency * Math.PI * 2) % (Math.PI * 2);
+    waveModulationPhase = (waveModulationPhase + elapsedSeconds * (0.35 + Math.random() * 0.08)) % (Math.PI * 2);
 
     // Firmware filter: 70 ms attack, 650 ms release, maximum 250 ms sample interval.
     const target = Math.round(Number(noiseSlider.value) / 100 * fullScale);
@@ -441,7 +453,14 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
     const filterElapsedMs = Math.min(250, elapsedMs);
     const alpha = filterElapsedMs / (timeConstant + filterElapsedMs);
     filteredSignal += (target - filteredSignal) * Math.min(1, alpha);
-    history.push(filteredSignal);
+    const envelope = Math.max(0, filteredSignal);
+    const waveAmplitude = Math.min(245, Math.max(2, envelope * (0.22 + 0.10 * (0.5 + 0.5 * Math.sin(waveModulationPhase)))));
+    const sineShape = Math.sin(wavePhase) * 0.78 +
+      Math.sin(wavePhase * 2.03 + 0.6) * 0.16 +
+      Math.sin(wavePhase * 3.97 + 1.1) * 0.06;
+    const waveSample = Math.max(0, Math.min(1023,
+      envelope + sineShape * waveAmplitude + (Math.random() - 0.5) * waveAmplitude * 0.035));
+    history.push(waveSample);
     history.shift();
 
     if (calibrating) {
