@@ -85,7 +85,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <div class="sci-io-row"><i class="sci-led" id="sciRedLed"></i>Red LED <span class="sci-state" id="sciRedState">OFF</span></div>
 <div class="sci-io-row"><i class="sci-led" id="sciBuzzerLed"></i>Buzzer <span class="sci-state" id="sciBuzzerState">OFF</span></div>
 </div>
-<p class="sci-footnote">Hardware-free model: virtual MAX4466 ADC signal → firmware-matched 70/650 ms filter → WEB/FIXED threshold with 6-count hysteresis → 1.5-second silence grace → 5-minute warning timer → 5-minute alert. Calibration affects the displayed sound percentage, not the Arduino ADC trigger.</p>
+<p class="sci-footnote">Hardware-free model: virtual MAX4466 ADC signal → firmware-matched 70/650 ms filter → WEB/FIXED threshold with 6-count hysteresis → 1.5-second silence grace → 5-minute warning timer → 5-minute alert. Calibration sets the simulated dB reference and displayed sound percentage; it does not change the Arduino ADC trigger. The dB value is an estimate for this simulation, not a real sound-pressure measurement.</p>
 </aside>
 </div>
 <div class="sci-footer"><span>SCI / SIM-01 · CLASSROOM ACOUSTIC MONITORING</span><span><a href="My-project.html">BACK TO MY PROJECTS ↑</a></span></div>
