@@ -433,7 +433,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
     // Match the firmware's fast attack / slower release envelope filter.
     const target = Number(noiseSlider.value);
     const timeConstant = target > filteredNoise ? ATTACK_TIME_MS : RELEASE_TIME_MS;
-    const alpha = elapsedMs / (timeConstant + elapsedMs);
+    const filterElapsedMs = Math.min(250, elapsedMs);\n    const alpha = filterElapsedMs / (timeConstant + filterElapsedMs);
     filteredNoise += (target - filteredNoise) * Math.min(1, alpha);
 
     const simulatedSeconds = elapsedSeconds * timeSpeed;
@@ -451,7 +451,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
         noiseState = true;
         belowSince = null;
       } else if (noiseState) {
-        if (filteredNoise <= release) {
+        if (filteredNoise < release) {
           if (belowSince === null) belowSince = now;
           if (now - belowSince >= SILENCE_GRACE_MS) {
             noiseState = false;
@@ -471,7 +471,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
     } else {
       // A silenced/auto-stopped alert cannot retrigger until a real quiet
       // period has been detected, just like a latched hardware alarm.
-      if (filteredNoise <= releaseThreshold()) {
+      if (filteredNoise < releaseThreshold()) {
         if (belowSince === null) belowSince = now;
         if (now - belowSince >= SILENCE_GRACE_MS) {
           alertLockout = false;
