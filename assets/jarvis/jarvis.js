@@ -230,7 +230,7 @@
       attachImage.title = file ? file.name : 'Attach an image';
       if (file) setStatus('IMAGE READY · ADD A QUESTION OR PRESS SEND', true);
     });
-    compose.append(imagePicker, modeSelect, input, attachImage, compare, send);
+    compose.append(imagePicker, modeSelect, input, attachImage, send, compare);
 
     const tools = make('div', { className: 'j-tools' });
     const listen = make('button', { className: 'j-listen', type: 'button' }, '● Start listening');
