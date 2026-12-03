@@ -221,6 +221,7 @@
       setStatus('MODE SELECTED · ' + modeSelect.options[modeSelect.selectedIndex].text, true);
     });
     const input = make('input', { type: 'text', placeholder: 'Message APOLONIA AI…', autocomplete: 'off', 'aria-label': 'Message APOLONIA AI' });
+    const compare = make('button', { type: 'submit', className: 'j-compare-btn' }, 'COMPARE');
     const send = make('button', { type: 'submit' }, 'SEND');
     attachImage.addEventListener('click', () => imagePicker.click());
     imagePicker.addEventListener('change', () => {
@@ -229,7 +230,7 @@
       attachImage.title = file ? file.name : 'Attach an image';
       if (file) setStatus('IMAGE READY · ADD A QUESTION OR PRESS SEND', true);
     });
-    compose.append(imagePicker, modeSelect, input, attachImage, send);
+    compose.append(imagePicker, modeSelect, input, attachImage, compare, send);
 
     const tools = make('div', { className: 'j-tools' });
     const listen = make('button', { className: 'j-listen', type: 'button' }, '● Start listening');
@@ -394,7 +395,7 @@
       body.scrollTop = body.scrollHeight;
     }
 
-    async function sendMessage(message) {
+    async function sendMessage(message, options = {}) {
       const clean = message.trim();
       if (!clean) return;
       const appAction = window.ApoloniaAppControl?.parseCommand(clean);
@@ -428,7 +429,7 @@
       const pending = addMessage('Thinking…', 'ai');
       setStatus('PROCESSING REQUEST…', true);
       try {
-        const payload = { message: clean, sessionId, mode: modeSelect.value, history: [] };
+        const payload = { message: clean, sessionId, mode: modeSelect.value, compareModels: options.compareModels === true, history: [] };
         const encoder = new TextEncoder();
         // Keep recent context bounded for reliable requests, including UTF-8 Sinhala
         // and other multibyte text, while preserving the latest conversation turns.
@@ -452,6 +453,23 @@
             throw new Error(data.error || 'This conversation is too large. Please start a new chat to continue.');
           }
           throw new Error(data.error || 'Assistant service returned ' + response.status);
+        }
+        if (data.comparison === true && Array.isArray(data.results)) {
+          pending.remove();
+          const transcript = data.results.map(result => {
+            const label = String(result.provider || 'Provider').toUpperCase();
+            const output = result.ok && typeof result.reply === 'string' ? result.reply : (result.error || 'No response.');
+            const card = addMessage('', 'ai');
+            renderMarkdown(card, '**' + label + '**\\n\\n' + output);
+            if (result.ok) addSpeakerControl(card, output);
+            return label + ': ' + output;
+          }).join('\\n\\n');
+          chatHistory.push({ role: 'assistant', content: 'Model comparison results:\\n' + transcript });
+          persistChatHistory();
+          const succeeded = data.results.filter(result => result.ok).length;
+          setStatus('MODEL COMPARISON COMPLETE · ' + succeeded + '/' + data.results.length + ' RESPONDED', succeeded > 0);
+          body.scrollTop = body.scrollHeight;
+          return;
         }
         const reply = typeof data.reply === 'string' ? data.reply : 'The assistant service returned an unsupported response.';
         renderMarkdown(pending, reply);
@@ -542,7 +560,7 @@
         attachImage.title = 'Attach an image';
         sendImage(file, input.value);
       } else {
-        sendMessage(input.value);
+        sendMessage(input.value, { compareModels: event.submitter === compare });
       }
     });
     document.addEventListener('keydown', event => {
