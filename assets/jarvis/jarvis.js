@@ -292,7 +292,7 @@
       window.speechSynthesis.cancel();
       resetSpeechButton();
       const utterance = new SpeechSynthesisUtterance(message);
-      utterance.lang = 'en-US';
+      utterance.lang = /[\u0D80-\u0DFF]/.test(plainText(message)) ? 'si-LK' : 'en-US';
       utterance.rate = 1;
       window.speechSynthesis.speak(utterance);
     }
@@ -315,7 +315,7 @@
         window.speechSynthesis.cancel();
         resetSpeechButton();
         const utterance = new SpeechSynthesisUtterance(plainText(message));
-        utterance.lang = 'en-US';
+        utterance.lang = /[\u0D80-\u0DFF]/.test(plainText(message)) ? 'si-LK' : 'en-US';
         utterance.rate = 1;
         activeSpeechButton = button;
         button.textContent = '■ Stop reading';
