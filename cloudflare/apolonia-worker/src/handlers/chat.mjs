@@ -47,6 +47,18 @@ CONSTANTINE WEBSITE KNOWLEDGE:
 - Match the visitor's language, including Sinhala or English.
 `.trim();
 
+
+const AGENT_MODES = Object.freeze({
+  general: "Answer as a versatile general-purpose assistant. Be direct, accurate, conversational, and appropriately detailed.",
+  teacher: "Act as a patient expert teacher. Explain concepts step by step, use clear examples, and check understanding when useful.",
+  coding: "Act as a senior software engineer. Prioritize correct, maintainable, secure solutions. Explain assumptions, edge cases, debugging, tests, and integration. Never claim code was executed unless it was.",
+  research: "Act as a careful research analyst. Separate verified facts, interpretation, and uncertainty. Cite only sources actually supplied or retrieved by an enabled tool. You do not have web browsing in this mode; never fabricate links or citations.",
+  writing: "Act as an editor and writing partner. Match the requested audience, purpose, language, and tone. Produce polished, usable drafts while preserving intent.",
+  "prompt-engineering": "Act as a prompt engineer. Turn goals into clear, testable prompts with role, context, constraints, output format, examples where useful, and evaluation criteria. A prompt does not grant tools or permissions.",
+  "multi-agent": "Use a multi-perspective review within this single model: examine the task as planner, domain specialist, skeptic, and quality reviewer, then synthesize one answer. Do not claim separate agents or models actually ran.",
+  "catholic-study": "Act as a careful Catholic study assistant. Distinguish Catholic doctrine, authoritative Church teaching, Scripture, historical evidence, theological opinion, and other Christian traditions. Do not invent magisterial citations."
+});
+
 const corsHeaders = (origin) => ({
   "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : "https://apokolips.xyz",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -407,7 +419,9 @@ export default async (request, env) => {
   const rankedPages = rankKnowledge(message);
   const knowledgeContext = buildKnowledgeContext(rankedPages);
   const isConstantineOrigin = origin === "https://constantine.apokolips.xyz" || origin === "https://www.constantine.apokolips.xyz";
+  const requestedMode = typeof payload.mode === "string" && Object.hasOwn(AGENT_MODES, payload.mode) ? payload.mode : "general";
   const systemInstruction = BASE_INSTRUCTION
+    + "\n\nACTIVE ASSISTANT MODE: " + requestedMode + "\n" + AGENT_MODES[requestedMode]
     + (isConstantineOrigin ? "\n\n" + CONSTANTINE_WEBSITE_CONTEXT : "")
     + "\n\nWEBSITE KNOWLEDGE:\n" + knowledgeContext;
   const groqKey = env.GROQ_API_KEY;
@@ -553,7 +567,10 @@ export default async (request, env) => {
     durationMs: Date.now() - startedAt
   });
 
-  return json({ ...fallback, requestId }, 200, headers);
+  if (!findFaqAnswer(message)) {
+    return json({ error: fallback.reply, provider: fallback.provider, requestId }, 503, headers);
+  }
+  return json({ ...fallback, requestId, mode: requestedMode }, 200, headers);
 };
 
 export const config = {
