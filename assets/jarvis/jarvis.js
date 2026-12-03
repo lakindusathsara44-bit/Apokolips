@@ -460,11 +460,11 @@
             const label = String(result.provider || 'Provider').toUpperCase();
             const output = result.ok && typeof result.reply === 'string' ? result.reply : (result.error || 'No response.');
             const card = addMessage('', 'ai');
-            renderMarkdown(card, '**' + label + '**\\n\\n' + output);
+            renderMarkdown(card, '**' + label + '**\n\n' + output);
             if (result.ok) addSpeakerControl(card, output);
             return label + ': ' + output;
-          }).join('\\n\\n');
-          chatHistory.push({ role: 'assistant', content: 'Model comparison results:\\n' + transcript });
+          }).join('\n\n');
+          chatHistory.push({ role: 'assistant', content: 'Model comparison results:\n' + transcript });
           persistChatHistory();
           const succeeded = data.results.filter(result => result.ok).length;
           setStatus('MODEL COMPARISON COMPLETE · ' + succeeded + '/' + data.results.length + ' RESPONDED', succeeded > 0);
