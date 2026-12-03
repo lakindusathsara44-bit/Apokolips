@@ -1,6 +1,6 @@
 # Apolonia AI — Cloudflare Workers backend
 
-This is an isolated Cloudflare Workers implementation of the existing Apolonia API. It is intentionally separate from the GitHub Pages frontend and the current Netlify production backend.
+This Cloudflare Worker is the API implementation referenced by the current Apokolips frontend source. `index.html` sets both the chat and vision API base URLs to `https://apolonia-ai-worker.lakindus78.workers.dev`. The legacy Netlify function copies remain in `netlify/functions/` for reference and compatibility; they are not the URL currently configured by the frontend.
 
 ## Routes
 
@@ -50,7 +50,7 @@ npx --yes wrangler@4.36.0 dev
 
 Use the local Worker URL to verify all routes, preflight handling, allowed/disallowed origins, invalid payloads, provider fallbacks, and rate-limit responses. Never test with production API keys in a shared environment.
 
-## Deployment and cutover (not performed by this PR)
+## Deployment and production verification
 
 1. Deploy to the account's `workers.dev` hostname first.
 2. Add the required provider secrets and the temporary Vision test token in the Cloudflare Worker environment.
@@ -60,7 +60,7 @@ Use the local Worker URL to verify all routes, preflight handling, allowed/disal
 
 ## Git-connected deployment trigger
 
-This branch is configured as the Cloudflare Workers Builds production branch. Cloudflare Workers Builds installs dependencies with `npm ci` when it detects a `package.json`; this isolated Worker intentionally uses `npx wrangler@4.36.0` without a package manifest so the build does not require a generated lockfile. A new commit on this branch should trigger a build/deployment; verify the result in Cloudflare Deployments before testing the API.
+Cloudflare Workers Builds may be connected to a repository branch. Confirm the configured deployment branch in Cloudflare before assuming that a push or pull request has deployed the Worker. This Worker intentionally has no package manifest and uses `npx wrangler@4.36.0` for CLI operations.
 
 ## Isolated Vision smoke test
 
