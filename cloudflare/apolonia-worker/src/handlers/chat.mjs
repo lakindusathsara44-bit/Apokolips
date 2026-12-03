@@ -451,6 +451,29 @@ export default async (request, env) => {
     matchedPages: rankedPages.filter((page) => page.score > 0).slice(0, 4).map((page) => page.id)
   });
 
+  // Explicit, user-triggered model comparison. Only configured providers are called.
+  if (payload.compareModels === true) {
+    const providers = [];
+    if (groqKey) providers.push(["groq", () => callGroq(groqKey, conversation, systemInstruction)]);
+    if (geminiKey) providers.push(["gemini", () => callGemini(geminiKey, conversation, systemInstruction)]);
+    if (openRouterKey) providers.push(["openrouter", () => callOpenRouter(openRouterKey, conversation, systemInstruction)]);
+    openAIKeys.forEach((entry) => providers.push([entry.name, () => callOpenAI(entry.key, conversation, systemInstruction)]));
+    if (!providers.length) {
+      return json({ error: "No AI providers are configured for comparison." }, 503, headers);
+    }
+    const results = await Promise.all(providers.map(async ([provider, run]) => {
+      try {
+        const reply = await run();
+        return { provider, ok: true, reply };
+      } catch (error) {
+        return { provider, ok: false, error: "Provider unavailable (" + (error?.status || error?.reason || "request_failed") + ")." };
+      }
+    }));
+    const successful = results.filter((item) => item.ok).length;
+    logDiagnostic("model_comparison_completed", { requestId, providers: results.length, successful });
+    return json({ comparison: true, results, requestId, mode: requestedMode }, successful ? 200 : 503, headers);
+  }
+
   if (groqKey) {
     logDiagnostic("provider_started", { requestId, provider: "groq" });
     try {
