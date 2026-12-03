@@ -1,12 +1,12 @@
 # Apolonia AI — Cloudflare Workers backend
 
-This is an isolated Cloudflare Workers implementation of the existing Apolonia API. It is intentionally separate from the GitHub Pages frontend and the current Netlify production backend.
+This Cloudflare Worker is the API implementation referenced by the current Apokolips frontend source. `index.html` sets both the chat and vision API base URLs to `https://apolonia-ai-worker.lakindus78.workers.dev`. The legacy Netlify function copies remain in `netlify/functions/` for reference and compatibility; they are not the URL currently configured by the frontend.
 
 ## Routes
 
 | Route | Handler | Provider |
 | --- | --- | --- |
-| `POST /api/chat` | `src/handlers/chat.mjs` | Existing Groq → Gemini → OpenRouter → OpenAI fallback chain |
+| `POST /api/chat` and `POST /api/voice/chat` | `src/handlers/chat.mjs` | General chat and voice chat with provider fallback chain |
 | `POST /api/vision` | `src/handlers/vision.mjs` | Groq vision |
 | `POST /api/vision-test` | `src/handlers/vision-test.mjs` | Token-protected browser smoke-test proxy to the same Groq vision handler |
 | `POST /api/realtime/session` | `src/handlers/realtime-session.mjs` | OpenAI Realtime client-secret creation |
@@ -18,9 +18,9 @@ The handlers are ported from the current Netlify function sources. Provider requ
 
 ## Safety boundary
 
-- No production domain route is configured in `wrangler.jsonc`; `workers_dev` is enabled for isolated testing only.
-- The existing Netlify backend remains the production API until the Worker has been deployed, tested, and explicitly approved for cutover.
-- The Apokolips frontend API base URL is deliberately unchanged in this PR.
+- The frontend currently calls the Worker through its `workers.dev` URL; no custom API domain is configured in `wrangler.jsonc`.
+- Keep provider API keys in Cloudflare Worker secrets only. Never commit them or expose them in browser code.
+- The legacy Netlify function copies are not automatically kept in sync with this Worker.
 - No browser storage, conversation-memory key, recent-message cap, memory synchronization code, clear-memory control, or Realtime context handoff is modified.
 - Do not put provider API keys in source control, `vars`, or this file.
 
@@ -50,17 +50,16 @@ npx --yes wrangler@4.36.0 dev
 
 Use the local Worker URL to verify all routes, preflight handling, allowed/disallowed origins, invalid payloads, provider fallbacks, and rate-limit responses. Never test with production API keys in a shared environment.
 
-## Deployment and cutover (not performed by this PR)
+## Deployment and production verification
 
-1. Deploy to the account's `workers.dev` hostname first.
-2. Add the required provider secrets and the temporary Vision test token in the Cloudflare Worker environment.
-3. Verify chat, vision, realtime token creation, Gemini speech, CORS, and per-route rate limits. Gemini speech remains unavailable until its provider secret is configured.
-4. Only after explicit approval, attach an API custom domain such as `api.apokolips.xyz` and update the frontend API base URL in a separate, reviewed change.
-5. Keep the Netlify production backend available during the rollback window. Do not delete its project or secrets as part of this migration.
+1. Confirm the Worker is deployed at the `workers.dev` URL referenced by `index.html`.
+2. Confirm the required provider secrets are present in the Worker environment. Gemini speech remains unavailable until `GEMINI_API_KEY` is configured.
+3. Verify chat, voice chat, vision, realtime token creation, Gemini speech, CORS, and per-route rate limits.
+4. If moving to a custom API domain later, update the frontend API base URL and CORS allow-list together in a separate reviewed change.
 
 ## Git-connected deployment trigger
 
-This branch is configured as the Cloudflare Workers Builds production branch. Cloudflare Workers Builds installs dependencies with `npm ci` when it detects a `package.json`; this isolated Worker intentionally uses `npx wrangler@4.36.0` without a package manifest so the build does not require a generated lockfile. A new commit on this branch should trigger a build/deployment; verify the result in Cloudflare Deployments before testing the API.
+Cloudflare Workers Builds may be connected to a repository branch. Confirm the configured deployment branch in Cloudflare before assuming that a push or pull request has deployed the Worker. This Worker intentionally has no package manifest and uses `npx wrangler@4.36.0` for CLI operations.
 
 ## Isolated Vision smoke test
 
