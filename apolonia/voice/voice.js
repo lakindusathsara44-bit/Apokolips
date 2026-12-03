@@ -11,6 +11,13 @@
   const liveAvatarAudioElements = new Set();
   let liveKitSDKPromise = null;
   const sessionId = window.crypto && typeof window.crypto.randomUUID === 'function' ? window.crypto.randomUUID() : 'apolonia-' + Date.now();
+  const ASSISTANT_MODES = new Set(['general', 'teacher', 'coding', 'research', 'writing', 'prompt-engineering', 'multi-agent', 'catholic-study']);
+  function getAssistantMode() {
+    try {
+      const saved = localStorage.getItem('apolonia:assistant-mode:v1');
+      return ASSISTANT_MODES.has(saved) ? saved : 'general';
+    } catch (_) { return 'general'; }
+  }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const avatar = document.getElementById('globeWrap');
   const avatarMount = document.getElementById('avatarMount');
@@ -214,7 +221,7 @@
     try {
       if (!API_URL) throw new Error('APOLONIA service is not configured.');
       const recent = history.slice(-10);
-      const payload = { message, sessionId, history: recent.slice(0, -1) };
+      const payload = { message, sessionId, mode: getAssistantMode(), history: recent.slice(0, -1) };
       const response = await fetch(API_URL.replace(/\/$/, '') + '/api/voice/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
