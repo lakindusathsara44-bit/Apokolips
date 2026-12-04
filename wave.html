@@ -220,7 +220,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dropzone:focus-vi
 <main class="wave-shell" id="waveShell">
   <div class="wave-head">
     <div><div class="wave-kicker">WAVEFORGE · AUDIO STUDIO</div><h1 class="wave-title">WAVE<span>FORGE</span></h1><p class="wave-lead">Preview YouTube videos, play your own audio files, convert audio to WAV, build playlists and explore live visualizers.</p></div>
-    <a class="pill" href="wave-media.html" style="text-decoration:none">MEDIA TOOLS ↗</a>
+    <a class="pill" id="mediaToolsLink" href="wave-media.html" style="text-decoration:none">MEDIA TOOLS ↗</a>
   </div>
   <div class="wave-grid">
     <aside class="library-column">
@@ -336,6 +336,8 @@ function exportPlaylist(){const p=getActivePlaylist();if(!p)return status('libra
 async function downloadIds(ids){const list=ids.map(id=>tracks.find(t=>t.id===id)).filter(Boolean);if(!list.length)return status('libraryStatus','No WAV tracks to download.','error');list.forEach((t,i)=>setTimeout(()=>downloadTrack(t),i*350));status('libraryStatus','Started download for '+list.length+' WAV file(s). Your browser may ask permission for multiple downloads.','ok')}
 function parseYouTubeId(value){try{const u=new URL(value);if(u.protocol!=='https:')return null;let id='';if(u.hostname==='youtu.be'||u.hostname==='www.youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\.)youtube\.com$/i.test(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(embed|shorts|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[a-zA-Z0-9_-]{11}$/.test(id)?id:null}catch(_){return null}}
 function loadYoutubePreview(){const value=$('youtubeUrl').value.trim(),id=parseYouTubeId(value);if(!id){$('youtubeFrame').hidden=true;$('youtubePlaceholder').hidden=false;return status('youtubeStatus','Enter a valid YouTube video link.','error')}const frame=$('youtubeFrame');frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1';frame.hidden=false;$('youtubePlaceholder').hidden=true;status('youtubeStatus','Video loaded. Playback is provided by YouTube.','ok')}
+// Share the current YouTube URL with the Media Tools subpage when navigating there.
+$('mediaToolsLink').addEventListener('click',e=>{const value=$('youtubeUrl').value.trim();if(value){e.preventDefault();location.href='wave-media.html?youtube='+encodeURIComponent(value)}});
 // Accept a YouTube link handed off from the WaveForge Media Tools subpage.
 try{const sharedUrl=new URLSearchParams(location.search).get('youtube');if(sharedUrl){$('youtubeUrl').value=sharedUrl;loadYoutubePreview();$('youtubePreview').scrollIntoView({behavior:'smooth',block:'center'});}}catch(e){}
 $('youtubeLoadBtn').addEventListener('click',loadYoutubePreview);
