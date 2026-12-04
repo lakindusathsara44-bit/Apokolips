@@ -205,3 +205,21 @@ jobs:
           unzip -p /tmp/aposhare-function.zip index.mjs > /tmp/aposhare-index.mjs
           node --check /tmp/aposhare-index.mjs
           node --check blog-app/src/main.js
+          node --check wave-enhance.js
+          node --check wave-api-config.js
+          node --check wave-api-client.js
+          python -m py_compile wave-api/app.py
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          for page in ("wave.html", "wave-media.html"):
+              source = Path(page).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script>(.*?)</script>", source, re.DOTALL)
+              if not scripts:
+                  raise SystemExit(f"No inline JavaScript found in {page}.")
+              output = Path("/tmp") / (page + ".inline.js")
+              output.write_text("\n".join(scripts), encoding="utf-8")
+              print(f"Extracted inline JavaScript from {page}")
+          PY
+          node --check /tmp/wave.html.inline.js
+          node --check /tmp/wave-media.html.inline.js
