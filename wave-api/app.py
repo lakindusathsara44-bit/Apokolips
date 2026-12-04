@@ -29,6 +29,7 @@ CORS(
     resources={r"/api/*": {"origins": ALLOWED_ORIGINS}},
     methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
+    expose_headers=["Content-Disposition"],
 )
 
 RATE_LOCK = threading.Lock()
