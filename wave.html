@@ -8,48 +8,140 @@
 <style>
 :root{--w-bg:#05070c;--w-panel:#0b111b;--w-line:rgba(110,180,220,.17);--w-cyan:#27dfff;--w-blue:#458cff;--w-muted:#91a4b9}
 body{background:var(--w-bg);color:#edf7ff}.wave-shell{width:min(1180px,calc(100% - 32px));margin:42px auto 70px}.wave-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.wave-kicker{font:11px monospace;letter-spacing:3px;color:var(--w-cyan)}.wave-title{font-size:clamp(38px,7vw,68px);margin:8px 0;letter-spacing:-2px}.wave-title span{color:var(--w-cyan);text-shadow:0 0 28px #00cfff55}.wave-lead{color:var(--w-muted);max-width:720px;line-height:1.7}.wave-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px;margin-top:28px}.w-panel{background:linear-gradient(145deg,#0c1420,#080c13);border:1px solid var(--w-line);border-radius:17px;padding:20px;box-shadow:0 16px 50px #0005}.w-panel h2{font-size:17px;margin:0 0 15px}.visual-wrap{position:relative;background:radial-gradient(ellipse at center,#102b40 0%,#07101a 48%,#05080e 100%);border:1px solid #1c3c51;border-radius:13px;overflow:hidden;min-height:240px}.visual-wrap canvas{display:block;width:100%;height:240px}.visual-label{position:absolute;left:14px;top:12px;font:10px monospace;letter-spacing:2px;color:#91cde4}.track-line{display:flex;align-items:center;gap:12px;margin:17px 0}.cover{width:56px;height:56px;border-radius:12px;background:linear-gradient(145deg,#07334a,#101a33);display:grid;place-items:center;color:var(--w-cyan);font-size:25px;flex:none}.track-meta{min-width:0;flex:1}.track-meta strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track-meta small,.muted{color:var(--w-muted);font-size:12px}.controls{display:flex;align-items:center;justify-content:center;gap:13px;margin:13px 0}.w-btn{border:1px solid #28506a;background:#0d1a28;color:#eafaff;border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit;transition:.2s}.w-btn:hover{border-color:var(--w-cyan);box-shadow:0 0 18px #00cfff22}.w-btn.primary{background:linear-gradient(120deg,#007d9f,#1766c7);border:0;color:white;font-weight:700}.w-btn.icon{width:43px;height:43px;border-radius:50%;padding:0;font-size:17px}.w-btn:disabled{opacity:.4;cursor:not-allowed}.progress-row{display:flex;gap:10px;align-items:center;font:11px monospace;color:#9eb4c8}.progress-row input{flex:1;accent-color:var(--w-cyan)}input[type=range]{accent-color:var(--w-cyan)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.w-field{background:#070d15;color:#eaf7ff;border:1px solid #244055;border-radius:9px;padding:10px;min-width:0}.w-field:focus{outline:1px solid var(--w-cyan)}.dropzone{border:1px dashed #33718c;border-radius:13px;padding:22px;text-align:center;background:#07131d;cursor:pointer;transition:.2s}.dropzone.drag{border-color:var(--w-cyan);background:#0c2635}.dropzone strong{display:block;margin:7px}.dropzone small{color:var(--w-muted)}.convert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.convert-grid label{font-size:11px;color:#a9bfd2;display:grid;gap:6px}.convert-grid select{width:100%}.track-list{display:grid;gap:7px;max-height:300px;overflow:auto}.track-row{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #1b3041;border-radius:10px;background:#09111b}.track-row.active{border-color:#168bb0;background:#0b1d2b}.track-row .track-name{min-width:0;flex:1}.track-row .track-name strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track-row .track-name small{font-size:10px;color:var(--w-muted)}.track-row button{padding:6px 9px}.w-section{margin-top:18px}.w-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.status{font-size:11px;color:#92d9ef;min-height:17px;margin-top:9px}.status.error{color:#ff9d9d}.status.ok{color:#8fe0b3}.meter{height:5px;background:#152432;border-radius:10px;overflow:hidden;margin-top:10px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#13b8da,#477dff);transition:width .2s}.playlist-item{display:flex;align-items:center;gap:8px;margin-top:7px}.playlist-item button{flex:1;text-align:left}.playlist-item.active button{border-color:var(--w-cyan)}.pill{font:10px monospace;color:#9bc6dc;border:1px solid #244458;padding:4px 7px;border-radius:20px}.range-line{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--w-muted)}.range-line input{width:100px}.empty{color:#71869b;text-align:center;padding:22px;font-size:12px}.w-note{font-size:11px;color:#8097aa;line-height:1.6}.hidden{display:none!important}.w-check{display:flex;align-items:center;gap:8px;font-size:12px;color:#afc2d3}@media(max-width:800px){.wave-grid{grid-template-columns:1fr}.wave-shell{margin-top:25px}.w-panel{padding:15px}}@media(max-width:430px){.convert-grid{grid-template-columns:1fr}.toolbar .w-btn{flex:1}.visual-wrap canvas{height:190px}}
+
+/* Wave music-player redesign — independent from the Apokolips site chrome */
+body{background:#090a0d!important;color:#f5f5f7!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+#rain,.topbar,.footer{display:none!important}
+.wave-shell{width:min(1440px,calc(100% - 36px));margin:24px auto 48px}
+.wave-head{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 22px;border-bottom:1px solid #24262b}
+.wave-kicker{color:#a6a8b0;font:10px ui-monospace,monospace;letter-spacing:2.4px}
+.wave-title{font-size:26px;letter-spacing:5px;margin:5px 0;color:#f7f7f8;font-weight:800}
+.wave-title span{color:#c7c9d0;text-shadow:none}
+.wave-lead{font-size:13px;color:#898c96;margin:0;line-height:1.5}
+.wave-head>.pill{background:#17191e;border:1px solid #30323a;color:#bfc1c8;padding:8px 12px}
+.wave-grid{display:grid;grid-template-columns:minmax(210px,260px) minmax(420px,1fr) minmax(250px,310px);gap:18px;margin-top:20px;align-items:start}
+.w-panel{background:#121419;border:1px solid #262930;border-radius:15px;padding:17px;box-shadow:0 12px 38px #0005}
+.w-panel h2{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:#aeb1ba;font-weight:700;margin:0 0 14px}
+.w-panel h2:after{content:"";display:block;width:28px;height:2px;background:#aeb1ba;margin-top:9px;opacity:.45}
+.player-column{min-width:0}
+.player-art{height:clamp(250px,34vw,390px);border-radius:13px;background:radial-gradient(circle at 50% 45%,#343741 0,#1c1f27 34%,#101116 75%);display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #30333b}
+.player-art:before,.player-art:after{content:"";position:absolute;border:1px solid #ffffff13;border-radius:50%;width:72%;aspect-ratio:1}
+.player-art:after{width:48%;border-color:#ffffff1c}
+.player-art .disc{width:35%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#15171c 0 3px,#272a32 4px 5px);border:8px solid #0c0d10;box-shadow:0 15px 55px #0009;display:grid;place-items:center;z-index:1}
+.player-art .disc span{width:25%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#dedfe3,#686b74);border:5px solid #202229}
+.visual-wrap{position:absolute;inset:0;border:0;border-radius:0;background:transparent;min-height:0;opacity:.8}
+.visual-wrap canvas{height:100%;width:100%;opacity:.7}
+.visual-label{left:14px;top:12px;color:#d1d3d8;font-size:9px;letter-spacing:1.5px}
+.track-line{margin:20px 2px 12px;gap:13px}
+.cover{width:48px;height:48px;border-radius:8px;background:#242730;color:#e6e7eb;font-size:22px}
+.track-meta strong{font-size:17px;font-weight:700;color:#fff}
+.track-meta small,.muted{color:#8f929c;font-size:11px}
+.controls{gap:22px;margin:16px 0}
+.w-btn{border:1px solid #343741;background:#1b1e25;color:#e8e9ed;border-radius:8px;padding:9px 12px;font-size:12px}
+.w-btn:hover{border-color:#858995;box-shadow:0 0 0 2px #ffffff0a}
+.w-btn.primary{background:#f0f0f2;color:#141519;border:0}
+.w-btn.icon{width:42px;height:42px;border-radius:50%;font-size:15px}
+.w-btn.icon.primary{width:54px;height:54px;font-size:18px;background:#f4f4f5;color:#111}
+.progress-row{color:#a2a5ae;font-size:10px}
+input[type=range]{accent-color:#d9dbe0}
+.toolbar{gap:7px}
+.w-field{background:#191c22;color:#e7e8ec;border:1px solid #343741;border-radius:8px}
+.dropzone{background:#171a20;border:1px dashed #555a66;border-radius:10px;padding:22px 12px}
+.dropzone strong{color:#f1f2f4;font-size:12px}
+.dropzone small{color:#969aa4}
+.dropzone div{color:#dedfe4!important}
+.convert-grid{grid-template-columns:1fr}
+.convert-grid label{color:#aeb1ba}
+.track-list{gap:5px;max-height:330px}
+.track-row{background:#171a20;border:1px solid #292d35;border-radius:8px;padding:8px;gap:8px}
+.track-row.active{border-color:#9ca0aa;background:#20232b}
+.track-row .track-name strong{color:#e9eaee;font-size:11px}
+.track-row .track-name small{color:#898d97}
+.track-row button{padding:5px 7px;font-size:10px}
+.pill{color:#b9bbc3;border-color:#3a3d46;background:#1a1c22}
+.status{color:#b7bac2;font-size:10px}
+.status.ok{color:#b7dfc6}.status.error{color:#ffaaaa}
+.meter{background:#292c33}.meter span{background:#d4d6dc}
+.range-line{color:#a3a6af}
+.w-note{color:#858994;font-size:10px}
+.empty{color:#777b85}
+.wave-playlists{margin-top:18px}
+.wave-playlists .w-panel{padding:18px}
+.playlist-item button{background:#191c22}
+.player-caption{font-size:10px;color:#858994;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 5px}
+.library-column .w-panel+.w-panel,.converter-column .w-panel+.w-panel{margin-top:14px}
+.library-column .toolbar .w-btn,.converter-column .toolbar .w-btn{flex:1}
+#libraryList .track-row{padding:7px}
+#libraryList .track-row button{min-width:28px}
+#playlistTracks .track-row{padding:8px}
+@media(max-width:1050px){.wave-grid{grid-template-columns:220px minmax(0,1fr)}.converter-column{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}.converter-column .w-panel+.w-panel{margin-top:0}}
+@media(max-width:720px){.wave-shell{width:calc(100% - 20px);margin:12px auto 28px}.wave-grid{grid-template-columns:1fr;gap:12px}.player-column{grid-row:1}.library-column{grid-row:2}.converter-column{grid-column:auto;display:block}.converter-column .w-panel+.w-panel{margin-top:12px}.player-art{height:260px}.wave-head{align-items:flex-start}.wave-title{font-size:23px}.wave-lead{max-width:270px}.w-panel{padding:14px}}
+
 </style>
 </head>
 <body>
 <canvas id="rain" aria-hidden="true"></canvas>
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark"><img src="file_00000000a7ec820890154ca6ed49b608.png?v=20261107b" alt="Apokolips logo"></span><span>APOKOLIPS</span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav class="nav"><a href="index.html">Home</a><a href="info.html">About Me</a><a href="project.gallery.html">Community Gallery</a><a class="active" href="My-project.html">My Projects</a></nav></header>
+
 <main class="wave-shell">
-<div class="wave-head"><div><div class="wave-kicker">APOKOLIPS AUDIO LAB / 001</div><h1 class="wave-title">W<span>AVE</span></h1><p class="wave-lead">Convert audio into high-quality PCM WAV files, organise your own playlists and watch every beat shape a live visual experience.</p></div><span class="pill">100% IN-BROWSER</span></div>
-<div class="wave-grid">
-<section class="w-panel">
-<h2>Now playing</h2>
-<div class="visual-wrap"><span class="visual-label" id="visualLabel">LIVE FREQUENCY / BARS</span><canvas id="visualizer" aria-label="Live audio visualizer"></canvas></div>
-<div class="track-line"><div class="cover">♫</div><div class="track-meta"><strong id="nowTitle">Nothing playing yet</strong><small id="nowSub">Choose a WAV track from your library</small></div><span class="pill" id="playingBadge">READY</span></div>
-<div class="progress-row"><span id="currentTime">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek audio"><span id="duration">0:00</span></div>
-<div class="controls"><button class="w-btn icon" id="prevBtn" title="Previous">⏮</button><button class="w-btn icon primary" id="playBtn" title="Play">▶</button><button class="w-btn icon" id="nextBtn" title="Next">⏭</button></div>
-<div class="toolbar"><button class="w-btn" id="shuffleBtn">⤨ Shuffle: Off</button><button class="w-btn" id="repeatBtn">↻ Repeat: Off</button><label class="range-line">Volume <input id="volume" type="range" min="0" max="1" step=".01" value=".85"></label></div>
-<div class="w-section"><div class="w-section-head"><h2>Visual style</h2><select id="visualMode" class="w-field" aria-label="Visualizer style"><option value="bars">Spectrum bars</option><option value="circle">Circular spectrum</option><option value="wave">Oscilloscope wave</option><option value="particles">Reactive particles</option></select></div><label class="range-line">Animation intensity <input id="intensity" type="range" min=".3" max="2" step=".1" value="1"></label></div>
-<div class="w-section"><h2>Playlist queue</h2><div class="track-list" id="queueList"><div class="empty">Your playlist is empty. Add converted tracks below.</div></div></div>
-</section>
-<aside class="w-panel">
-<h2>Audio converter</h2>
-<div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose audio files"><div style="font-size:26px;color:var(--w-cyan)">⇧</div><strong>Drop audio files here</strong><small>or tap to browse · Multiple files supported</small><input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.flac,.wma,.aiff,.wav" multiple hidden></div>
-<div class="w-section"><div class="convert-grid">
-<label>WAV bit depth<select id="bitDepth" class="w-field"><option value="16">16-bit PCM</option><option value="24">24-bit PCM</option><option value="32">32-bit float PCM</option></select></label>
-<label>Sample rate<select id="sampleRate" class="w-field"><option value="44100">44.1 kHz</option><option value="48000" selected>48 kHz</option><option value="96000">96 kHz</option><option value="192000">192 kHz</option></select></label>
-<label>Channels<select id="channels" class="w-field"><option value="keep">Keep source</option><option value="stereo">Stereo</option><option value="mono">Mono</option></select></label>
-<label>Output name<select id="naming" class="w-field"><option value="original">Original filename</option><option value="numbered">Track number + name</option></select></label>
-</div></div>
-<div class="toolbar"><button class="w-btn primary" id="convertBtn" disabled>Convert to WAV</button><button class="w-btn" id="clearFilesBtn">Clear selection</button></div>
-<div class="meter"><span id="convertProgress"></span></div><div class="status" id="convertStatus" role="status" aria-live="polite">Select one or more audio files to begin.</div>
-<p class="w-note">Conversion uses your browser's audio decoder and PCM WAV encoder. Supported input formats depend on your browser and device; a file that your browser cannot decode cannot be converted here. Converting a lossy MP3 to WAV does not restore audio detail already lost in MP3 compression.</p>
-<div class="w-section"><div class="w-section-head"><h2>WAV library</h2><span class="pill" id="libraryCount">0 TRACKS</span></div><div class="track-list" id="libraryList"><div class="empty">Converted WAV tracks will appear here.</div></div></div>
-<div class="toolbar"><button class="w-btn" id="downloadAllBtn">Download all WAVs</button><button class="w-btn" id="exportLibraryBtn">Export library list</button></div>
-</aside>
-</div>
-<section class="w-panel w-section">
-<div class="w-section-head"><div><h2>Playlist studio</h2><p class="muted">Create multiple playlists and keep them on this device.</p></div><span class="pill">LOCAL LIBRARY</span></div>
-<div class="toolbar"><input id="playlistName" class="w-field" placeholder="New playlist name" maxlength="50" aria-label="New playlist name"><button class="w-btn primary" id="createPlaylistBtn">＋ Create playlist</button><select id="playlistSelect" class="w-field" aria-label="Choose playlist"></select></div>
-<div class="toolbar"><button class="w-btn" id="addSelectedBtn">Add selected tracks</button><button class="w-btn" id="playPlaylistBtn">Play playlist</button><button class="w-btn" id="downloadPlaylistBtn">Download playlist WAVs</button><button class="w-btn" id="exportPlaylistBtn">Export playlist</button><label class="w-btn" for="importPlaylist">Import playlist</label><input id="importPlaylist" type="file" accept="application/json,.json" hidden></div>
-<div id="playlistTracks" class="track-list"><div class="empty">Create a playlist to get started.</div></div>
-<p class="w-note">WAV audio files and playlist data are stored locally in this browser using IndexedDB. They are not uploaded to a server. Use Export playlist to save a portable playlist manifest; use Download playlist WAVs to save the actual audio files.</p>
-<div class="status" id="libraryStatus" role="status" aria-live="polite"></div>
-</section>
+  <div class="wave-head">
+    <div><div class="wave-kicker">PERSONAL AUDIO PLAYER · WAV STUDIO</div><h1 class="wave-title">WAVE <span>PLAYER</span></h1><p class="wave-lead">Your music library, playlists and audio tools in one player.</p></div>
+    <span class="pill">LOCAL AUDIO · PRIVATE</span>
+  </div>
+  <div class="wave-grid">
+    <aside class="library-column">
+      <section class="w-panel">
+        <h2>Library</h2>
+        <div class="player-caption">Your converted tracks</div>
+        <div class="track-list" id="libraryList"><div class="empty">Converted WAV tracks will appear here.</div></div>
+        <div class="toolbar"><button class="w-btn" id="downloadAllBtn">Download all</button><button class="w-btn" id="exportLibraryBtn">Export list</button></div>
+      </section>
+      <section class="w-panel">
+        <h2>Up next</h2>
+        <div class="track-list" id="queueList"><div class="empty">Add tracks to your queue.</div></div>
+        <div class="toolbar"><button class="w-btn" id="shuffleBtn">⤨ Shuffle: Off</button><button class="w-btn" id="repeatBtn">↻ Repeat: Off</button></div>
+      </section>
+    </aside>
+    <section class="player-column w-panel">
+      <div class="player-caption">Now playing</div>
+      <div class="player-art"><div class="disc"><span></span></div><div class="visual-wrap"><span class="visual-label" id="visualLabel">LIVE FREQUENCY</span><canvas id="visualizer" aria-label="Live audio visualizer"></canvas></div></div>
+      <div class="track-line"><div class="cover">♫</div><div class="track-meta"><strong id="nowTitle">Nothing playing yet</strong><small id="nowSub">Choose a track from your library</small></div><span class="pill" id="playingBadge">READY</span></div>
+      <div class="progress-row"><span id="currentTime">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek audio"><span id="duration">0:00</span></div>
+      <div class="controls"><button class="w-btn icon" id="prevBtn" title="Previous">⏮</button><button class="w-btn icon primary" id="playBtn" title="Play">▶</button><button class="w-btn icon" id="nextBtn" title="Next">⏭</button></div>
+      <div class="toolbar" style="justify-content:center"><label class="range-line">Volume <input id="volume" type="range" min="0" max="1" step=".01" value=".85"></label></div>
+      <div class="w-section"><div class="w-section-head"><h2>Visualizer</h2><select id="visualMode" class="w-field" aria-label="Visualizer style"><option value="bars">Spectrum bars</option><option value="circle">Circular spectrum</option><option value="wave">Oscilloscope wave</option><option value="particles">Reactive particles</option></select></div><label class="range-line">Intensity <input id="intensity" type="range" min=".3" max="2" step=".1" value="1"></label></div>
+    </section>
+    <aside class="converter-column">
+      <section class="w-panel">
+        <h2>Convert to WAV</h2>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose audio files"><div style="font-size:25px">＋</div><strong>Import audio files</strong><small>Drop files here or browse · Multiple files</small><input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.flac,.wma,.aiff,.wav" multiple hidden></div>
+        <div class="w-section"><div class="convert-grid">
+          <label>Bit depth<select id="bitDepth" class="w-field"><option value="16">16-bit PCM</option><option value="24">24-bit PCM</option><option value="32">32-bit float</option></select></label>
+          <label>Sample rate<select id="sampleRate" class="w-field"><option value="44100">44.1 kHz</option><option value="48000" selected>48 kHz</option><option value="96000">96 kHz</option><option value="192000">192 kHz</option></select></label>
+          <label>Channels<select id="channels" class="w-field"><option value="keep">Keep source</option><option value="stereo">Stereo</option><option value="mono">Mono</option></select></label>
+          <label>File naming<select id="naming" class="w-field"><option value="original">Original filename</option><option value="numbered">Track number + name</option></select></label>
+        </div></div>
+        <div class="toolbar"><button class="w-btn primary" id="convertBtn" disabled>Convert files</button><button class="w-btn" id="clearFilesBtn">Clear</button></div>
+        <div class="meter"><span id="convertProgress"></span></div><div class="status" id="convertStatus" role="status" aria-live="polite">Choose audio files to begin.</div>
+        <p class="w-note">Conversion runs in your browser. Supported formats depend on your device's audio decoder. WAV conversion cannot restore detail already lost in MP3 compression.</p>
+      </section>
+      <section class="w-panel">
+        <h2>Playback settings</h2>
+        <div class="w-section-head"><span class="muted">Tracks stored on this device</span><span class="pill" id="libraryCount">0 TRACKS</span></div>
+        <p class="w-note">Your WAV files and playlists stay in this browser using local storage. They are not uploaded to a server.</p>
+      </section>
+    </aside>
+  </div>
+  <section class="wave-playlists">
+    <div class="w-panel">
+      <div class="w-section-head"><div><h2>Playlists</h2><p class="muted">Build and manage your own listening sessions.</p></div><span class="pill">ON THIS DEVICE</span></div>
+      <div class="toolbar"><input id="playlistName" class="w-field" placeholder="Playlist name" maxlength="50" aria-label="New playlist name"><button class="w-btn primary" id="createPlaylistBtn">＋ New playlist</button><select id="playlistSelect" class="w-field" aria-label="Choose playlist"></select></div>
+      <div class="toolbar"><button class="w-btn" id="addSelectedBtn">Add selected tracks</button><button class="w-btn" id="playPlaylistBtn">Play playlist</button><button class="w-btn" id="downloadPlaylistBtn">Download WAVs</button><button class="w-btn" id="exportPlaylistBtn">Export playlist</button><label class="w-btn" for="importPlaylist">Import playlist</label><input id="importPlaylist" type="file" accept="application/json,.json" hidden></div>
+      <div id="playlistTracks" class="track-list"><div class="empty">Create a playlist to get started.</div></div>
+      <p class="w-note">Playlist exports contain track details, not the audio itself. Download the WAV files separately to move them to another device.</p>
+      <div class="status" id="libraryStatus" role="status" aria-live="polite"></div>
+    </div>
+  </section>
 </main>
 <footer class="footer"><span>© <span id="year"></span> Lakindu Sathsara · Wave Audio Studio</span><span><a href="My-project.html">BACK TO PROJECTS ↑</a></span></footer>
 <audio id="audio" preload="metadata"></audio>
