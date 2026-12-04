@@ -49,7 +49,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 let activeUrl='';
-function parseId(value){try{const u=new URL(value);if(u.protocol!=='https:')return null;let id='';if(u.hostname==='youtu.be'||u.hostname==='www.youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\\.)youtube\\.com$/i.test(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\\/(embed|shorts|live)\\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null}catch(e){return null}}
+function parseId(value){try{const u=new URL(value);if(u.protocol!=='https:')return null;let id='';if(u.hostname==='youtu.be'||u.hostname==='www.youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\.)youtube\.com$/i.test(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(embed|shorts|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null}catch(e){return null}}
 function status(id,msg,type=''){$(id).textContent=msg;$(id).className='status'+(type?' '+type:'')}
 function load(){const value=$('youtubeUrl').value.trim(),id=parseId(value);if(!id){$('player').hidden=true;$('player').src='';$('placeholder').hidden=false;$('sendBtn').disabled=true;activeUrl='';status('ytStatus','Enter a valid HTTPS YouTube video link.','error');return}activeUrl=value;$('player').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1';$('player').hidden=false;$('placeholder').hidden=true;$('sendBtn').disabled=false;status('ytStatus','Preview loaded. YouTube controls playback.','ok')}
 $('loadBtn').addEventListener('click',load);
