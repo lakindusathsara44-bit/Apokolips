@@ -6,27 +6,27 @@
 <meta name="theme-color" content="#090a0d">
 <meta name="color-scheme" content="dark">
 <meta name="author" content="Lakindu Sathsara">
-<meta name="description" content="Wave is a free online music player and WAV converter. Convert audio files to high-quality WAV, organize local playlists, and enjoy live audio visualizers — privately in your browser.">
+<meta name="description" content="Lakindu WAV is a mobile-friendly audio studio with YouTube video preview, local audio playback, WAV conversion, playlists and visualizers.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://apokolips.xyz/wave.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Wave">
+<meta property="og:site_name" content="Lakindu WAV">
 <meta property="og:locale" content="en_LK">
 <meta property="og:url" content="https://apokolips.xyz/wave.html">
-<meta property="og:title" content="Wave — Online Music Player &amp; WAV Converter">
-<meta property="og:description" content="Play music, convert audio to WAV, create playlists and explore live visualizers. Your audio stays in your browser.">
+<meta property="og:title" content="Lakindu WAV — Audio Studio">
+<meta property="og:description" content="Preview YouTube videos, play local audio, convert authorized audio files to WAV, and manage playlists.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Wave — Online Music Player &amp; WAV Converter">
 <meta name="twitter:description" content="A free browser-based music player, WAV converter and playlist manager.">
-<title>Wave — Online Music Player &amp; WAV Converter</title>
+<title>Lakindu WAV — Audio Studio</title>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "@id": "https://apokolips.xyz/wave.html#webapp",
-  "name": "Wave",
+  "name": "Lakindu WAV",
   "url": "https://apokolips.xyz/wave.html",
-  "description": "A browser-based music player and WAV converter with local playlists and audio visualizers. Audio files are processed in the browser.",
+  "description": "A browser-based audio studio with YouTube video previews, local audio playback, WAV conversion, playlists and visualizers.",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires a modern browser with JavaScript and Web Audio API support.",
@@ -41,8 +41,9 @@
     "url": "https://apokolips.xyz/"
   },
   "featureList": [
+    "Preview YouTube videos using the official embedded player",
     "Play local audio files",
-    "Convert audio to WAV",
+    "Convert user-provided audio files to WAV",
     "Create and manage playlists",
     "Live audio visualizers",
     "Local browser-based audio storage"
@@ -198,6 +199,7 @@ input[type=range]{accent-color:#d9dbe0}
   .player-art{height:210px}
 }
 
+.youtube-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;min-height:180px;margin-top:12px;overflow:hidden;border:1px solid #343741;border-radius:10px;background:radial-gradient(circle at center,#242832,#101116)}.youtube-frame-wrap iframe{display:block;width:100%;height:100%;border:0}.youtube-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:18px;color:#e8e9ed}.youtube-placeholder>span{display:grid;place-items:center;width:48px;height:48px;border:1px solid #555a66;border-radius:50%;font-size:20px}.youtube-placeholder strong{font-size:13px}.youtube-placeholder small{max-width:260px;color:#9296a1;font-size:11px;line-height:1.5}#youtubeFrame[hidden],#youtubePlaceholder[hidden]{display:none!important}@media(max-width:640px){.youtube-frame-wrap{min-height:170px}}
 /* Fully standalone Wave design system: no Apokolips styles, scripts or ambient effects. */
 :root{color-scheme:dark;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 *{box-sizing:border-box}
@@ -223,7 +225,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dropzone:focus-vi
 <body>
 <main class="wave-shell" id="waveShell">
   <div class="wave-head">
-    <div><div class="wave-kicker">PERSONAL AUDIO PLAYER · WAV STUDIO</div><h1 class="wave-title">WAVE <span>PLAYER</span></h1><p class="wave-lead">Play your music, convert audio to WAV, build playlists and explore live visualizers. Your audio stays on your device.</p></div>
+    <div><div class="wave-kicker">LAKINDU SATHSARA · AUDIO STUDIO</div><h1 class="wave-title">LAKINDU <span>WAV</span></h1><p class="wave-lead">Preview YouTube videos, play your own audio files, convert audio to WAV, build playlists and explore live visualizers.</p></div>
     <span class="pill">LOCAL AUDIO · PRIVATE</span>
   </div>
   <div class="wave-grid">
@@ -263,15 +265,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dropzone:focus-vi
         <div class="meter"><span id="convertProgress"></span></div><div class="status" id="convertStatus" role="status" aria-live="polite">Choose audio files to begin.</div>
         <p class="w-note">Conversion runs in your browser. Supported formats depend on your device's audio decoder. WAV conversion cannot restore detail already lost in MP3 compression.</p>
       </section>
-      <section class="w-panel" id="youtubeConverter">
-        <h2>YouTube to WAV</h2>
-        <p class="w-note">Convert a video you own or have explicit permission to download. One video at a time; maximum 10 minutes.</p>
-        <label class="convert-grid" style="display:grid;gap:7px"><span class="muted">YouTube video URL</span><input id="youtubeUrl" class="w-field" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"></label>
-        <label class="w-check" style="margin-top:12px"><input id="youtubeRights" type="checkbox"> I own this content or have permission to download and convert it.</label>
-        <div class="toolbar"><button class="w-btn primary" id="youtubeConvertBtn" disabled>Convert YouTube video</button></div>
-        <div class="meter"><span id="youtubeProgress"></span></div>
-        <div class="status" id="youtubeStatus" role="status" aria-live="polite">Checking conversion service…</div>
-        <p class="w-note">Use only rights-cleared content and comply with YouTube's terms and applicable copyright law. Live streams, playlists and videos longer than 10 minutes are not supported. Temporary server files are deleted after processing.</p>
+      <section class="w-panel" id="youtubePreview">
+        <h2>YouTube video preview</h2>
+        <p class="w-note">Paste a YouTube video link to preview it with YouTube's official embedded player.</p>
+        <label class="convert-grid" style="display:grid;gap:7px"><span class="muted">YouTube video URL</span><input id="youtubeUrl" class="w-field" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" aria-label="YouTube video URL"></label>
+        <div class="toolbar"><button class="w-btn primary" id="youtubeLoadBtn" type="button">Load video preview</button><button class="w-btn" id="youtubeClearBtn" type="button">Clear</button></div>
+        <div class="youtube-frame-wrap" id="youtubeFrameWrap"><div class="youtube-placeholder" id="youtubePlaceholder"> <span aria-hidden="true">▶</span><strong>Your video preview will appear here</strong><small>Paste a YouTube link above and select Load video preview.</small></div><iframe id="youtubeFrame" title="YouTube video preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe></div>
+        <div class="status" id="youtubeStatus" role="status" aria-live="polite">YouTube preview is ready.</div>
+        <p class="w-note">YouTube videos play inside YouTube's embedded player. This website does not extract or download audio from YouTube. To create a WAV, use an audio file you own or are authorized to convert in the converter above.</p>
       </section>
       <section class="w-panel">
         <h2>Playback settings</h2>
@@ -291,7 +292,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dropzone:focus-vi
     </div>
   </section>
 </main>
-<footer class="wave-footer">WAVE · INDEPENDENT AUDIO PLAYER <span>YOUR MUSIC STAYS ON THIS DEVICE</span></footer>
+<footer class="wave-footer">LAKINDU WAV · AUDIO STUDIO <span>LOCAL AUDIO STAYS ON THIS DEVICE</span></footer>
 <audio id="audio" preload="metadata"></audio>
 <script>
 (function(){
@@ -339,12 +340,11 @@ else{if(playing&&Math.random()<.55)particles.push({x:Math.random()*w,y:h+4,vx:(M
 $('visualLabel').textContent=(mode==='bars'?'LIVE FREQUENCY / BARS':mode==='circle'?'RADIAL / FREQUENCY':mode==='wave'?'TIME DOMAIN / OSCILLOSCOPE':'PARTICLE FIELD / REACTIVE')+(playing?' · LIVE':' · IDLE');}
 function exportPlaylist(){const p=getActivePlaylist();if(!p)return status('libraryStatus','Choose a playlist first.','error');const manifest={format:'Apokolips Wave Playlist',version:1,name:p.name,tracks:p.trackIds.map(id=>{const t=tracks.find(x=>x.id===id);return t?{name:t.name,duration:t.duration,sampleRate:t.sampleRate,bitDepth:t.bitDepth}:null}).filter(Boolean),note:'Use Download playlist WAVs to export the actual audio files.'};blobDownload(new Blob([JSON.stringify(manifest,null,2)],{type:'application/json'}),baseName(p.name)+'.wave-playlist.json');status('libraryStatus','Playlist manifest exported. Download the WAV tracks separately to carry the audio.','ok')}
 async function downloadIds(ids){const list=ids.map(id=>tracks.find(t=>t.id===id)).filter(Boolean);if(!list.length)return status('libraryStatus','No WAV tracks to download.','error');list.forEach((t,i)=>setTimeout(()=>downloadTrack(t),i*350));status('libraryStatus','Started download for '+list.length+' WAV file(s). Your browser may ask permission for multiple downloads.','ok')}
-const YOUTUBE_API='https://YOUR-RAILWAY-SERVICE-DOMAIN.up.railway.app';
-async function checkYoutubeApi(){try{const r=await fetch(YOUTUBE_API+'/api/status',{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();$('youtubeStatus').textContent='Service online · Maximum '+Math.floor(data.maxDurationSeconds/60)+' minutes · WAV';$('youtubeStatus').className='status ok';$('youtubeConvertBtn').disabled=false;return true}catch(e){$('youtubeStatus').textContent='Conversion service is not online yet. The Render API must be deployed before this feature can run.';$('youtubeStatus').className='status error';$('youtubeConvertBtn').disabled=true;return false}}
-async function convertYoutube(){const url=$('youtubeUrl').value.trim();if(!url)return status('youtubeStatus','Paste a YouTube video URL first.','error');if(!$('youtubeRights').checked)return status('youtubeStatus','Please confirm that you own the content or have permission.','error');if(!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url))return status('youtubeStatus','Enter a valid HTTPS YouTube video URL.','error');const btn=$('youtubeConvertBtn');btn.disabled=true;$('youtubeProgress').style.width='35%';status('youtubeStatus','Preparing audio conversion…');let timer=setInterval(()=>{const el=$('youtubeProgress');const n=parseFloat(el.style.width)||35;el.style.width=Math.min(92,n+2)+'%'},1800);try{const response=await fetch(YOUTUBE_API+'/api/convert',{method:'POST',headers:{'Content-Type':'application/json','Accept':'audio/wav,application/json'},body:JSON.stringify({url,rightsConfirmed:true})});if(!response.ok){let msg='Conversion failed (HTTP '+response.status+').';try{const data=await response.json();if(data.error)msg=data.error}catch(_){}throw new Error(msg)}const blob=await response.blob();if(!blob.size||blob.type!=='audio/wav')throw new Error('The service returned an invalid WAV file.');const disposition=response.headers.get('Content-Disposition')||'';const match=disposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);let filename='youtube-audio.wav';if(match)filename=decodeURIComponent(match[1]||match[2]||filename);blobDownload(blob,filename);$('youtubeProgress').style.width='100%';status('youtubeStatus','WAV conversion complete. Your download has started.','ok')}catch(e){status('youtubeStatus',e.message||'Unable to connect to the conversion service.','error');$('youtubeProgress').style.width='0%'}finally{clearInterval(timer);btn.disabled=false}}
-$('youtubeUrl').addEventListener('input',()=>{$('youtubeConvertBtn').disabled=!$('youtubeRights').checked||!$('youtubeUrl').value.trim()});
-$('youtubeRights').addEventListener('change',()=>{$('youtubeConvertBtn').disabled=!$('youtubeRights').checked||!$('youtubeUrl').value.trim()});
-$('youtubeConvertBtn').addEventListener('click',convertYoutube);
+function parseYouTubeId(value){try{const u=new URL(value);if(u.protocol!=='https:')return null;let id='';if(u.hostname==='youtu.be'||u.hostname==='www.youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\\.)youtube\\.com$/i.test(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\\/(embed|shorts|live)\\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[a-zA-Z0-9_-]{11}$/.test(id)?id:null}catch(_){return null}}
+function loadYoutubePreview(){const value=$('youtubeUrl').value.trim(),id=parseYouTubeId(value);if(!id){$('youtubeFrame').hidden=true;$('youtubePlaceholder').hidden=false;return status('youtubeStatus','Enter a valid YouTube video link.','error')}const frame=$('youtubeFrame');frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1';frame.hidden=false;$('youtubePlaceholder').hidden=true;status('youtubeStatus','Video loaded. Playback is provided by YouTube.','ok')}
+$('youtubeLoadBtn').addEventListener('click',loadYoutubePreview);
+$('youtubeUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadYoutubePreview()}});
+$('youtubeClearBtn').addEventListener('click',()=>{$('youtubeUrl').value='';$('youtubeFrame').src='';$('youtubeFrame').hidden=true;$('youtubePlaceholder').hidden=false;status('youtubeStatus','Preview cleared.','ok')});
 $('dropzone').addEventListener('click',()=> $('fileInput').click());$('dropzone').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fileInput').click()}});$('fileInput').addEventListener('change',e=>chooseFiles(e.target.files));['dragenter','dragover'].forEach(ev=>$('dropzone').addEventListener(ev,e=>{e.preventDefault();$('dropzone').classList.add('drag')}));['dragleave','drop'].forEach(ev=>$('dropzone').addEventListener(ev,e=>{e.preventDefault();$('dropzone').classList.remove('drag')}));$('dropzone').addEventListener('drop',e=>chooseFiles(e.dataTransfer.files));
 $('convertBtn').addEventListener('click',convertAll);$('clearFilesBtn').addEventListener('click',()=>chooseFiles([]));
 $('playBtn').addEventListener('click',async()=>{if(!audio.src){if(queue.length)await playTrack(queue[0]);return}if(audio.paused){await ensureAnalyser();if(audioCtx&&audioCtx.state==='suspended')await audioCtx.resume();audio.play()}else audio.pause()});
