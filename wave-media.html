@@ -32,6 +32,17 @@
 <div class="status" id="ytStatus" role="status" aria-live="polite">Waiting for a video link.</div>
 <p class="hint">This static HTML page does not extract or download YouTube audio. Use audio files you own or are authorized to use.</p>
 </section>
+<section class="panel" id="mediaDownloader">
+<h2>Server media converter</h2>
+<p class="hint">Convert a permitted YouTube video to MP4, MP3, or WAV using the WaveForge Flask + yt-dlp + FFmpeg backend.</p>
+<label class="hint" for="mediaFormat">Output format</label>
+<select class="field" id="mediaFormat"><option value="wav">WAV · Uncompressed audio</option><option value="mp3">MP3 · 192 kbps audio</option><option value="mp4">MP4 · Video up to 720p</option></select>
+<label style="display:flex;gap:9px;align-items:flex-start;margin-top:13px;font-size:12px;color:#c4c7ce"><input id="mediaRights" type="checkbox" style="margin-top:3px"><span>I own this content or have explicit permission to download and convert it.</span></label>
+<div class="actions"><button class="btn primary" id="mediaConvertBtn" type="button" disabled>Convert & Download</button></div>
+<div class="status" id="mediaApiStatus" role="status" aria-live="polite">Checking media service…</div>
+<div class="status" id="mediaConvertStatus" role="status" aria-live="polite">Load a YouTube preview above to use the same link here.</div>
+<p class="hint">Limits: one video, maximum 10 minutes and 100 MB, up to 4 conversion attempts per hour. Playlists, live streams, private and age-restricted videos are not supported. Use only content you are authorized to download.</p>
+</section>
 <section class="panel">
 <h2>Local audio preview</h2>
 <p class="hint">Choose an audio file from your device. It is played locally and is not uploaded.</p>
@@ -45,6 +56,8 @@
 </div>
 <footer class="footer"><span>WAVEFORGE · MEDIA TOOLS</span><span>YOUR LOCAL AUDIO STAYS ON THIS DEVICE</span></footer>
 </main>
+<script src="wave-api-config.js"></script>
+<script src="wave-api-client.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -52,13 +65,41 @@ let activeUrl='';
 function parseId(value){try{const u=new URL(value);if(u.protocol!=='https:')return null;let id='';if(u.hostname==='youtu.be'||u.hostname==='www.youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\.)youtube\.com$/i.test(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(embed|shorts|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null}catch(e){return null}}
 function status(id,msg,type=''){$(id).textContent=msg;$(id).className='status'+(type?' '+type:'')}
 function load(){const value=$('youtubeUrl').value.trim(),id=parseId(value);if(!id){$('player').hidden=true;$('player').src='';$('placeholder').hidden=false;$('sendBtn').disabled=true;activeUrl='';status('ytStatus','Enter a valid HTTPS YouTube video link.','error');return}activeUrl=value;$('player').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1';$('player').hidden=false;$('placeholder').hidden=true;$('sendBtn').disabled=false;status('ytStatus','Preview loaded. YouTube controls playback.','ok')}
-$('loadBtn').addEventListener('click',load);
+$('loadBtn').addEventListener('click',()=>{load();updateMediaConvertButton()});
 $('youtubeUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();load()}});
-$('clearBtn').addEventListener('click',()=>{$('youtubeUrl').value='';$('player').src='';$('player').hidden=true;$('placeholder').hidden=false;$('sendBtn').disabled=true;activeUrl='';status('ytStatus','Preview cleared.')});
+$('clearBtn').addEventListener('click',()=>{$('youtubeUrl').value='';$('player').src='';$('player').hidden=true;$('placeholder').hidden=false;$('sendBtn').disabled=true;activeUrl='';status('ytStatus','Preview cleared.');updateMediaConvertButton()});
 $('sendBtn').addEventListener('click',()=>{if(!activeUrl)return;location.href='wave.html?youtube='+encodeURIComponent(activeUrl)});
 $('audioFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const old=$('localAudio').dataset.objectUrl;if(old)URL.revokeObjectURL(old);const url=URL.createObjectURL(file);$('localAudio').src=url;$('localAudio').dataset.objectUrl=url;$('fileMeta').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB';status('audioStatus','Local file ready. Press Play to listen.','ok')});
 $('clearAudio').addEventListener('click',()=>{const old=$('localAudio').dataset.objectUrl;if(old)URL.revokeObjectURL(old);$('localAudio').pause();$('localAudio').removeAttribute('src');$('localAudio').load();delete $('localAudio').dataset.objectUrl;$('audioFile').value='';$('fileMeta').textContent='No file selected.';status('audioStatus','Local audio cleared.')});
-const shared=new URLSearchParams(location.search).get('youtube');if(shared){$('youtubeUrl').value=shared;load()}
+let mediaApiReady=false;
+function updateMediaConvertButton(){$('mediaConvertBtn').disabled=!mediaApiReady||!$('mediaRights').checked||!activeUrl}
+async function checkMediaApi(){
+  if(!window.WaveForgeAPI||!WaveForgeAPI.isConfigured()){
+    status('mediaApiStatus','Railway API URL is not configured. Deploy wave-api and add its public HTTPS domain to wave-api-config.js.','error');
+    mediaApiReady=false;updateMediaConvertButton();return;
+  }
+  try{
+    const info=await WaveForgeAPI.status();mediaApiReady=!!info.available;
+    status('mediaApiStatus',mediaApiReady?'Media service online · '+(info.maxDurationSeconds/60)+' minute limit · '+info.formats.map(x=>x.toUpperCase()).join(', '):'Media service unavailable.',mediaApiReady?'ok':'error');
+  }catch(err){mediaApiReady=false;status('mediaApiStatus',err.message||'Could not connect to media service.','error')}
+  updateMediaConvertButton();
+}
+$('mediaRights').addEventListener('change',updateMediaConvertButton);
+$('mediaConvertBtn').addEventListener('click',async()=>{
+  if(!activeUrl){status('mediaConvertStatus','Load a YouTube preview first.','error');return}
+  if(!$('mediaRights').checked){status('mediaConvertStatus','Confirm that you have permission to download this content.','error');return}
+  const btn=$('mediaConvertBtn');btn.disabled=true;btn.textContent='Converting…';
+  status('mediaConvertStatus','The server is processing your request. Keep this page open…');
+  try{
+    const result=await WaveForgeAPI.convert({url:activeUrl,format:$('mediaFormat').value,rightsConfirmed:true});
+    WaveForgeAPI.download(result);
+    status('mediaConvertStatus','Ready: '+result.filename+' · Download started.','ok');
+  }catch(err){status('mediaConvertStatus',err.message||'Conversion failed.','error')}
+  finally{btn.textContent='Convert & Download';updateMediaConvertButton()}
+});
+const shared=new URLSearchParams(location.search).get('youtube');
+if(shared){$('youtubeUrl').value=shared;load()}
+checkMediaApi();
 window.addEventListener('pagehide',()=>{const old=$('localAudio').dataset.objectUrl;if(old)URL.revokeObjectURL(old)});
 })();
 </script>
