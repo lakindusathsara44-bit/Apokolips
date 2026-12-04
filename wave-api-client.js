@@ -1,7 +1,7 @@
 /* Shared WaveForge API client for the Audio Studio and Media Tools pages. */
 (function () {
   'use strict';
-  const base = () => String(window.WAVE_API_BASE || '').trim().replace(/\\/+$/, '');
+  const base = () => String(window.WAVE_API_BASE || '').trim().replace(/\/+$/, '');
   async function readError(response) {
     try { const data = await response.json(); return data && data.error ? data.error : 'The media service returned an error.'; }
     catch (_) { return 'The media service returned an unexpected response.'; }
@@ -24,7 +24,7 @@
     const blob = await response.blob();
     if (!blob.size) throw new Error('The server returned an empty file.');
     const disposition = response.headers.get('Content-Disposition') || '';
-    const utf8 = disposition.match(/filename\\*=UTF-8''([^;]+)/i);
+    const utf8 = disposition.match(/filename\*=UTF-8''([^;]+)/i);
     const plain = disposition.match(/filename="?([^";]+)"?/i);
     const filename = utf8 ? decodeURIComponent(utf8[1]) : (plain ? plain[1] : 'waveforge.' + options.format);
     return { blob, filename };
