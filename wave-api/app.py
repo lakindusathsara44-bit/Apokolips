@@ -12,8 +12,11 @@ from urllib.parse import urlparse
 from flask import Flask, request, jsonify, send_file, after_this_request
 from flask_cors import CORS
 from werkzeug.exceptions import RequestEntityTooLarge
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
+# Railway terminates HTTPS in front of Gunicorn; trust one proxy hop for the client IP.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
 ALLOWED_ORIGINS = [
@@ -124,11 +127,7 @@ def convert():
     if output_format not in FORMATS:
         return jsonify({"error": "Choose MP4, MP3, or WAV output."}), 400
 
-    client_ip = (
-        request.headers.get("X-Forwarded-For", request.remote_addr or "unknown")
-        .split(",")[0]
-        .strip()
-    )
+    client_ip = request.remote_addr or "unknown"
     if not rate_allowed(client_ip):
         return jsonify({
             "error": "Rate limit reached. Please wait before trying again (4 conversions per hour)."
