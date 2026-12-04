@@ -193,14 +193,17 @@ def convert():
                 "error": "Media conversion failed. Try another permitted video or a different output format."
             }), 422
 
-        candidates = [
-            path for path in workdir.glob("media.*")
-            if path.is_file() and not path.name.endswith(".part")
-        ]
-        if not candidates:
-            return jsonify({"error": "The converter did not produce an output file."}), 500
+        expected_path = workdir / f"media.{FORMATS[output_format]['extension']}"
+        if not expected_path.is_file():
+            candidates = [
+                path for path in workdir.glob("media.*")
+                if path.is_file() and path.suffix.lower() == f".{FORMATS[output_format]['extension']}"
+            ]
+            if not candidates:
+                return jsonify({"error": "The converter did not produce an output file."}), 500
+            expected_path = candidates[0]
 
-        output_path = candidates[0]
+        output_path = expected_path
         if output_path.stat().st_size > MAX_OUTPUT_BYTES:
             return jsonify({
                 "error": "Converted file exceeds the 100 MB download limit."
