@@ -8,6 +8,27 @@ const RAW_BASE = 'https://raw.githubusercontent.com/' + REPOSITORY + '/main/';
 // existing likes, reactions and comments are attributed to the correct photo.
 const MANUALLY_ADDED_POSTS = [
   {
+    id: 'lakindu-friends-walk-20250810',
+    slug: 'lakindu-friends-walk-2025-08-10',
+    filename: 'IMG-20250810-WA0013.jpg',
+    date: '2025-08-10',
+    title: 'A Walk to Remember',
+    description: 'A cheerful group selfie captured during a walk along a peaceful, tree-lined path. A simple moment of friendship, smiles, and memories shared along the way.',
+    type: 'image',
+    mediaUrl: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/IMG-20250810-WA0013.jpg'
+  },
+  {
+    id: 'lakindu-beach-sunset-20260928',
+    slug: 'lakindu-beach-sunset-2026-09-28',
+    filename: 'IMG-20260928-WA0029.jpg',
+    date: '2026-09-28',
+    title: 'By the Sea at Sunset',
+    description: 'A personal beachside selfie with the evening sky glowing above the ocean. The calm shoreline, warm sunset colours, and people enjoying the sea create a peaceful coastal memory.',
+    type: 'image',
+    mediaUrl: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/IMG-20260928-WA0029.jpg'
+  },
+
+  {
     id: 'travel-photo-20261016',
     slug: 'travel-memory-2026-10-16',
     filename: 'IMG-20261016-WA0139.jpg',
