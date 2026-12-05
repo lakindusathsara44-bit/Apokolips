@@ -23,7 +23,7 @@ const MANUALLY_ADDED_POSTS = [
     filename: 'IMG-20260928-WA0029.jpg',
     date: '2025-03-09',
     title: 'By the Sea at Sunset',
-    description: 'A personal beachside selfie with the evening sky glowing above the ocean. The calm shoreline, warm sunset colours, and people enjoying the sea create a peaceful coastal memory.',
+    description: 'A personal beachside selfie captured at a beach in Batticaloa, Sri Lanka. The calm shoreline, ocean, and warm evening sky create a peaceful coastal memory.',
     type: 'image',
     mediaUrl: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/IMG-20260928-WA0029.jpg'
   },
