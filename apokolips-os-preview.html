@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050609">
+<meta name="description" content="Explore the experimental Apokolips OS live desktop project: a real ISO-booted operating system streamed securely to a web browser.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://apokolips.xyz/apokolips-os-preview.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Apokolips">
+<meta property="og:title" content="Apokolips OS Live Preview | Experimental">
+<meta property="og:description" content="An experimental effort to run the real Apokolips OS in a browser through a secure remote desktop connection.">
+<meta property="og:url" content="https://apokolips.xyz/apokolips-os-preview.html">
+<link rel="icon" type="image/x-icon" href="file_00000000a7ec820890154ca6ed49b608.ico?v=20261107d">
+<link rel="manifest" href="manifest.json?v=20261107b">
+<link rel="stylesheet" href="style.css?v=20261107c">
+<title>Apokolips OS Live Preview | Apokolips</title>
+<style>
+.os-experiment{max-width:980px;margin:0 auto}
+.os-hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid rgba(63,177,255,.24);border-radius:22px;background:linear-gradient(135deg,rgba(0,174,255,.12),rgba(5,8,16,.94) 58%,rgba(0,30,48,.55));box-shadow:0 18px 60px rgba(0,0,0,.25)}
+.os-kicker{color:#69caff;font-size:.76rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.os-hero h1{font-size:clamp(2rem,6vw,4rem);line-height:1.04;margin:14px 0}
+.os-hero p,.os-section p{color:var(--muted,#aab4c4);line-height:1.8}
+.os-state{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid rgba(255,190,90,.32);border-radius:999px;color:#ffd28a;background:rgba(255,170,60,.08);font-size:.78rem;font-weight:800;letter-spacing:.08em}
+.os-state:before{content:"";width:8px;height:8px;border-radius:50%;background:#ffb454;box-shadow:0 0 12px #ffb454}
+.os-panel{margin-top:22px;padding:clamp(20px,4vw,30px);border:1px solid rgba(105,202,255,.18);border-radius:18px;background:rgba(8,13,22,.78)}
+.os-panel h2{margin-top:0}
+.os-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:18px}
+.os-step{padding:17px;border:1px solid rgba(105,202,255,.14);border-radius:14px;background:rgba(255,255,255,.025)}
+.os-step strong{display:block;margin-bottom:7px;color:#8bd7ff}
+.os-step span{color:var(--muted,#aab4c4);font-size:.9rem;line-height:1.6}
+.os-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.os-actions a{display:inline-flex;align-items:center;justify-content:center;padding:12px 17px;border-radius:10px;border:1px solid rgba(105,202,255,.35);color:#9bdcff;text-decoration:none;font-weight:800}
+.os-actions a.primary{background:linear-gradient(110deg,#087db5,#07527c);color:white;border-color:transparent}
+.os-note{font-size:.9rem;border-left:3px solid #38aeea;padding:10px 14px;background:rgba(30,140,200,.07);border-radius:0 10px 10px 0}
+@media(max-width:600px){.os-hero{border-radius:16px}.os-actions a{width:100%}}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<header class="topbar">
+<a class="brand" href="index.html"><span class="brand-mark"><img src="file_00000000a7ec820890154ca6ed49b608.png?v=20261107b" alt="Apokolips logo"></span><span>APOKOLIPS</span></a>
+<button class="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav class="nav"><a href="index.html">Home</a><a href="info.html">About Me</a><a href="project.gallery.html">Community Gallery</a><a class="active" href="My-project.html">My Projects</a></nav>
+</header>
+<main class="page-shell">
+<div class="eyebrow">PROJECT 012 / EXPERIMENTAL TECHNOLOGY</div>
+<div class="os-experiment">
+<section class="os-hero">
+<div class="os-kicker">Apokolips Operating System</div>
+<h1>Real OS.<br><span class="gradient-text">Inside your browser.</span></h1>
+<p>An experimental project exploring how the actual Apokolips OS can boot from its ISO image on a remote virtual machine and become controllable through a browser-based remote desktop.</p>
+<div class="os-state">EXPERIMENTAL · HOST NOT CONFIGURED</div>
+<div class="os-actions">
+<a class="primary" href="https://github.com/lakindusathsara44-bit/ApokolipsOS" target="_blank" rel="noopener">VIEW OS REPOSITORY ↗</a>
+<a href="My-project.html">BACK TO MY PROJECTS</a>
+</div>
+</section>
+<section class="os-panel os-section">
+<h2>What this experiment is building</h2>
+<p>This is intended to be a genuine remote session, not a visual mock-up. The browser will display and control the operating system running in a separate virtual machine.</p>
+<div class="os-steps">
+<div class="os-step"><strong>01 · Boot</strong><span>Start the verified Apokolips OS ISO inside an x86-64 virtual machine.</span></div>
+<div class="os-step"><strong>02 · Stream</strong><span>Provide the desktop through a VNC-compatible remote display and a browser WebSocket bridge.</span></div>
+<div class="os-step"><strong>03 · Connect</strong><span>Use a browser-based client with secure HTTPS access and protected sessions.</span></div>
+</div>
+</section>
+<section class="os-panel os-section">
+<h2>Current development status</h2>
+<p class="os-note"><strong>The live desktop is not online yet.</strong> The repository contains the experimental hosting and browser-client setup, but a suitable x86-64 KVM host, a verified bootable ISO, domain routing, and TLS configuration are still required.</p>
+<p>No simulated desktop is shown here. Once the real host is deployed and tested, this page can become the entry point to the live session.</p>
+</section>
+<section class="os-panel os-section">
+<h2>Safety and access</h2>
+<p>Remote desktop access must be protected. The intended setup keeps the VM's VNC and WebSocket bridge private behind HTTPS and authentication. Public multi-user access will require isolated sessions rather than sharing one unrestricted desktop.</p>
+</section>
+</div>
+</main>
+<footer class="footer"><span>© <span id="year"></span> Lakindu Sathsara</span><span><a href="My-project.html">BACK TO MY PROJECTS ↑</a></span></footer>
+<script src="script.js"></script>
+</body>
+</html>
