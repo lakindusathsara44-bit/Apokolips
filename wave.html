@@ -252,8 +252,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dropzone:focus-vi
         <h2>Convert to WAV</h2>
         <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose audio files"><div style="font-size:25px">＋</div><strong>Import audio files</strong><small>Drop files here or browse · Multiple files</small><input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.flac,.wma,.aiff,.wav" multiple hidden></div>
         <div class="w-section"><div class="convert-grid">
-          <label>Bit depth<select id="bitDepth" class="w-field"><option value="16">16-bit PCM</option><option value="24">24-bit PCM</option><option value="32">32-bit float</option></select></label>
-          <label>Sample rate<select id="sampleRate" class="w-field"><option value="44100">44.1 kHz</option><option value="48000" selected>48 kHz</option><option value="96000">96 kHz</option><option value="192000">192 kHz</option></select></label>
+          <label>Bit depth<select id="bitDepth" class="w-field"><option value="16">16-bit PCM</option><option value="24" selected>24-bit PCM</option><option value="32">32-bit float</option></select></label>
+          <label>Sample rate<select id="sampleRate" class="w-field"><option value="source" selected>Source rate · Recommended</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option><option value="96000">96 kHz</option><option value="192000">192 kHz</option></select></label>
           <label>Channels<select id="channels" class="w-field"><option value="keep">Keep source</option><option value="stereo">Stereo</option><option value="mono">Mono</option></select></label>
           <label>File naming<select id="naming" class="w-field"><option value="original">Original filename</option><option value="numbered">Track number + name</option></select></label>
         </div></div>
@@ -269,12 +269,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dropzone:focus-vi
             <label>Normalization target <output id="targetOut">-16 dB RMS</output><input id="targetLoudness" type="range" min="-24" max="-10" step="1" value="-16"></label>
           </div>
           <div class="w-check-grid">
-            <label class="w-check"><input id="noiseReduction" type="checkbox"> Gentle noise cleanup</label>
+            <label class="w-check"><input id="noiseReduction" type="checkbox"> Noise reduction</label>
             <label class="w-check"><input id="compressor" type="checkbox"> Dynamic compressor</label>
             <label class="w-check"><input id="limiter" type="checkbox" checked> Peak limiter</label>
             <label class="w-check"><input id="normalization" type="checkbox" checked> Loudness normalization</label>
           </div>
-          <p class="w-note">Noise cleanup is a gentle noise gate, not AI spectral denoising. Loudness target is an RMS approximation, not certified LUFS. Use subtle EQ and stereo settings to avoid distortion.</p>
+          <label class="w-check" style="margin-top:12px;align-items:flex-start"><input id="serverEnhance" type="checkbox"><span>Use optional advanced server processing (uploads this audio file for FFmpeg spectral denoising and high-quality resampling).</span></label><p class="w-note">On-device enhancement stays private. The optional server mode uploads selected files only after you enable it. If the server is unavailable, WaveForge falls back to browser processing. Local noise cleanup is a gentle expander; server mode uses spectral denoising.</p>
         </div>
         <div class="w-section w-ab">
           <h2>Before / After comparison</h2>
@@ -284,7 +284,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dropzone:focus-vi
         </div>
         <div class="toolbar"><button class="w-btn primary" id="convertBtn" disabled>Convert files</button><button class="w-btn" id="clearFilesBtn">Clear</button></div>
         <div class="meter"><span id="convertProgress"></span></div><div class="status" id="convertStatus" role="status" aria-live="polite">Choose audio files to begin.</div>
-        <p class="w-note">Conversion runs in your browser. Supported formats depend on your device's audio decoder. WAV conversion cannot restore detail already lost in MP3 compression.</p>
+        <p class="w-note">Conversion runs in your browser by default. Source sample rate is preserved unless you choose another rate. Upsampling cannot restore detail already lost in compressed audio.</p>
       </section>
       <section class="w-panel" id="youtubePreview">
         <h2>YouTube video preview</h2>
@@ -367,10 +367,97 @@ function downloadTrack(t){blobDownload(t.blob,t.name.replace(/\.wav$/i,'')+'.wav
 function selectedTrackIds(){return Array.from(document.querySelectorAll('.track-check:checked')).map(x=>x.value)}
 function addToQueue(ids){ids.forEach(id=>{if(tracks.some(t=>t.id===id))queue.push(id)});if(queueIndex<0&&queue.length)queueIndex=0;renderQueue()}
 async function decodeFile(file){const ab=await file.arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio API is not available in this browser.');const temp=new AC();try{return await temp.decodeAudioData(ab.slice(0))}finally{await temp.close()}}
-function resample(buffer,targetRate,channels){const outChannels=channels==='mono'?1:(channels==='stereo'?2:buffer.numberOfChannels);const length=Math.max(1,Math.ceil(buffer.duration*targetRate));const result=[];for(let ch=0;ch<outChannels;ch++){let data;if(outChannels===1&&buffer.numberOfChannels>1){data=new Float32Array(buffer.length);for(let c=0;c<buffer.numberOfChannels;c++){const src=buffer.getChannelData(c);for(let i=0;i<src.length;i++)data[i]+=src[i]/buffer.numberOfChannels}}else{const src=buffer.getChannelData(Math.min(ch,buffer.numberOfChannels-1));data=src}const dst=new Float32Array(length);const ratio=buffer.sampleRate/targetRate;for(let i=0;i<length;i++){const pos=i*ratio,lo=Math.floor(pos),frac=pos-lo,a=data[Math.min(lo,data.length-1)],b=data[Math.min(lo+1,data.length-1)];dst[i]=a+(b-a)*frac}result.push(dst)}return{channels:result,rate:targetRate,length}}
-function encodeWav(data,bitDepth){const ch=data.channels.length,n=data.length,bps=bitDepth/8,align=ch*bps,buffer=new ArrayBuffer(44+n*align),v=new DataView(buffer);function str(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}str(0,'RIFF');v.setUint32(4,36+n*align,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,bitDepth===32?3:1,true);v.setUint16(22,ch,true);v.setUint32(24,data.rate,true);v.setUint32(28,data.rate*align,true);v.setUint16(32,align,true);v.setUint16(34,bitDepth,true);str(36,'data');v.setUint32(40,n*align,true);let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){let x=Math.max(-1,Math.min(1,data.channels[c][i]));if(bitDepth===16){v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}else if(bitDepth===24){let q=Math.round(x<0?x*8388608:x*8388607);v.setUint8(o,q&255);v.setUint8(o+1,(q>>8)&255);v.setUint8(o+2,(q>>16)&255);o+=3}else{v.setFloat32(o,x,true);o+=4}}return new Blob([buffer],{type:'audio/wav'})}
+async function resample(buffer,targetRate,channels){
+  const outChannels=channels==='mono'?1:(channels==='stereo'?2:buffer.numberOfChannels);
+  const length=Math.max(1,Math.round(buffer.duration*targetRate));
+  if(targetRate===buffer.sampleRate&&outChannels===buffer.numberOfChannels){
+    return{channels:Array.from({length:outChannels},(_,i)=>new Float32Array(buffer.getChannelData(i))),rate:targetRate,length:buffer.length};
+  }
+  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!Offline)throw new Error('High-quality resampling is not supported in this browser.');
+  const context=new Offline(outChannels,length,targetRate);
+  const source=context.createBufferSource();
+  source.buffer=buffer;source.connect(context.destination);source.start(0);
+  const rendered=await context.startRendering();
+  const result=Array.from({length:rendered.numberOfChannels},(_,i)=>new Float32Array(rendered.getChannelData(i)));
+  return{channels:result,rate:rendered.sampleRate,length:rendered.length};
+}
+function encodeWav(data,bitDepth){
+  const channels=data.channels.length,samples=data.length,bytesPerSample=bitDepth/8,blockAlign=channels*bytesPerSample;
+  const dataBytes=samples*blockAlign,buffer=new ArrayBuffer(44+dataBytes),view=new DataView(buffer);
+  function writeString(offset,value){for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))}
+  writeString(0,'RIFF');view.setUint32(4,36+dataBytes,true);writeString(8,'WAVE');
+  writeString(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,bitDepth===32?3:1,true);
+  view.setUint16(22,channels,true);view.setUint32(24,data.rate,true);view.setUint32(28,data.rate*blockAlign,true);
+  view.setUint16(32,blockAlign,true);view.setUint16(34,bitDepth,true);writeString(36,'data');view.setUint32(40,dataBytes,true);
+  let offset=44;
+  for(let i=0;i<samples;i++)for(let channel=0;channel<channels;channel++){
+    const sample=Math.max(-1,Math.min(1,data.channels[channel][i]));
+    if(bitDepth===16){
+      const dither=Math.random()-Math.random();
+      const quantized=Math.max(-32768,Math.min(32767,Math.round(sample*32768+dither)));
+      view.setInt16(offset,quantized,true);offset+=2;
+    }else if(bitDepth===24){
+      const dither=Math.random()-Math.random();
+      const quantized=Math.max(-8388608,Math.min(8388607,Math.round(sample*8388608+dither)));
+      const packed=quantized&0xffffff;
+      view.setUint8(offset,packed&255);view.setUint8(offset+1,(packed>>>8)&255);view.setUint8(offset+2,(packed>>>16)&255);offset+=3;
+    }else{
+      view.setFloat32(offset,sample,true);offset+=4;
+    }
+  }
+  return new Blob([buffer],{type:'audio/wav'});
+}
 function baseName(n){return n.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_')}
-async function convertAll(){if(!selectedFiles.length)return;const files=selectedFiles.slice(),depth=Number($('bitDepth').value),rate=Number($('sampleRate').value),channelMode=$('channels').value,naming=$('naming').value;let done=0,added=[];$('convertBtn').disabled=true;for(let i=0;i<files.length;i++){const file=files[i];try{status('convertStatus','Decoding '+file.name+' ('+(i+1)+'/'+files.length+')…');const decoded=await decodeFile(file);const enhanced=window.WaveForgeDSP?await window.WaveForgeDSP.process(decoded,enhancementSettings()):decoded;const channelCount=channelMode==='mono'?1:(channelMode==='stereo'?2:enhanced.numberOfChannels);const pcm=resample(enhanced,rate,channelMode);const wav=encodeWav(pcm,depth);setComparison(file,wav);let name=baseName(file.name);if(naming==='numbered')name=String(i+1).padStart(2,'0')+' - '+name;const t={id:uid(),name:name+'.wav',duration:decoded.duration,sampleRate:rate,bitDepth:depth,channels:channelCount,blob:wav,created:Date.now()};await dbPut(t);tracks.unshift(t);added.push(t.id);done++;$('convertProgress').style.width=((i+1)/files.length*100)+'%';status('convertStatus','Converted '+file.name+' successfully.','ok')}catch(err){status('convertStatus','Could not convert '+file.name+': '+(err.message||'Unsupported or damaged audio file.'),'error')} }selectedFiles=[];$('fileInput').value='';$('convertBtn').disabled=true;renderAll();if(added.length)addToQueue(added);status('convertStatus','Finished: '+done+' of '+files.length+' file(s) converted to WAV.',done?'ok':'error')}
+async function convertAll(){
+  if(!selectedFiles.length)return;
+  const files=selectedFiles.slice(),depth=Number($('bitDepth').value),rateChoice=$('sampleRate').value;
+  const channelMode=$('channels').value,naming=$('naming').value;
+  let done=0,added=[];
+  $('convertBtn').disabled=true;
+  for(let i=0;i<files.length;i++){
+    const file=files[i];
+    try{
+      status('convertStatus','Decoding '+file.name+' ('+(i+1)+'/'+files.length+')…');
+      const decoded=await decodeFile(file);
+      const rate=rateChoice==='source'?decoded.sampleRate:Number(rateChoice);
+      let wav,usedServer=false;
+      if($('serverEnhance').checked&&window.WaveForgeAPI&&WaveForgeAPI.isConfigured()){
+        if(!waveApiReady)await checkWaveApi();
+        if(waveApiReady){
+          try{
+            status('convertStatus','Uploading '+file.name+' for optional advanced FFmpeg enhancement…');
+            const result=await WaveForgeAPI.enhance(file,enhancementSettings(),{
+              bitDepth:depth,sampleRate:rate,channels:channelMode
+            });
+            wav=result.blob;usedServer=true;
+          }catch(serverError){
+            status('convertStatus','Advanced server processing unavailable; using on-device processing instead…');
+          }
+        }
+      }
+      if(!usedServer){
+        status('convertStatus','Enhancing '+file.name+' on this device…');
+        const enhanced=window.WaveForgeDSP?await window.WaveForgeDSP.process(decoded,enhancementSettings()):decoded;
+        const pcm=await resample(enhanced,rate,channelMode);
+        wav=encodeWav(pcm,depth);
+      }
+      setComparison(file,wav);
+      let name=baseName(file.name);
+      if(naming==='numbered')name=String(i+1).padStart(2,'0')+' - '+name;
+      const channelCount=channelMode==='mono'?1:(channelMode==='stereo'?2:decoded.numberOfChannels);
+      const t={id:uid(),name:name+'.wav',duration:decoded.duration,sampleRate:rate,bitDepth:depth,channels:channelCount,blob:wav,created:Date.now()};
+      await dbPut(t);tracks.unshift(t);added.push(t.id);done++;
+      $('convertProgress').style.width=((i+1)/files.length*100)+'%';
+      status('convertStatus','Converted '+file.name+' successfully'+(usedServer?' with advanced server processing.':'.'),'ok');
+    }catch(err){
+      status('convertStatus','Could not convert '+file.name+': '+(err.message||'Unsupported or damaged audio file.'),'error');
+    }
+  }
+  selectedFiles=[];$('fileInput').value='';$('convertBtn').disabled=true;renderAll();
+  if(added.length)addToQueue(added);
+  status('convertStatus','Finished: '+done+' of '+files.length+' file(s) converted to enhanced WAV.',done?'ok':'error');
+}
 function chooseFiles(files){selectedFiles=Array.from(files||[]).filter(f=>f.size>0);$('convertBtn').disabled=!selectedFiles.length;status('convertStatus',selectedFiles.length?selectedFiles.length+' file(s) ready: '+selectedFiles.map(f=>f.name).join(', '):'Select audio files to begin.')}
 async function playTrack(id){const t=tracks.find(x=>x.id===id);if(!t)return;currentTrackId=id;audio.pause();audio.src=URL.createObjectURL(t.blob);$('nowTitle').textContent=t.name;$('nowSub').textContent=t.sampleRate+' Hz · '+t.bitDepth+'-bit PCM · '+t.channels+' channel(s)';$('playingBadge').textContent='LOADING';await audio.play().catch(e=>status('libraryStatus','Playback could not start: '+e.message,'error'));queueIndex=queue.indexOf(id);renderQueue()}
 function nextTrack(){if(!queue.length)return;if(repeat==='one'&&currentTrackId){playTrack(currentTrackId);return}if(shuffle&&queue.length>1){let n=queueIndex;while(n===queueIndex)n=Math.floor(Math.random()*queue.length);queueIndex=n}else queueIndex=(queueIndex+1)%queue.length;if(repeat==='off'&&queueIndex===0&&currentTrackId===queue[queueIndex]){audio.pause();return}playTrack(queue[queueIndex])}
