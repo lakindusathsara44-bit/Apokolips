@@ -1,63 +1,155 @@
-/* WaveForge browser-only audio enhancement engine.
-   Uses Web Audio API; all processing stays on the user's device. */
-(function(){
-'use strict';
-const BANDS=[31,62,125,250,500,1000,2000,4000,8000,16000];
-const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-async function process(buffer,settings){
-  const s=settings||{},channels=buffer.numberOfChannels,rate=buffer.sampleRate,length=buffer.length;
-  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-  if(!Offline)throw new Error('Offline Audio Processing is not supported by this browser.');
-  const ctx=new Offline(channels,length,rate),source=ctx.createBufferSource();
-  source.buffer=buffer;
-  let node=source;
-  if(s.noise){
-    const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=28;hp.Q.value=.707;node.connect(hp);node=hp;
-  }
-  BANDS.forEach((frequency,i)=>{
-    const gain=Number((s.eq||[])[i]||0);
-    if(Math.abs(gain)<.05)return;
-    const f=ctx.createBiquadFilter();f.type='peaking';f.frequency.value=Math.min(frequency,rate*.44);f.Q.value=1.05;f.gain.value=clamp(gain,-12,12);node.connect(f);node=f;
-  });
-  if(Number(s.bass||0)!==0){const f=ctx.createBiquadFilter();f.type='lowshelf';f.frequency.value=120;f.gain.value=clamp(Number(s.bass),-12,12);node.connect(f);node=f}
-  if(Number(s.treble||0)!==0){const f=ctx.createBiquadFilter();f.type='highshelf';f.frequency.value=Math.min(8500,rate*.42);f.gain.value=clamp(Number(s.treble),-12,12);node.connect(f);node=f}
-  if(s.compressor){const c=ctx.createDynamicsCompressor();c.threshold.value=-20;c.knee.value=12;c.ratio.value=3.5;c.attack.value=.008;c.release.value=.18;node.connect(c);node=c}
-  if(s.limiter){const l=ctx.createDynamicsCompressor();l.threshold.value=-2;l.knee.value=0;l.ratio.value=20;l.attack.value=.003;l.release.value=.08;node.connect(l);node=l}
-  node.connect(ctx.destination);source.start(0);
-  const rendered=await ctx.startRendering();
-  const outChannels=[];
-  for(let c=0;c<rendered.numberOfChannels;c++)outChannels.push(new Float32Array(rendered.getChannelData(c)));
-  // Gentle broadband noise gate: attenuates only very quiet 10 ms windows.
-  // It is not spectral denoising and may affect quiet tails if set too aggressively.
-  if(s.noise){
-    const windowSize=Math.max(128,Math.floor(rate*.01)),threshold=Math.pow(10,-58/20);
-    for(let c=0;c<outChannels.length;c++){
-      const data=outChannels[c];
-      for(let start=0;start<data.length;start+=windowSize){
-        const end=Math.min(data.length,start+windowSize);let energy=0;
-        for(let i=start;i<end;i++)energy+=data[i]*data[i];
-        const rms=Math.sqrt(energy/Math.max(1,end-start));
-        if(rms<threshold){const attenuation=clamp(rms/threshold,0,1);for(let i=start;i<end;i++)data[i]*=attenuation}
+/* WaveForge Enhanced Audio DSP
+ * Browser-first processing. Optional FFmpeg server enhancement is explicit opt-in.
+ * No upsampling is presented as recovered source detail.
+ */
+(function () {
+  'use strict';
+
+  const BANDS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  async function process(buffer, settings) {
+    const s = settings || {};
+    const channels = buffer.numberOfChannels;
+    const rate = buffer.sampleRate;
+    const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!Offline) throw new Error('Offline Audio Processing is not supported by this browser.');
+
+    const context = new Offline(channels, buffer.length, rate);
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    let node = source;
+
+    if (s.noise) {
+      const highPass = context.createBiquadFilter();
+      highPass.type = 'highpass';
+      highPass.frequency.value = 28;
+      highPass.Q.value = 0.707;
+      node.connect(highPass);
+      node = highPass;
+    }
+
+    BANDS.forEach((frequency, index) => {
+      const gain = Number((s.eq || [])[index] || 0);
+      if (Math.abs(gain) < 0.05 || frequency >= rate * 0.48) return;
+      const filter = context.createBiquadFilter();
+      filter.type = 'peaking';
+      filter.frequency.value = frequency;
+      filter.Q.value = 1.05;
+      filter.gain.value = clamp(gain, -12, 12);
+      node.connect(filter);
+      node = filter;
+    });
+
+    if (Number(s.bass || 0) !== 0) {
+      const filter = context.createBiquadFilter();
+      filter.type = 'lowshelf';
+      filter.frequency.value = Math.min(120, rate * 0.2);
+      filter.gain.value = clamp(Number(s.bass), -12, 12);
+      node.connect(filter);
+      node = filter;
+    }
+
+    if (Number(s.treble || 0) !== 0 && rate > 18000) {
+      const filter = context.createBiquadFilter();
+      filter.type = 'highshelf';
+      filter.frequency.value = Math.min(8500, rate * 0.42);
+      filter.gain.value = clamp(Number(s.treble), -12, 12);
+      node.connect(filter);
+      node = filter;
+    }
+
+    if (s.compressor) {
+      const compressor = context.createDynamicsCompressor();
+      compressor.threshold.value = -20;
+      compressor.knee.value = 12;
+      compressor.ratio.value = 2.5;
+      compressor.attack.value = 0.012;
+      compressor.release.value = 0.22;
+      node.connect(compressor);
+      node = compressor;
+    }
+
+    if (s.limiter) {
+      const limiter = context.createDynamicsCompressor();
+      limiter.threshold.value = -1.5;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.09;
+      node.connect(limiter);
+      node = limiter;
+    }
+
+    node.connect(context.destination);
+    source.start(0);
+    const rendered = await context.startRendering();
+    const output = Array.from({ length: rendered.numberOfChannels }, (_, channel) =>
+      new Float32Array(rendered.getChannelData(channel))
+    );
+
+    // Conservative local fallback: a smoothed downward expander, not spectral denoising.
+    // The optional FFmpeg path performs spectral denoising when explicitly enabled.
+    if (s.noise) {
+      const frameSize = Math.max(256, Math.floor(rate * 0.02));
+      const threshold = Math.pow(10, -58 / 20);
+      const floor = 0.16;
+      output.forEach((data) => {
+        let envelope = 1;
+        for (let start = 0; start < data.length; start += frameSize) {
+          const end = Math.min(data.length, start + frameSize);
+          let energy = 0;
+          for (let i = start; i < end; i++) energy += data[i] * data[i];
+          const rms = Math.sqrt(energy / Math.max(1, end - start));
+          const target = rms < threshold
+            ? floor + (1 - floor) * clamp(rms / threshold, 0, 1)
+            : 1;
+          const coefficient = target < envelope ? 0.35 : 0.08;
+          envelope += (target - envelope) * coefficient;
+          for (let i = start; i < end; i++) data[i] *= envelope;
+        }
+      });
+    }
+
+    // Mid/side stereo width; 100% leaves the stereo image unchanged.
+    if (output.length >= 2) {
+      const width = clamp(Number(s.width ?? 100), 0, 150) / 100;
+      const left = output[0], right = output[1];
+      for (let i = 0; i < left.length; i++) {
+        const mid = (left[i] + right[i]) * 0.5;
+        const side = (left[i] - right[i]) * 0.5 * width;
+        left[i] = mid + side;
+        right[i] = mid - side;
       }
     }
-  }
-  // Mid/side stereo width: 0% mono-compatible centre, 100% unchanged, 150% wider.
-  if(outChannels.length>=2){
-    const width=clamp(Number(s.width??100),0,150)/100;
-    for(let i=0;i<outChannels[0].length;i++){
-      const left=outChannels[0][i],right=outChannels[1][i],mid=(left+right)*.5,side=(left-right)*.5*width;
-      outChannels[0][i]=mid+side;outChannels[1][i]=mid-side;
+
+    // Loudness adjustment with a peak ceiling. This is RMS normalization, not LUFS.
+    if (s.normalize) {
+      let sum = 0, count = 0, peak = 0;
+      output.forEach((data) => {
+        for (let i = 0; i < data.length; i++) {
+          const value = data[i];
+          sum += value * value;
+          count++;
+          peak = Math.max(peak, Math.abs(value));
+        }
+      });
+      const rms = Math.sqrt(sum / Math.max(1, count));
+      const target = Math.pow(10, Number(s.targetDb ?? -16) / 20);
+      const gain = rms > 1e-7 ? Math.min(target / rms, 0.98 / Math.max(peak, 1e-7)) : 1;
+      output.forEach((data) => {
+        for (let i = 0; i < data.length; i++) data[i] = clamp(data[i] * gain, -1, 1);
+      });
     }
+
+    return {
+      numberOfChannels: output.length,
+      sampleRate: rate,
+      length: rendered.length,
+      duration: rendered.duration,
+      getChannelData: (index) => output[index]
+    };
   }
-  // Approximate RMS loudness normalization, with a peak safety ceiling.
-  if(s.normalize){
-    let sum=0,count=0,peak=0;
-    outChannels.forEach(a=>{for(let i=0;i<a.length;i++){const x=a[i];sum+=x*x;count++;peak=Math.max(peak,Math.abs(x))}});
-    const rms=Math.sqrt(sum/Math.max(1,count)),target=Math.pow(10,Number(s.targetDb??-16)/20);
-    const gain=rms>1e-7?Math.min(target/rms,.98/Math.max(peak,1e-7)):1;
-    outChannels.forEach(a=>{for(let i=0;i<a.length;i++)a[i]=clamp(a[i]*gain,-1,1)});
-  }
-  return {numberOfChannels:outChannels.length,sampleRate:rate,length:rendered.length,duration:rendered.duration,getChannelData:i=>outChannels[i]};
-}
-window.WaveForgeDSP={bands:BANDS,process};
+
+  window.WaveForgeDSP = { bands: BANDS, process };
 })();
