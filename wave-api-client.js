@@ -47,7 +47,7 @@
     const blob = await response.blob();
     if (!blob.size || blob.type !== 'audio/wav') throw new Error('The server returned an invalid WAV file.');
     const disposition = response.headers.get('Content-Disposition') || '';
-    const utf8 = disposition.match(/filename\\*=UTF-8''([^;]+)/i);
+    const utf8 = disposition.match(/filename\*=UTF-8''([^;]+)/i);
     const plain = disposition.match(/filename="?([^";]+)"?/i);
     const filename = utf8 ? decodeURIComponent(utf8[1]) : (plain ? plain[1] : 'waveforge-enhanced.wav');
     return { blob, filename };
