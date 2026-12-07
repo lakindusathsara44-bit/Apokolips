@@ -45,3 +45,20 @@ Convert with JSON:
 ```json
 {"url":"https://www.youtube.com/watch?v=VIDEO_ID","format":"wav","rightsConfirmed":true}
 ```
+
+
+## Optional advanced audio enhancement
+WaveForge can optionally upload a user-selected audio file to /api/enhance for FFmpeg processing. The browser remains the default processing path; server upload happens only when the user explicitly enables the advanced server-processing checkbox.
+
+The endpoint:
+- Accepts user-supplied audio files only (not remote media URLs).
+- Supports WAV, MP3, M4A, AAC, OGG, FLAC, WMA, AIFF, Opus, WebM and MP4 audio streams.
+- Applies optional FFT spectral denoising (afftdn), EQ, bass/treble adjustment, stereo width, compression, limiting and EBU R128 loudness normalization according to the submitted settings.
+- Uses FFmpeg high-quality libswresample settings and triangular high-pass dither for integer PCM output.
+- Returns 16-bit PCM, 24-bit PCM or 32-bit float WAV at the requested sample rate and channel mode.
+- Stores temporary input/output only for the duration of the request and removes the temporary directory after the response.
+- Enforces upload/output size limits and the existing per-IP conversion rate limit.
+
+Set MAX_UPLOAD_BYTES if you need a different upload cap (default 100 MiB). MAX_OUTPUT_BYTES controls the maximum returned file size. Server processing is optional; if the endpoint is not configured or unavailable, the browser can still perform local enhancement.
+
+Quality note: Upsampling and higher bit-depth output do not recreate information absent from the source. Keep the source sample rate for faithful conversion. Noise reduction, EQ, compression and loudness normalization intentionally change the signal; use them only when they improve the particular recording.

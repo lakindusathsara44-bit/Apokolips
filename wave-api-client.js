@@ -29,11 +29,35 @@
     const filename = utf8 ? decodeURIComponent(utf8[1]) : (plain ? plain[1] : 'waveforge.' + options.format);
     return { blob, filename };
   }
+
+  async function enhance(file, settings, output) {
+    const root = base();
+    if (!root) throw new Error('The WaveForge server is not configured.');
+    const form = new FormData();
+    form.append('file', file, file.name || 'audio-upload');
+    form.append('settings', JSON.stringify(settings || {}));
+    form.append('bitDepth', String(output.bitDepth));
+    form.append('sampleRate', String(output.sampleRate));
+    form.append('channels', String(output.channels || 'keep'));
+    const response = await fetch(root + '/api/enhance', {
+      method: 'POST',
+      body: form
+    });
+    if (!response.ok) throw new Error(await readError(response));
+    const blob = await response.blob();
+    if (!blob.size || blob.type !== 'audio/wav') throw new Error('The server returned an invalid WAV file.');
+    const disposition = response.headers.get('Content-Disposition') || '';
+    const utf8 = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+    const plain = disposition.match(/filename="?([^";]+)"?/i);
+    const filename = utf8 ? decodeURIComponent(utf8[1]) : (plain ? plain[1] : 'waveforge-enhanced.wav');
+    return { blob, filename };
+  }
+
   function download(result) {
     const url = URL.createObjectURL(result.blob);
     const link = document.createElement('a'); link.href = url; link.download = result.filename;
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
-  window.WaveForgeAPI = { isConfigured: () => Boolean(base()), status, convert, download };
+  window.WaveForgeAPI = { isConfigured: () => Boolean(base()), status, convert, enhance, download };
 })();
