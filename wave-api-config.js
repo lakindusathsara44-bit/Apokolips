@@ -1,5 +1,4 @@
 /* WaveForge API endpoint configuration.
-   After deploying wave-api on Railway, replace the empty string below with
-   the service's public HTTPS domain, e.g. https://your-service.up.railway.app.
+   Railway-hosted optional backend. The browser remains the default processing path.
 */
-window.WAVE_API_BASE = '';
+window.WAVE_API_BASE = 'https://apokolips-production.up.railway.app';
