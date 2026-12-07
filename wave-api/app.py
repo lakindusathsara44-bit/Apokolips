@@ -233,7 +233,12 @@ def convert():
         # yt-dlp downloads to a temporary file; FFmpeg performs the requested
         # conversion without loading the full media into Python memory.
         with yt_dlp.YoutubeDL(download_options) as ydl:
-            ydl.download([url])
+            download_code = ydl.download([url])
+        if download_code not in (None, 0):
+            app.logger.warning("yt-dlp returned non-zero download status: %s", download_code)
+            return jsonify({
+                "error": "yt-dlp could not complete this download. Check that the video is available and try again."
+            }), 422
 
         extension = FORMATS[output_format]["extension"]
         candidates = [
