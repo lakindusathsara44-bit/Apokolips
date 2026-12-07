@@ -58,10 +58,9 @@
     .filter((file) => {
       const format = String(file.format || '').toLowerCase();
       const name = String(file.name || '').toLowerCase();
-      return !file.source || file.source === 'original' || file.source === 'derivative'
-        ? (format.includes('wave') || format === 'wav' || format.includes('flac') ||
-           name.endsWith('.wav') || name.endsWith('.flac'))
-        : false;
+      return file.source !== 'derivative' &&
+        (format.includes('wave') || format === 'wav' || format.includes('flac') ||
+         name.endsWith('.wav') || name.endsWith('.flac'));
     })
     .map((file) => {
       const name = String(file.name || '');
@@ -145,7 +144,7 @@
     if (!response.ok) throw new Error('Archive metadata request failed (' + response.status + ').');
     const data = await response.json();
     const metadata = data.metadata || {};
-    const licence = metadata.licenseurl || metadata.license_url || '';
+    const licence = metadata.licenseurl || metadata.license_url || metadata.license || '';
     const files = audioFiles(data.files);
     if (!files.length) return null;
 
@@ -172,15 +171,14 @@
     setStatus('Searching Internet Archive for audio records…');
 
     try {
-      const params = new URLSearchParams({
-        q: '(' + query + ') AND mediatype:audio',
-        'fl[]': 'identifier',
-        'fl[]': 'title',
-        rows: '12',
-        page: '1',
-        output: 'json',
-        'sort[]': 'downloads desc'
-      });
+      const params = new URLSearchParams();
+      params.set('q', '(' + query + ') AND mediatype:audio');
+      params.append('fl[]', 'identifier');
+      params.append('fl[]', 'title');
+      params.set('rows', '12');
+      params.set('page', '1');
+      params.set('output', 'json');
+      params.append('sort[]', 'downloads desc');
       const response = await fetch('https://archive.org/advancedsearch.php?' + params.toString(), {
         signal,
         headers: { Accept: 'application/json' }
