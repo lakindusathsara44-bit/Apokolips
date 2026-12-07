@@ -269,7 +269,7 @@ def enhance_audio():
 
     if bit_depth not in (16, 24, 32):
         return jsonify({"error": "Choose 16-bit, 24-bit, or 32-bit float output."}), 400
-    if sample_rate not in (8000, 11025, 16000, 22050, 32000, 44100, 48000, 88200, 96000, 176400, 192000):
+    if sample_rate not in (8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000, 64000, 88200, 96000, 176400, 192000):
         return jsonify({"error": "Unsupported sample rate."}), 400
     if channels not in ("keep", "mono", "stereo"):
         return jsonify({"error": "Choose keep, mono, or stereo channels."}), 400
