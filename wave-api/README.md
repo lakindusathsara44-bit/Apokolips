@@ -12,9 +12,11 @@ Flask media-conversion backend for WaveForge. Uses yt-dlp to retrieve supported 
 - The requester must confirm that they own the content or have permission to download and convert it.
 - Live streams, videos without a known duration, private/unavailable videos, and age-restricted videos are not supported.
 - Maximum video duration: 10 minutes.
-- Maximum output size: 100 MB.
+- Maximum output size: 1 GiB by default (configurable with `MAX_OUTPUT_BYTES`). WAV files larger than 100 MB are supported.
+- Maximum uploaded audio size: 1 GiB by default (configurable with `MAX_UPLOAD_BYTES`).
+- yt-dlp is installed with its default dependencies; Deno is installed as the JavaScript runtime for supported YouTube player challenges. Some videos may still require YouTube verification and cannot be processed.
 - Four conversion attempts per source IP per hour (in-memory; resets on restart).
-- Temporary files are removed after every response, including failed conversions.
+- Temporary files are removed after every response, including failed conversions. Large outputs are written to temporary disk files and sent as attachments rather than buffered in Python memory.
 - No media is stored permanently.
 - CORS is limited to the Apokolips website origins by default.
 
@@ -31,7 +33,8 @@ Use this service only for content you own or are explicitly authorized to downlo
 No API key is required. Suggested optional environment variables:
 - ALLOWED_ORIGINS=https://apokolips.xyz,https://www.apokolips.xyz
 - MAX_DURATION_SECONDS=600
-- MAX_OUTPUT_BYTES=104857600
+- MAX_OUTPUT_BYTES=1073741824 (1 GiB default)
+- MAX_UPLOAD_BYTES=1073741824 (1 GiB default)
 
 ## Local run
 ```bash
