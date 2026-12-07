@@ -80,7 +80,7 @@ async function checkMediaApi(){
   }
   try{
     const info=await WaveForgeAPI.status();mediaApiReady=!!info.available;
-    status('mediaApiStatus',mediaApiReady?'Media service online · '+(info.maxDurationSeconds/60)+' minute limit · '+info.formats.map(x=>x.toUpperCase()).join(', '):'Media service unavailable.',mediaApiReady?'ok':'error');
+    status('mediaApiStatus',mediaApiReady?'Media service online · '+(info.maxDurationSeconds/60)+' minute limit · up to '+Math.round((info.maxOutputBytes||0)/1048576)+' MB per output · '+info.formats.map(x=>x.toUpperCase()).join(', '):'Media service unavailable.',mediaApiReady?'ok':'error');
   }catch(err){mediaApiReady=false;status('mediaApiStatus',err.message||'Could not connect to media service.','error')}
   updateMediaConvertButton();
 }
