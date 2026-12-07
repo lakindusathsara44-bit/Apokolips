@@ -216,6 +216,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dropzone:focus-vi
 
 
 .w-enhance{border-top:1px solid #30333b;padding-top:14px}.w-eq-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}.w-eq-band{display:grid;gap:5px;justify-items:center;background:#191c22;border:1px solid #30343d;border-radius:8px;padding:8px 4px}.w-eq-band input{width:100%;writing-mode:vertical-lr;direction:rtl;height:105px;accent-color:#d9dbe0}.w-eq-band output{font:10px ui-monospace,monospace;color:#c4c7ce}.w-eq-band small{font-size:9px;color:#969aa4}.w-enhance-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.w-enhance-grid label{display:grid;gap:5px;font-size:11px;color:#b9bbc3}.w-enhance-grid output{color:#e8e9ed;font:10px ui-monospace,monospace}.w-enhance-grid input{width:100%}.w-check-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.w-check{font-size:11px!important}.w-ab{border-top:1px solid #30333b;padding-top:14px}.w-ab audio{max-width:100%}@media(max-width:380px){.w-eq-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.w-eq-band{padding:6px 2px}.w-eq-band small{font-size:8px}.w-enhance-grid,.w-check-grid{grid-template-columns:1fr}}
+
+/* Free, licence-aware music discovery */
+.music-finder-panel{margin-top:18px}
+.music-finder-intro{color:#9296a1;font-size:12px;line-height:1.65;margin:-5px 0 14px}
+.music-finder-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.music-finder-form input{width:100%;min-width:0}
+.music-finder-results{display:grid;gap:9px;margin-top:13px}
+.music-result{min-width:0;border:1px solid #30343d;background:#171a20;border-radius:10px;padding:12px}
+.music-result-main{min-width:0}
+.music-result-title{display:block;color:#f1f2f4;font-size:13px;overflow-wrap:anywhere}
+.music-result-meta{color:#9296a1;font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+.music-result-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.music-result-actions a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:11px;min-height:36px}
+.music-result-note{font-size:10px;line-height:1.55;color:#858994;margin:9px 0 0}
+.music-license-warning{font-size:10px;color:#d8bd86;align-self:center}
+.music-finder-status{margin-top:10px}
+@media(max-width:560px){.music-finder-form{grid-template-columns:1fr 1fr}.music-finder-form input{grid-column:1/-1}.music-finder-form button{width:100%}.music-result-actions a{flex:1 1 100%}}
+
 </style>
 </head>
 <body>
@@ -224,6 +242,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dropzone:focus-vi
     <div><div class="wave-kicker">WAVEFORGE · AUDIO STUDIO</div><h1 class="wave-title">WAVE<span>FORGE</span></h1><p class="wave-lead">Preview YouTube videos, play your own audio files, convert audio to WAV, build playlists and explore live visualizers.</p></div>
     <a class="pill" id="mediaToolsLink" href="wave-media.html" style="text-decoration:none">MEDIA TOOLS ↗</a>
   </div>
+
+  <section class="w-panel music-finder-panel" id="freeMusicFinder" aria-labelledby="musicFinderTitle">
+    <div class="w-section-head"><h2 id="musicFinderTitle">Free music finder</h2><span class="pill">OPEN AUDIO ARCHIVE</span></div>
+    <p class="music-finder-intro">Search Internet Archive for music with downloadable original WAV files or lossless FLAC alternatives. WaveForge checks item licence metadata before enabling a download.</p>
+    <form class="music-finder-form" id="musicFinderForm">
+      <input class="w-field" id="musicFinderQuery" type="search" minlength="2" maxlength="120" placeholder="Search by song title, artist or album…" autocomplete="off" aria-label="Search free music">
+      <button class="w-btn primary" id="musicFinderSearch" type="submit">Search music</button>
+      <button class="w-btn" id="musicFinderClear" type="button">Clear</button>
+    </form>
+    <div class="status music-finder-status" id="musicFinderStatus" role="status" aria-live="polite">Ready to search free and openly licensed audio.</div>
+    <div class="music-finder-results" id="musicFinderResults" aria-live="polite"></div>
+    <p class="w-note">Original WAV is preferred. FLAC is offered only as a lossless alternative; it can be imported into Convert to WAV. MP3-to-WAV conversion does not restore lost audio detail. Downloads are served by Internet Archive, not re-hosted by WaveForge. Always review the source item and its licence before reuse.</p>
+  </section>
+
   <div class="wave-grid">
     <aside class="library-column">
       <section class="w-panel">
@@ -445,4 +477,5 @@ window.addEventListener('resize',resizeCanvas);
 (async()=>{try{db=await openDB();tracks=await dbAll();loadPlaylists();renderAll();status('libraryStatus','Local WAV library loaded. Your files stay on this device.','ok')}catch(e){status('libraryStatus','Local storage is unavailable: '+e.message,'error')}resizeCanvas();draw();audio.volume=.85})();
 })();
 </script>
+<script src="wave-music-finder.js" defer></script>
 </body></html>
