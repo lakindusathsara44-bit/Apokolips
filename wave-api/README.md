@@ -14,7 +14,7 @@ Flask media-conversion backend for WaveForge. Uses yt-dlp to retrieve supported 
 - Maximum video duration: 10 minutes.
 - Maximum output size: 1 GiB by default (configurable with `MAX_OUTPUT_BYTES`). WAV files larger than 100 MB are supported.
 - Maximum uploaded audio size: 1 GiB by default (configurable with `MAX_UPLOAD_BYTES`).
-- yt-dlp is installed with its default dependencies; Deno is installed as the JavaScript runtime for supported YouTube player challenges. Some videos may still require YouTube verification and cannot be processed.
+- yt-dlp is installed with its default dependencies; Node.js is installed as the JavaScript runtime for supported YouTube player challenges. Some videos may still require YouTube verification and cannot be processed.
 - Four conversion attempts per source IP per hour (in-memory; resets on restart).
 - Temporary files are removed after every response, including failed conversions. Large outputs are written to temporary disk files and sent as attachments rather than buffered in Python memory.
 - No media is stored permanently.
