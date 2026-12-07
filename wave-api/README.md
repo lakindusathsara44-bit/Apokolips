@@ -62,6 +62,6 @@ The endpoint:
 - Stores temporary input/output only for the duration of the request and removes the temporary directory after the response.
 - Enforces upload/output size limits and the existing per-IP conversion rate limit.
 
-Set MAX_UPLOAD_BYTES if you need a different upload cap (default 100 MiB). MAX_OUTPUT_BYTES controls the maximum returned file size. Server processing is optional; if the endpoint is not configured or unavailable, the browser can still perform local enhancement.
+Set `MAX_UPLOAD_BYTES` to change the upload cap (default 1 GiB). `MAX_OUTPUT_BYTES` controls the maximum returned file size (default 1 GiB). Server processing is optional; if the endpoint is not configured or unavailable, the browser can still perform local enhancement.
 
 Quality note: Upsampling and higher bit-depth output do not recreate information absent from the source. Keep the source sample rate for faithful conversion. Noise reduction, EQ, compression and loudness normalization intentionally change the signal; use them only when they improve the particular recording.
