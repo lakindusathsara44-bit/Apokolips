@@ -6,6 +6,7 @@ import tempfile
 import threading
 import subprocess
 import json
+import yt_dlp
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -17,7 +18,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 app = Flask(__name__)
 # Railway terminates HTTPS in front of Gunicorn; trust one proxy hop for the client IP.
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
-app.config["MAX_CONTENT_LENGTH"] = int(os.getenv("MAX_UPLOAD_BYTES", str(100 * 1024 * 1024)))
+app.config["MAX_CONTENT_LENGTH"] = int(os.getenv("MAX_UPLOAD_BYTES", str(1024 * 1024 * 1024)))
 
 ALLOWED_ORIGINS = [
     item.strip()
@@ -38,7 +39,8 @@ CORS(
 RATE_LOCK = threading.Lock()
 RATE_BUCKETS = {}
 MAX_DURATION = int(os.getenv("MAX_DURATION_SECONDS", "600"))
-MAX_OUTPUT_BYTES = int(os.getenv("MAX_OUTPUT_BYTES", str(100 * 1024 * 1024)))
+MAX_OUTPUT_BYTES = int(os.getenv("MAX_OUTPUT_BYTES", str(1024 * 1024 * 1024)))
+MAX_UPLOAD_BYTES = app.config["MAX_CONTENT_LENGTH"]
 YTDLP = os.getenv("YTDLP_BIN", "yt-dlp")
 FFMPEG = os.getenv("FFMPEG_LOCATION", "ffmpeg")
 
@@ -104,10 +106,53 @@ def status():
         "available": True,
         "maxDurationSeconds": MAX_DURATION,
         "maxOutputBytes": MAX_OUTPUT_BYTES,
+        "maxUploadBytes": MAX_UPLOAD_BYTES,
+        "maxOutputMegabytes": round(MAX_OUTPUT_BYTES / (1024 * 1024)),
         "formats": list(FORMATS.keys()),
         "service": "WaveForge Media Converter",
         "enhancementAvailable": True,
     })
+
+
+def ytdlp_options(workdir=None):
+    """Shared YouTube extractor settings for current player challenges."""
+    options = {
+        "quiet": True,
+        "no_warnings": False,
+        "noplaylist": True,
+        "socket_timeout": 30,
+        "retries": 5,
+        "fragment_retries": 5,
+        "extractor_retries": 3,
+        "ffmpeg_location": FFMPEG,
+        # yt-dlp uses Deno and its EJS scripts for supported YouTube JS challenges.
+        "js_runtimes": {"deno": {}},
+        "remote_components": ["ejs:github"],
+    }
+    if workdir is not None:
+        options.update({
+            "paths": {"home": str(workdir)},
+            "outtmpl": {"default": str(workdir / "media.%(ext)s")},
+            "overwrites": False,
+            "continuedl": True,
+        })
+    return options
+
+
+def explain_ytdlp_error(error):
+    """Turn common extractor failures into useful, non-misleading messages."""
+    detail = str(error).lower()
+    if "sign in to confirm your age" in detail or "age-restricted" in detail:
+        return "This video is age-restricted. WaveForge does not sign in or bypass age restrictions."
+    if "private video" in detail or "video unavailable" in detail or "has been removed" in detail:
+        return "This video is private, deleted, region-restricted, or otherwise unavailable to yt-dlp."
+    if "confirm you're not a bot" in detail or "not a bot" in detail or "automated queries" in detail:
+        return "YouTube temporarily blocked automated access to this video. Please try again later."
+    if "javascript runtime" in detail or "js challenge" in detail or "nsig extraction failed" in detail:
+        return "YouTube's player verification could not be completed. The server's JavaScript extraction runtime may need an update."
+    if "po token" in detail or "proof of origin" in detail:
+        return "YouTube requires an additional verification token for this video. This video is not currently supported."
+    return "yt-dlp could not extract this video. It may be unavailable, restricted, or temporarily unsupported."
 
 
 @app.post("/api/convert")
@@ -138,20 +183,19 @@ def convert():
 
     @after_this_request
     def cleanup(response):
+        # send_file opens the file before the response is returned; removing the
+        # temporary directory here prevents media from being retained on disk.
         shutil.rmtree(workdir, ignore_errors=True)
         return response
 
     try:
-        info = run_ytdlp(
-            ["--dump-single-json", "--skip-download", "--no-playlist", url],
-            35,
-        )
-        if info.returncode != 0:
-            return jsonify({
-                "error": "Could not read this video. It may be private, unavailable, age-restricted, or unsupported."
-            }), 422
+        # First inspect metadata without downloading the media.
+        with yt_dlp.YoutubeDL(ytdlp_options()) as ydl:
+            metadata = ydl.extract_info(url, download=False)
 
-        metadata = json.loads(info.stdout)
+        if not isinstance(metadata, dict):
+            return jsonify({"error": "YouTube returned incomplete video information."}), 422
+
         duration = metadata.get("duration")
         if metadata.get("is_live") or not isinstance(duration, (int, float)):
             return jsonify({
@@ -162,52 +206,57 @@ def convert():
                 "error": f"Video is too long. Maximum supported duration is {MAX_DURATION // 60} minutes."
             }), 413
 
-        output_template = str(workdir / "media.%(ext)s")
-        common = [
-            "--output", output_template,
-            "--no-part",
-            "--no-keep-video",
-        ]
-
+        download_options = ytdlp_options(workdir)
         if output_format == "mp4":
-            conversion_args = [
-                "--format", "bestvideo[height<=720]+bestaudio/best[height<=720]",
-                "--merge-output-format", "mp4",
-            ]
+            download_options.update({
+                "format": "bestvideo[height<=720]+bestaudio/best[height<=720]",
+                "merge_output_format": "mp4",
+            })
         elif output_format == "mp3":
-            conversion_args = [
-                "--extract-audio",
-                "--audio-format", "mp3",
-                "--audio-quality", "192K",
-                "--format", "bestaudio/best",
-            ]
+            download_options.update({
+                "format": "bestaudio/best",
+                "postprocessors": [{
+                    "key": "FFmpegExtractAudio",
+                    "preferredcodec": "mp3",
+                    "preferredquality": "192",
+                }],
+            })
         else:
-            conversion_args = [
-                "--extract-audio",
-                "--audio-format", "wav",
-                "--format", "bestaudio/best",
-            ]
+            download_options.update({
+                "format": "bestaudio/best",
+                "postprocessors": [{
+                    "key": "FFmpegExtractAudio",
+                    "preferredcodec": "wav",
+                }],
+            })
 
-        result = run_ytdlp(conversion_args + common + [url], 210)
-        if result.returncode != 0:
+        # yt-dlp downloads to a temporary file; FFmpeg performs the requested
+        # conversion without loading the full media into Python memory.
+        with yt_dlp.YoutubeDL(download_options) as ydl:
+            download_code = ydl.download([url])
+        if download_code not in (None, 0):
+            app.logger.warning("yt-dlp returned non-zero download status: %s", download_code)
             return jsonify({
-                "error": "Media conversion failed. Try another permitted video or a different output format."
+                "error": "yt-dlp could not complete this download. Check that the video is available and try again."
             }), 422
 
-        expected_path = workdir / f"media.{FORMATS[output_format]['extension']}"
-        if not expected_path.is_file():
-            candidates = [
-                path for path in workdir.glob("media.*")
-                if path.is_file() and path.suffix.lower() == f".{FORMATS[output_format]['extension']}"
-            ]
-            if not candidates:
-                return jsonify({"error": "The converter did not produce an output file."}), 500
-            expected_path = candidates[0]
+        extension = FORMATS[output_format]["extension"]
+        candidates = [
+            path for path in workdir.glob("media.*")
+            if path.is_file() and path.suffix.lower() == f".{extension}"
+        ]
+        if not candidates:
+            app.logger.error("yt-dlp completed without producing a %s output", extension)
+            return jsonify({"error": "The converter finished without producing the requested output file."}), 500
 
-        output_path = expected_path
-        if output_path.stat().st_size > MAX_OUTPUT_BYTES:
+        output_path = max(candidates, key=lambda path: path.stat().st_size)
+        output_size = output_path.stat().st_size
+        if output_size <= 0:
+            return jsonify({"error": "The converter produced an empty file. Please try again."}), 500
+        if output_size > MAX_OUTPUT_BYTES:
+            limit_mb = MAX_OUTPUT_BYTES // (1024 * 1024)
             return jsonify({
-                "error": "Converted file exceeds the 100 MB download limit."
+                "error": f"The converted file is larger than this server's configured {limit_mb} MB output limit."
             }), 413
 
         safe_title = re.sub(
@@ -217,23 +266,32 @@ def convert():
         )[:90].strip() or "waveforge-media"
         file_info = FORMATS[output_format]
 
-        return send_file(
+        response = send_file(
             output_path,
             mimetype=file_info["mime"],
             as_attachment=True,
             download_name=f"{safe_title}.{file_info['extension']}",
             conditional=True,
         )
+        response.headers["X-WaveForge-File-Size"] = str(output_size)
+        response.headers["Access-Control-Expose-Headers"] = "Content-Disposition, X-WaveForge-File-Size"
+        return response
 
+    except yt_dlp.utils.DownloadError as error:
+        app.logger.warning("yt-dlp extraction/download failed: %s", str(error)[-1800:])
+        return jsonify({"error": explain_ytdlp_error(error)}), 422
+    except yt_dlp.utils.ExtractorError as error:
+        app.logger.warning("yt-dlp extractor failed: %s", str(error)[-1800:])
+        return jsonify({"error": explain_ytdlp_error(error)}), 422
     except subprocess.TimeoutExpired:
+        app.logger.warning("WaveForge FFmpeg conversion timed out")
         return jsonify({"error": "Conversion took too long. Try a shorter video."}), 504
     except (ValueError, json.JSONDecodeError):
         app.logger.exception("Could not parse media metadata")
         return jsonify({"error": "The video information could not be processed."}), 422
     except Exception:
-        app.logger.exception("Wave conversion error")
+        app.logger.exception("WaveForge media conversion error")
         return jsonify({"error": "Unexpected conversion error. Please try again later."}), 500
-
 
 
 @app.post("/api/enhance")
@@ -353,7 +411,7 @@ def enhance_audio():
             return jsonify({"error": "Advanced audio enhancement failed. Try browser processing or another file."}), 422
 
         if output_path.stat().st_size > MAX_OUTPUT_BYTES:
-            return jsonify({"error": "Enhanced WAV exceeds the 100 MB output limit."}), 413
+            return jsonify({"error": f"Enhanced WAV exceeds the configured {MAX_OUTPUT_BYTES // (1024 * 1024)} MB output limit."}), 413
 
         safe_name = re.sub(r"[^\w .()-]", "", Path(filename).stem)[:80].strip() or "waveforge-enhanced"
         return send_file(
@@ -372,7 +430,7 @@ def enhance_audio():
 
 @app.errorhandler(RequestEntityTooLarge)
 def too_large(_error):
-    return jsonify({"error": "Request is too large."}), 413
+    return jsonify({"error": f"Upload exceeds the configured {MAX_UPLOAD_BYTES // (1024 * 1024)} MB limit."}), 413
 
 
 @app.after_request

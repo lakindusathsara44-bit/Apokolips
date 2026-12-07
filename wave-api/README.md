@@ -12,9 +12,11 @@ Flask media-conversion backend for WaveForge. Uses yt-dlp to retrieve supported 
 - The requester must confirm that they own the content or have permission to download and convert it.
 - Live streams, videos without a known duration, private/unavailable videos, and age-restricted videos are not supported.
 - Maximum video duration: 10 minutes.
-- Maximum output size: 100 MB.
+- Maximum output size: 1 GiB by default (configurable with `MAX_OUTPUT_BYTES`). WAV files larger than 100 MB are supported.
+- Maximum uploaded audio size: 1 GiB by default (configurable with `MAX_UPLOAD_BYTES`).
+- yt-dlp is installed with its default dependencies; Deno is installed as the JavaScript runtime for supported YouTube player challenges. Some videos may still require YouTube verification and cannot be processed.
 - Four conversion attempts per source IP per hour (in-memory; resets on restart).
-- Temporary files are removed after every response, including failed conversions.
+- Temporary files are removed after every response, including failed conversions. Large outputs are written to temporary disk files and sent as attachments rather than buffered in Python memory.
 - No media is stored permanently.
 - CORS is limited to the Apokolips website origins by default.
 
@@ -31,7 +33,8 @@ Use this service only for content you own or are explicitly authorized to downlo
 No API key is required. Suggested optional environment variables:
 - ALLOWED_ORIGINS=https://apokolips.xyz,https://www.apokolips.xyz
 - MAX_DURATION_SECONDS=600
-- MAX_OUTPUT_BYTES=104857600
+- MAX_OUTPUT_BYTES=1073741824 (1 GiB default)
+- MAX_UPLOAD_BYTES=1073741824 (1 GiB default)
 
 ## Local run
 ```bash
@@ -59,6 +62,6 @@ The endpoint:
 - Stores temporary input/output only for the duration of the request and removes the temporary directory after the response.
 - Enforces upload/output size limits and the existing per-IP conversion rate limit.
 
-Set MAX_UPLOAD_BYTES if you need a different upload cap (default 100 MiB). MAX_OUTPUT_BYTES controls the maximum returned file size. Server processing is optional; if the endpoint is not configured or unavailable, the browser can still perform local enhancement.
+Set `MAX_UPLOAD_BYTES` to change the upload cap (default 1 GiB). `MAX_OUTPUT_BYTES` controls the maximum returned file size (default 1 GiB). Server processing is optional; if the endpoint is not configured or unavailable, the browser can still perform local enhancement.
 
 Quality note: Upsampling and higher bit-depth output do not recreate information absent from the source. Keep the source sample rate for faithful conversion. Noise reduction, EQ, compression and loudness normalization intentionally change the signal; use them only when they improve the particular recording.
