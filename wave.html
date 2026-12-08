@@ -355,7 +355,21 @@ async function resample(buffer,targetRate,channels){
   if(!Offline)throw new Error('High-quality resampling is not supported in this browser.');
   const context=new Offline(outChannels,length,targetRate);
   const source=context.createBufferSource();
-  source.buffer=buffer;source.connect(context.destination);source.start(0);
+  // OfflineAudioContext source.buffer requires a native AudioBuffer. Keep
+  // compatibility with DSP providers that return channel-data wrappers.
+  let nativeBuffer=buffer;
+  if(!(typeof AudioBuffer!=='undefined'&&buffer instanceof AudioBuffer)){
+    if(!buffer||!Number.isInteger(buffer.numberOfChannels)||!Number.isInteger(buffer.length)||typeof buffer.getChannelData!=='function'){
+      throw new TypeError('Audio processor returned an invalid audio buffer.');
+    }
+    nativeBuffer=context.createBuffer(buffer.numberOfChannels,buffer.length,buffer.sampleRate);
+    for(let channel=0;channel<buffer.numberOfChannels;channel++){
+      const channelData=buffer.getChannelData(channel);
+      if(typeof nativeBuffer.copyToChannel==='function')nativeBuffer.copyToChannel(channelData,channel);
+      else nativeBuffer.getChannelData(channel).set(channelData);
+    }
+  }
+  source.buffer=nativeBuffer;source.connect(context.destination);source.start(0);
   const rendered=await context.startRendering();
   const result=Array.from({length:rendered.numberOfChannels},(_,i)=>new Float32Array(rendered.getChannelData(i)));
   return{channels:result,rate:rendered.sampleRate,length:rendered.length};
