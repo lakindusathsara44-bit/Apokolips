@@ -142,13 +142,17 @@
       });
     }
 
-    return {
-      numberOfChannels: output.length,
-      sampleRate: rate,
-      length: rendered.length,
-      duration: rendered.duration,
-      getChannelData: (index) => output[index]
-    };
+    // Return a genuine Web Audio AudioBuffer. A plain object exposing
+    // getChannelData() is not accepted by AudioBufferSourceNode.buffer.
+    const processedBuffer = context.createBuffer(output.length, rendered.length, rate);
+    output.forEach((data, channel) => {
+      if (typeof processedBuffer.copyToChannel === 'function') {
+        processedBuffer.copyToChannel(data, channel);
+      } else {
+        processedBuffer.getChannelData(channel).set(data);
+      }
+    });
+    return processedBuffer;
   }
 
   window.WaveForgeDSP = { bands: BANDS, process };
