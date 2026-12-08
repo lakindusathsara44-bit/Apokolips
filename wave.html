@@ -397,6 +397,13 @@ function encodeWav(data,bitDepth){
   return new Blob([buffer],{type:'audio/wav'});
 }
 function baseName(n){return n.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_')}
+let waveApiReady=false;
+async function checkWaveApi(){
+  if(!window.WaveForgeAPI||!WaveForgeAPI.isConfigured()){waveApiReady=false;return false}
+  try{const info=await WaveForgeAPI.status();waveApiReady=!!info.available}
+  catch(_){waveApiReady=false}
+  return waveApiReady;
+}
 async function convertAll(){
   if(!selectedFiles.length)return;
   const files=selectedFiles.slice(),depth=Number($('bitDepth').value),rateChoice=$('sampleRate').value;
