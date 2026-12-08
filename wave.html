@@ -469,17 +469,7 @@ try{const sharedUrl=new URLSearchParams(location.search).get('youtube');if(share
 $('youtubeLoadBtn').addEventListener('click',loadYoutubePreview);
 $('youtubeUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadYoutubePreview()}});
 $('youtubeClearBtn').addEventListener('click',()=>{$('youtubeUrl').value='';$('youtubeFrame').src='';$('youtubeFrame').hidden=true;$('youtubePlaceholder').hidden=false;status('youtubeStatus','Preview cleared.','ok');});
-if(!waveApiReady)return}
-  const btn=$('youtubeConvertBtn');btn.disabled=true;btn.textContent='Converting…';
-  status('youtubeDownloadStatus','The server is processing your request. This may take a few minutes…');
-  try{
-    const result=await WaveForgeAPI.convert({url,format,rightsConfirmed:true});
-    WaveForgeAPI.download(result);
-    status('youtubeDownloadStatus','Ready: '+result.filename+' · Download started.','ok');
-  }catch(err){status('youtubeDownloadStatus',err.message||'Conversion failed. Please try again.','error')}
-  finally{btn.textContent='Convert & Download';updateWaveDownloadButton()}
-});
-checkWaveApi();
+
 $('dropzone').addEventListener('click',()=> $('fileInput').click());$('dropzone').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fileInput').click()}});$('fileInput').addEventListener('change',e=>chooseFiles(e.target.files));['dragenter','dragover'].forEach(ev=>$('dropzone').addEventListener(ev,e=>{e.preventDefault();$('dropzone').classList.add('drag')}));['dragleave','drop'].forEach(ev=>$('dropzone').addEventListener(ev,e=>{e.preventDefault();$('dropzone').classList.remove('drag')}));$('dropzone').addEventListener('drop',e=>chooseFiles(e.dataTransfer.files));
 $('convertBtn').addEventListener('click',convertAll);$('clearFilesBtn').addEventListener('click',()=>chooseFiles([]));
 eqMarkup();applyPreset('natural');$('enhancePreset').addEventListener('change',e=>applyPreset(e.target.value));$('resetEnhance').addEventListener('click',()=>applyPreset('natural'));$('flatEq').addEventListener('click',()=>{document.querySelectorAll('[data-eq]').forEach((el,i)=>{el.value=0;$('eqOut'+i).textContent='0 dB'});$('enhancePreset').value='custom'});['bassBoost','trebleBoost','stereoWidth','targetLoudness'].forEach(id=>$(id).addEventListener('input',()=>{$('enhancePreset').value='custom';updateEnhanceLabels()}));$('playBefore').addEventListener('click',()=>playComparison('before'));$('playAfter').addEventListener('click',()=>playComparison('after'));$('stopCompare').addEventListener('click',()=>{$('abAudio').pause();$('abAudio').currentTime=0;status('abStatus','Comparison stopped.')});
