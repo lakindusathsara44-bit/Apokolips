@@ -293,19 +293,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dropzone:focus-vi
         <div class="toolbar"><button class="w-btn primary" id="youtubeLoadBtn" type="button">Load video preview</button><button class="w-btn" id="youtubeClearBtn" type="button">Clear</button></div>
         <div class="youtube-frame-wrap" id="youtubeFrameWrap"><div class="youtube-placeholder" id="youtubePlaceholder"> <span aria-hidden="true">▶</span><strong>Your video preview will appear here</strong><small>Paste a YouTube link above and select Load video preview.</small></div><iframe id="youtubeFrame" title="YouTube video preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe></div>
         <div class="status" id="youtubeStatus" role="status" aria-live="polite">YouTube preview is ready.</div>
-        <p class="w-note">Video preview uses YouTube's official embedded player. Authorized MP4, MP3, and WAV conversion is handled by the WaveForge server tool below.</p>
-      </section>
-      <section class="w-panel" id="youtubeDownload">
-        <div class="w-section-head"><h2>Media downloader</h2><span class="pill" id="waveApiBadge">CHECKING API</span></div>
-        <p class="w-note">Convert a permitted YouTube video to MP4, MP3, or WAV using the Flask + yt-dlp + FFmpeg service.</p>
-        <div class="convert-grid">
-          <label>Output format<select id="youtubeFormat" class="w-field"><option value="wav">WAV · Uncompressed audio</option><option value="mp3">MP3 · 192 kbps audio</option><option value="mp4">MP4 · Video up to 720p</option></select></label>
-        </div>
-        <label class="w-check" style="margin-top:12px;align-items:flex-start"><input id="youtubeRights" type="checkbox"><span>I own this content or have explicit permission to download and convert it.</span></label>
-        <div class="toolbar"><button class="w-btn primary" id="youtubeConvertBtn" type="button" disabled>Convert & Download</button></div>
-        <div class="status" id="waveApiStatus" role="status" aria-live="polite">Checking media service…</div>
-        <div class="status" id="youtubeDownloadStatus" role="status" aria-live="polite">Paste a YouTube link in the preview field above to begin.</div>
-        <p class="w-note">Limits: one video, maximum 10 minutes and 100 MB, up to 4 conversion attempts per hour. Live streams, playlists, private and age-restricted videos are not supported. Use only content you are authorized to download. Keep this page open until the file is ready.</p>
+        <p class="w-note">Video preview uses YouTube's official embedded player. For authorized MP4, MP3, and WAV conversion, open Media Tools above.</p>
       </section>
       <section class="w-panel">
         <h2>Playback settings</h2>
@@ -480,31 +468,8 @@ $('mediaToolsLink').addEventListener('click',e=>{const value=$('youtubeUrl').val
 try{const sharedUrl=new URLSearchParams(location.search).get('youtube');if(sharedUrl){$('youtubeUrl').value=sharedUrl;loadYoutubePreview();$('youtubePreview').scrollIntoView({behavior:'smooth',block:'center'});}}catch(e){}
 $('youtubeLoadBtn').addEventListener('click',loadYoutubePreview);
 $('youtubeUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadYoutubePreview()}});
-$('youtubeClearBtn').addEventListener('click',()=>{$('youtubeUrl').value='';$('youtubeFrame').src='';$('youtubeFrame').hidden=true;$('youtubePlaceholder').hidden=false;status('youtubeStatus','Preview cleared.','ok');status('youtubeDownloadStatus','Paste a YouTube link in the preview field above to begin.')});
-let waveApiReady=false;
-function updateWaveDownloadButton(){$('youtubeConvertBtn').disabled=!waveApiReady||!$('youtubeRights').checked}
-async function checkWaveApi(){
-  if(!window.WaveForgeAPI||!WaveForgeAPI.isConfigured()){
-    $('waveApiBadge').textContent='NOT CONNECTED';
-    status('waveApiStatus','Railway API URL is not configured yet. Deploy wave-api and add its public HTTPS domain to wave-api-config.js.','error');
-    waveApiReady=false;updateWaveDownloadButton();return;
-  }
-  try{
-    const info=await WaveForgeAPI.status();waveApiReady=!!info.available;
-    $('waveApiBadge').textContent=waveApiReady?'API ONLINE':'API OFFLINE';
-    status('waveApiStatus',waveApiReady?'Media service online · '+(info.maxDurationSeconds/60)+' minute limit · '+info.formats.map(x=>x.toUpperCase()).join(', '):'Media service is unavailable.',waveApiReady?'ok':'error');
-  }catch(err){
-    waveApiReady=false;$('waveApiBadge').textContent='API OFFLINE';
-    status('waveApiStatus',err.message||'Could not connect to the media service.','error');
-  }
-  updateWaveDownloadButton();
-}
-$('youtubeRights').addEventListener('change',updateWaveDownloadButton);
-$('youtubeConvertBtn').addEventListener('click',async()=>{
-  const url=$('youtubeUrl').value.trim(),format=$('youtubeFormat').value;
-  if(!parseYouTubeId(url)){status('youtubeDownloadStatus','Enter a valid YouTube video URL in the preview field above.','error');return}
-  if(!$('youtubeRights').checked){status('youtubeDownloadStatus','Please confirm that you have permission to download this content.','error');return}
-  if(!waveApiReady){await checkWaveApi();if(!waveApiReady)return}
+$('youtubeClearBtn').addEventListener('click',()=>{$('youtubeUrl').value='';$('youtubeFrame').src='';$('youtubeFrame').hidden=true;$('youtubePlaceholder').hidden=false;status('youtubeStatus','Preview cleared.','ok');});
+if(!waveApiReady)return}
   const btn=$('youtubeConvertBtn');btn.disabled=true;btn.textContent='Converting…';
   status('youtubeDownloadStatus','The server is processing your request. This may take a few minutes…');
   try{
