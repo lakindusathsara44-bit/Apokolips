@@ -61,7 +61,9 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-let activeUrl='';\nlet readyWav=null;\nlet readyWavUrl='';
+let activeUrl='';
+let readyWav=null;
+let readyWavUrl='';\nlet readyWav=null;\nlet readyWavUrl='';
 function parseId(value){try{const u=new URL(value);if(u.protocol!=='https:')return null;let id='';if(u.hostname==='youtu.be'||u.hostname==='www.youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\.)youtube\.com$/i.test(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(embed|shorts|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null}catch(e){return null}}
 function status(id,msg,type=''){$(id).textContent=msg;$(id).className='status'+(type?' '+type:'')}
 function load(){const value=$('youtubeUrl').value.trim(),id=parseId(value);if(!id){$('player').hidden=true;$('player').src='';$('placeholder').hidden=false;$('sendBtn').disabled=true;activeUrl='';status('ytStatus','Enter a valid HTTPS YouTube video link.','error');return}activeUrl=value;$('player').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1';$('player').hidden=false;$('placeholder').hidden=true;$('sendBtn').disabled=false;status('ytStatus','Preview loaded. YouTube controls playback.','ok')}
@@ -84,16 +86,22 @@ async function checkMediaApi(){
   }catch(err){mediaApiReady=false;status('mediaApiStatus',err.message||'Could not connect to media service.','error')}
   updateMediaConvertButton();
 }
-$('mediaRights').addEventListener('change',updateMediaConvertButton);\n$('downloadWavBtn').addEventListener('click',()=>{if(readyWav)WaveForgeAPI.download(readyWav)});
+$('mediaRights').addEventListener('change',updateMediaConvertButton);
+$('downloadWavBtn').addEventListener('click',()=>{if(readyWav)WaveForgeAPI.download(readyWav)});
 $('mediaConvertBtn').addEventListener('click',async()=>{
   if(!activeUrl){status('mediaConvertStatus','Load a YouTube preview first.','error');return}
   if(!$('mediaRights').checked){status('mediaConvertStatus','Confirm that you have permission to download this content.','error');return}
   const btn=$('mediaConvertBtn');btn.disabled=true;btn.textContent='Preparing WAV…';
   status('mediaConvertStatus','Preparing the WAV audio. Keep this page open…');
   try{
-    const result=await WaveForgeAPI.convert({url:activeUrl,format:$('mediaFormat').value,rightsConfirmed:true});
-    WaveForgeAPI.download(result);
-    status('mediaConvertStatus','Ready: '+result.filename+' · Download started.','ok');
+    const result=await WaveForgeAPI.convert({url:activeUrl,format:'wav',rightsConfirmed:true});
+    if(!result.filename.toLowerCase().endsWith('.wav'))throw new Error('The server did not return a WAV audio file.');
+    if(readyWavUrl)URL.revokeObjectURL(readyWavUrl);
+    readyWav=result;readyWavUrl=URL.createObjectURL(result.blob);
+    $('downloadedWavPlayer').src=readyWavUrl;$('downloadedWavPlayer').hidden=false;$('downloadedWavPlayer').load();
+    $('wavFileMeta').textContent=result.filename+' · '+(result.blob.size/1048576).toFixed(2)+' MB';
+    $('downloadWavBtn').disabled=false;
+    status('mediaConvertStatus','WAV is ready. Play it here or select Download WAV.','ok');
   }catch(err){status('mediaConvertStatus',err.message||'Conversion failed.','error')}
   finally{btn.textContent='Get WAV';updateMediaConvertButton()}
 });
