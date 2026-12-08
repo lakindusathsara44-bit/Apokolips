@@ -372,7 +372,9 @@ def enhance_audio():
             return jsonify({"error": "The uploaded file's audio stream could not be inspected."}), 422
         try:
             streams = json.loads(probe.stdout).get("streams", [])
-            input_stream = streams[0] if streams else {}
+            if not streams:
+                return jsonify({"error": "The uploaded file does not contain an audio stream."}), 415
+            input_stream = streams[0]
             output_layout = resolve_output_channel_layout(
                 channels,
                 input_stream.get("channels"),
@@ -381,9 +383,6 @@ def enhance_audio():
         except (ValueError, TypeError, IndexError, AttributeError):
             app.logger.warning("Could not resolve an output channel layout from FFprobe metadata: %s", probe.stdout[-500:])
             return jsonify({"error": "Could not determine a supported audio channel layout for this file."}), 422
-        if not input_stream:
-            return jsonify({"error": "The uploaded file does not contain an audio stream."}), 415
-
         filters = []
         if settings.get("noise") is True:
             # FFmpeg afftdn is spectral denoising; use a restrained reduction amount.
