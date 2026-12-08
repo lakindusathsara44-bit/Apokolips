@@ -15,6 +15,8 @@ from flask_cors import CORS
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from audio_filters import build_resample_filter, resolve_output_channel_layout
+
 app = Flask(__name__)
 # Railway terminates HTTPS in front of Gunicorn; trust one proxy hop for the client IP.
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
@@ -43,6 +45,7 @@ MAX_OUTPUT_BYTES = int(os.getenv("MAX_OUTPUT_BYTES", str(1024 * 1024 * 1024)))
 MAX_UPLOAD_BYTES = app.config["MAX_CONTENT_LENGTH"]
 YTDLP = os.getenv("YTDLP_BIN", "yt-dlp")
 FFMPEG = os.getenv("FFMPEG_LOCATION", "ffmpeg")
+FFPROBE = os.getenv("FFPROBE_LOCATION", "ffprobe")
 
 FORMATS = {
     "wav": {"mime": "audio/wav", "extension": "wav"},
@@ -352,6 +355,34 @@ def enhance_audio():
         if not source_path.is_file() or source_path.stat().st_size == 0:
             return jsonify({"error": "The uploaded audio file is empty."}), 400
 
+        # Probe the uploaded stream and choose a concrete output layout. FFmpeg's
+        # aresample filter can fail to negotiate an output layout for some MP3
+        # streams when the layout is left implicit (Railway logs: Parsed_aresample
+        # -> format_out_0_0 "Cannot select channel layout").
+        probe = subprocess.run(
+            [
+                FFPROBE, "-v", "error", "-select_streams", "a:0",
+                "-show_entries", "stream=channels,channel_layout",
+                "-of", "json", str(source_path),
+            ],
+            capture_output=True, text=True, timeout=30, check=False,
+        )
+        if probe.returncode != 0:
+            app.logger.warning("FFprobe could not inspect uploaded audio: %s", (probe.stderr or "")[-800:])
+            return jsonify({"error": "The uploaded file's audio stream could not be inspected."}), 422
+        try:
+            streams = json.loads(probe.stdout).get("streams", [])
+            if not streams:
+                return jsonify({"error": "The uploaded file does not contain an audio stream."}), 415
+            input_stream = streams[0]
+            output_layout = resolve_output_channel_layout(
+                channels,
+                input_stream.get("channels"),
+                input_stream.get("channel_layout"),
+            )
+        except (ValueError, TypeError, IndexError, AttributeError):
+            app.logger.warning("Could not resolve an output channel layout from FFprobe metadata: %s", probe.stdout[-500:])
+            return jsonify({"error": "Could not determine a supported audio channel layout for this file."}), 422
         filters = []
         if settings.get("noise") is True:
             # FFmpeg afftdn is spectral denoising; use a restrained reduction amount.
@@ -389,10 +420,9 @@ def enhance_audio():
             filters.append(f"loudnorm=I={target_db:.1f}:TP=-1.5:LRA=11")
 
         # High-quality libswresample settings with triangular high-pass dither.
-        filters.append(
-            f"aresample={sample_rate}:resampler=swr:filter_size=64:"
-            "phase_shift=10:cutoff=0.97:dither_method=triangular_hp"
-        )
+        # Always declare the output channel layout so FFmpeg does not have to
+        # infer it from filters or potentially incomplete source metadata.
+        filters.append(build_resample_filter(sample_rate, output_layout))
 
         codec = {16: "pcm_s16le", 24: "pcm_s24le", 32: "pcm_f32le"}[bit_depth]
         command = [
