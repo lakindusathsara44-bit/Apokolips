@@ -125,8 +125,8 @@ def ytdlp_options(workdir=None):
         "fragment_retries": 5,
         "extractor_retries": 3,
         "ffmpeg_location": FFMPEG,
-        # yt-dlp uses Deno and its EJS scripts for supported YouTube JS challenges.
-        "js_runtimes": {"node": {}},
+        # The container ships Node.js 22 (yt-dlp's supported Node runtime).
+        "js_runtimes": {"node": {"path": "/usr/local/bin/node"}},
         "remote_components": ["ejs:github"],
     }
     if workdir is not None:
