@@ -33,15 +33,15 @@
 <p class="hint">This static HTML page does not extract or download YouTube audio. Use audio files you own or are authorized to use.</p>
 </section>
 <section class="panel" id="mediaDownloader">
-<h2>Server media converter</h2>
-<p class="hint">Convert a permitted YouTube video to MP4, MP3, or WAV using the WaveForge Flask + yt-dlp + FFmpeg backend.</p>
-<label class="hint" for="mediaFormat">Output format</label>
-<select class="field" id="mediaFormat"><option value="wav">WAV · Uncompressed audio</option><option value="mp3">MP3 · 192 kbps audio</option><option value="mp4">MP4 · Video up to 720p</option></select>
-<label style="display:flex;gap:9px;align-items:flex-start;margin-top:13px;font-size:12px;color:#c4c7ce"><input id="mediaRights" type="checkbox" style="margin-top:3px"><span>I own this content or have explicit permission to download and convert it.</span></label>
-<div class="actions"><button class="btn primary" id="mediaConvertBtn" type="button" disabled>Convert & Download</button></div>
+<h2>WAV downloader</h2>
+<p class="hint">Get an authorized YouTube video's audio as a WAV file, preview it here, then download it to your device.</p>
+<label style="display:flex;gap:9px;align-items:flex-start;margin-top:13px;font-size:12px;color:#c4c7ce"><input id="mediaRights" type="checkbox" style="margin-top:3px"><span>I own this content or have explicit permission to download its audio.</span></label>
+<div class="actions"><button class="btn primary" id="mediaConvertBtn" type="button" disabled>Get WAV</button><button class="btn" id="downloadWavBtn" type="button" disabled>Download WAV</button></div>
 <div class="status" id="mediaApiStatus" role="status" aria-live="polite">Checking media service…</div>
-<div class="status" id="mediaConvertStatus" role="status" aria-live="polite">Load a YouTube preview above to use the same link here.</div>
-<p class="hint">Limits: one video, maximum 10 minutes, output up to 1 GiB, and up to 4 conversion attempts per hour. Playlists, live streams, private and age-restricted videos are not supported. Use only content you are authorized to download.</p>
+<div class="status" id="mediaConvertStatus" role="status" aria-live="polite">Load a YouTube preview above to get its WAV audio.</div>
+<div class="file-meta" id="wavFileMeta">No WAV ready yet.</div>
+<audio id="downloadedWavPlayer" controls preload="metadata" hidden></audio>
+<p class="hint">Current service limits: one video, maximum 10 minutes, output up to 1 GiB, and up to 4 attempts per hour. Playlists, live streams, private and age-restricted videos are not supported.</p>
 </section>
 <section class="panel">
 <h2>Local audio preview</h2>
@@ -61,7 +61,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-let activeUrl='';
+let activeUrl='';\nlet readyWav=null;\nlet readyWavUrl='';
 function parseId(value){try{const u=new URL(value);if(u.protocol!=='https:')return null;let id='';if(u.hostname==='youtu.be'||u.hostname==='www.youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\.)youtube\.com$/i.test(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(embed|shorts|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null}catch(e){return null}}
 function status(id,msg,type=''){$(id).textContent=msg;$(id).className='status'+(type?' '+type:'')}
 function load(){const value=$('youtubeUrl').value.trim(),id=parseId(value);if(!id){$('player').hidden=true;$('player').src='';$('placeholder').hidden=false;$('sendBtn').disabled=true;activeUrl='';status('ytStatus','Enter a valid HTTPS YouTube video link.','error');return}activeUrl=value;$('player').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1';$('player').hidden=false;$('placeholder').hidden=true;$('sendBtn').disabled=false;status('ytStatus','Preview loaded. YouTube controls playback.','ok')}
@@ -80,27 +80,27 @@ async function checkMediaApi(){
   }
   try{
     const info=await WaveForgeAPI.status();mediaApiReady=!!info.available;
-    status('mediaApiStatus',mediaApiReady?'Media service online · '+(info.maxDurationSeconds/60)+' minute limit · up to '+Math.round((info.maxOutputBytes||0)/1048576)+' MB per output · '+info.formats.map(x=>x.toUpperCase()).join(', '):'Media service unavailable.',mediaApiReady?'ok':'error');
+    status('mediaApiStatus',mediaApiReady?'WAV download service online · '+(info.maxDurationSeconds/60)+' minute limit · up to '+Math.round((info.maxOutputBytes||0)/1048576)+' MB per WAV':'Media service unavailable.',mediaApiReady?'ok':'error');
   }catch(err){mediaApiReady=false;status('mediaApiStatus',err.message||'Could not connect to media service.','error')}
   updateMediaConvertButton();
 }
-$('mediaRights').addEventListener('change',updateMediaConvertButton);
+$('mediaRights').addEventListener('change',updateMediaConvertButton);\n$('downloadWavBtn').addEventListener('click',()=>{if(readyWav)WaveForgeAPI.download(readyWav)});
 $('mediaConvertBtn').addEventListener('click',async()=>{
   if(!activeUrl){status('mediaConvertStatus','Load a YouTube preview first.','error');return}
   if(!$('mediaRights').checked){status('mediaConvertStatus','Confirm that you have permission to download this content.','error');return}
-  const btn=$('mediaConvertBtn');btn.disabled=true;btn.textContent='Converting…';
-  status('mediaConvertStatus','The server is processing your request. Keep this page open…');
+  const btn=$('mediaConvertBtn');btn.disabled=true;btn.textContent='Preparing WAV…';
+  status('mediaConvertStatus','Preparing the WAV audio. Keep this page open…');
   try{
     const result=await WaveForgeAPI.convert({url:activeUrl,format:$('mediaFormat').value,rightsConfirmed:true});
     WaveForgeAPI.download(result);
     status('mediaConvertStatus','Ready: '+result.filename+' · Download started.','ok');
   }catch(err){status('mediaConvertStatus',err.message||'Conversion failed.','error')}
-  finally{btn.textContent='Convert & Download';updateMediaConvertButton()}
+  finally{btn.textContent='Get WAV';updateMediaConvertButton()}
 });
 const shared=new URLSearchParams(location.search).get('youtube');
 if(shared){$('youtubeUrl').value=shared;load()}
 checkMediaApi();
-window.addEventListener('pagehide',()=>{const old=$('localAudio').dataset.objectUrl;if(old)URL.revokeObjectURL(old)});
+window.addEventListener('pagehide',()=>{const old=$('localAudio').dataset.objectUrl;if(old)URL.revokeObjectURL(old);if(readyWavUrl)URL.revokeObjectURL(readyWavUrl)});
 })();
 </script>
 </body>
