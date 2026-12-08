@@ -25,6 +25,14 @@ class AudioFilterTests(unittest.TestCase):
     def test_resample_filter_declares_output_channel_layout(self):
         self.assertIn(":ochl=stereo", build_resample_filter(48000, "stereo"))
 
+    def test_rejects_untrusted_channel_layout_filter_syntax(self):
+        with self.assertRaises(ValueError):
+            build_resample_filter(48000, "stereo:ar=96000")
+
+    def test_rejects_unknown_multichannel_layout(self):
+        with self.assertRaises(ValueError):
+            resolve_output_channel_layout("keep", 12, "unknown")
+
     @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is required for integration test")
     def test_ffmpeg_resampling_succeeds_with_explicit_layout(self):
         with tempfile.TemporaryDirectory() as temp:
