@@ -1,5 +1,7 @@
 """Explicit channel-layout handling for WaveForge's FFmpeg enhancement path."""
 
+import re
+
 _FALLBACK_LAYOUTS = {
     1: "mono",
     2: "stereo",
@@ -36,7 +38,7 @@ def build_resample_filter(sample_rate, channel_layout):
     """Build a high-quality resampler with an explicit output channel layout."""
     if not isinstance(sample_rate, int) or sample_rate <= 0:
         raise ValueError("Sample rate must be a positive integer.")
-    if not channel_layout or any(char in str(channel_layout) for char in ",;[]"):
+    if not channel_layout or not re.fullmatch(r"[A-Za-z0-9_.()+-]+", str(channel_layout)):
         raise ValueError("A valid output channel layout is required.")
     return (
         f"aresample={sample_rate}:resampler=swr:filter_size=64:"
