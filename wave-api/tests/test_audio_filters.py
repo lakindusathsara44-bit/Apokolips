@@ -46,7 +46,7 @@ class AudioFilterTests(unittest.TestCase):
             result = subprocess.run([
                 "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
                 "-i", str(source), "-map", "0:a:0", "-vn",
-                "-af", build_resample_filter(48000, "stereo"),
+                "-af", "alimiter=limit=0.95:attack=5:release=80,loudnorm=I=-16.0:TP=-1.5:LRA=11," + build_resample_filter(48000, "stereo"),
                 "-ar", "48000", "-c:a", "pcm_s24le", "-f", "wav", str(output),
             ], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
