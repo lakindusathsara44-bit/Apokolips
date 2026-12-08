@@ -39,8 +39,11 @@
 <div class="actions"><button class="btn primary" id="mediaConvertBtn" type="button" disabled>Get WAV</button><button class="btn" id="downloadWavBtn" type="button" disabled>Download WAV</button></div>
 <div class="status" id="mediaApiStatus" role="status" aria-live="polite">Checking media service…</div>
 <div class="status" id="mediaConvertStatus" role="status" aria-live="polite">Load a YouTube preview above to get its WAV audio.</div>
-<a class="btn" id="youtubeVerifyLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open YouTube to verify ↗</a>
-<p class="hint" id="youtubeVerifyHelp" hidden>Complete any verification YouTube shows, then return here and try Get WAV again. YouTube may still block the server request because verification in your browser is not automatically shared with the downloader.</p>
+<div id="youtubeVerifyNotice" role="status" aria-live="polite" hidden style="margin-top:12px;padding:14px 16px;border:1px solid rgba(64,190,220,.32);border-radius:12px;background:rgba(24,145,175,.09);color:var(--text,#e8edf2)">
+<strong style="display:block;margin-bottom:6px;color:var(--text,#e8edf2)">YouTube verification needed</strong>
+<p style="margin:0 0 12px;color:var(--muted,#aeb9c4)">YouTube has temporarily stopped this download request. Open the video on YouTube and complete any verification it asks for. Then return here and select <strong>Get WAV</strong> again. This may not unblock the Railway downloader, because browser verification is not automatically shared with the server.</p>
+<a class="btn" id="youtubeVerifyLink" href="#" target="_blank" rel="noopener noreferrer">Open video on YouTube ↗</a>
+</div>
 <div class="file-meta" id="wavFileMeta">No WAV ready yet.</div>
 <audio id="downloadedWavPlayer" controls preload="metadata" hidden></audio>
 <p class="hint">Current service limits: one video, maximum 10 minutes, output up to 1 GiB, and up to 4 attempts per hour. Playlists, live streams, private and age-restricted videos are not supported.</p>
@@ -94,7 +97,7 @@ $('mediaConvertBtn').addEventListener('click',async()=>{
   if(!activeUrl){status('mediaConvertStatus','Load a YouTube preview first.','error');return}
   if(!$('mediaRights').checked){status('mediaConvertStatus','Confirm that you have permission to download this content.','error');return}
   const btn=$('mediaConvertBtn');btn.disabled=true;btn.textContent='Preparing WAV…';
-  $('youtubeVerifyLink').hidden=true;$('youtubeVerifyHelp').hidden=true;
+  $('youtubeVerifyNotice').hidden=true;
   status('mediaConvertStatus','Preparing the WAV audio. Keep this page open…');
   try{
     const result=await WaveForgeAPI.convert({url:activeUrl,format:'wav',rightsConfirmed:true});
@@ -108,9 +111,9 @@ $('mediaConvertBtn').addEventListener('click',async()=>{
   }catch(err){
     const message=err&&err.message?err.message:'Conversion failed.';
     if(/confirm.{0,20}(you.?re )?not a bot|not a bot|automated quer|temporarily blocked automated access/i.test(message)){
-      const verify=$('youtubeVerifyLink');verify.href=activeUrl;verify.hidden=false;
-      $('youtubeVerifyHelp').hidden=false;
-      status('mediaConvertStatus','YouTube blocked the downloader and requires human verification. Open the video on YouTube, complete any check it displays, then return and retry.','error');
+      const verify=$('youtubeVerifyLink');verify.href=activeUrl;
+      $('youtubeVerifyNotice').hidden=false;
+      status('mediaConvertStatus','The download could not be completed. See the guidance below.');
     }else{status('mediaConvertStatus',message,'error')}
   }
   finally{btn.textContent='Get WAV';updateMediaConvertButton()}
