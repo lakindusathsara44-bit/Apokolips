@@ -67,10 +67,16 @@
       method: 'POST',
       body: form,
       cache: 'no-store'
-    }, 3);
+    }, 2);
     if (!response.ok) throw new Error(await readError(response));
+    const engine = response.headers.get('X-WaveForge-Engine');
+    if (engine !== 'ffmpeg') throw new Error('The server did not confirm that FFmpeg enhancement was applied. No server-enhanced file was accepted.');
     const blob = await response.blob();
-    if (!blob.size || blob.type !== 'audio/wav') throw new Error('The server returned an invalid WAV file.');
+    if (!blob.size || blob.type.toLowerCase().split(';')[0] !== 'audio/wav') throw new Error('The server returned an invalid WAV content type.');
+    const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+    const riff = String.fromCharCode(...header.slice(0, 4));
+    const wave = String.fromCharCode(...header.slice(8, 12));
+    if (header.length < 12 || riff !== 'RIFF' || wave !== 'WAVE') throw new Error('The server response is not a valid RIFF/WAVE audio file.');
     const disposition = response.headers.get('Content-Disposition') || '';
     const utf8 = disposition.match(/filename\*=UTF-8''([^;]+)/i);
     const plain = disposition.match(/filename="?([^";]+)"?/i);
