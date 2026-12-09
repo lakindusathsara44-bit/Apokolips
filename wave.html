@@ -415,17 +415,27 @@ async function convertAll(){
       const decoded=await decodeFile(file);
       const rate=rateChoice==='source'?decoded.sampleRate:Number(rateChoice);
       let wav,usedServer=false,enhancementWarning='';
-      if($('serverEnhance').checked&&window.WaveForgeAPI&&WaveForgeAPI.isConfigured()){
-        if(!waveApiReady)await checkWaveApi();
-        if(waveApiReady){
-          try{
-            status('convertStatus','Uploading '+file.name+' for optional advanced FFmpeg enhancement…');
-            const result=await WaveForgeAPI.enhance(file,enhancementSettings(),{
-              bitDepth:depth,sampleRate:rate,channels:channelMode
-            });
-            wav=result.blob;usedServer=true;
-          }catch(serverError){
-            warnings.push(file.name+': server enhancement unavailable; converted locally instead ('+(serverError.message||'server error')+').');
+      if($('serverEnhance').checked){
+        if(!window.WaveForgeAPI||!WaveForgeAPI.isConfigured()){
+          waveApiError='The WaveForge server URL is not configured.';
+          waveApiReady=false;
+        }else{
+          status('convertStatus','Checking the WaveForge enhancement server…');
+          if(!waveApiReady)await checkWaveApi();
+          if(waveApiReady){
+            try{
+              status('convertStatus','Uploading '+file.name+' for advanced FFmpeg enhancement…');
+              const result=await WaveForgeAPI.enhance(file,enhancementSettings(),{
+                bitDepth:depth,sampleRate:rate,channels:channelMode
+              });
+              wav=result.blob;usedServer=true;
+            }catch(serverError){
+              waveApiReady=false;
+              waveApiError=serverError&&serverError.message?serverError.message:'Unknown server connection error';
+            }
+          }
+          if(!usedServer){
+            warnings.push(file.name+': advanced server enhancement did not complete; browser processing was used instead ('+(waveApiError||'server unavailable')+').');
           }
         }
       }
@@ -490,17 +500,20 @@ else{if(playing&&Math.random()<.55)particles.push({x:Math.random()*w,y:h+4,vx:(M
 $('visualLabel').textContent=(mode==='bars'?'LIVE FREQUENCY / BARS':mode==='circle'?'RADIAL / FREQUENCY':mode==='wave'?'TIME DOMAIN / OSCILLOSCOPE':'PARTICLE FIELD / REACTIVE')+(playing?' · LIVE':' · IDLE');}
 function exportPlaylist(){const p=getActivePlaylist();if(!p)return status('libraryStatus','Choose a playlist first.','error');const manifest={format:'Apokolips Wave Playlist',version:1,name:p.name,tracks:p.trackIds.map(id=>{const t=tracks.find(x=>x.id===id);return t?{name:t.name,duration:t.duration,sampleRate:t.sampleRate,bitDepth:t.bitDepth}:null}).filter(Boolean),note:'Use Download playlist WAVs to export the actual audio files.'};blobDownload(new Blob([JSON.stringify(manifest,null,2)],{type:'application/json'}),baseName(p.name)+'.wave-playlist.json');status('libraryStatus','Playlist manifest exported. Download the WAV tracks separately to carry the audio.','ok')}
 async function downloadIds(ids){const list=ids.map(id=>tracks.find(t=>t.id===id)).filter(Boolean);if(!list.length)return status('libraryStatus','No WAV tracks to download.','error');list.forEach((t,i)=>setTimeout(()=>downloadTrack(t),i*350));status('libraryStatus','Started download for '+list.length+' WAV file(s). Your browser may ask permission for multiple downloads.','ok')}
-let waveApiReady=false;
+let waveApiReady=false,waveApiError='';
 async function checkWaveApi(){
   if(!window.WaveForgeAPI||!WaveForgeAPI.isConfigured()){
     waveApiReady=false;
+    waveApiError='The WaveForge server URL is not configured.';
     return false;
   }
   try{
     const info=await WaveForgeAPI.status();
     waveApiReady=!!info.available;
+    waveApiError=waveApiReady?'': 'The WaveForge server reported that enhancement is unavailable.';
   }catch(err){
     waveApiReady=false;
+    waveApiError=err&&err.message?err.message:'The WaveForge server could not be reached.';
   }
   return waveApiReady;
 }
