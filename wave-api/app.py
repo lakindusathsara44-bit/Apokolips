@@ -35,7 +35,7 @@ CORS(
     resources={r"/api/*": {"origins": ALLOWED_ORIGINS}},
     methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
-    expose_headers=["Content-Disposition"],
+    expose_headers=["Content-Disposition", "X-WaveForge-Engine"],
 )
 
 RATE_LOCK = threading.Lock()
@@ -113,7 +113,8 @@ def status():
         "maxOutputMegabytes": round(MAX_OUTPUT_BYTES / (1024 * 1024)),
         "formats": list(FORMATS.keys()),
         "service": "WaveForge Media Converter",
-        "enhancementAvailable": True,
+        "enhancementAvailable": bool(shutil.which(FFMPEG) and shutil.which(FFPROBE)),
+        "enhancementEngine": "ffmpeg",
     })
 
 
@@ -341,6 +342,9 @@ def enhance_audio():
     if not rate_allowed(client_ip):
         return jsonify({"error": "Rate limit reached. Please wait before trying again (4 conversions per hour)."}), 429
 
+    if not shutil.which(FFMPEG) or not shutil.which(FFPROBE):
+        return jsonify({"error": "The server is missing FFmpeg or FFprobe; advanced enhancement is temporarily unavailable."}), 503
+
     workdir = Path(tempfile.mkdtemp(prefix="wave-enhance-"))
 
     @after_this_request
@@ -444,13 +448,17 @@ def enhance_audio():
             return jsonify({"error": f"Enhanced WAV exceeds the configured {MAX_OUTPUT_BYTES // (1024 * 1024)} MB output limit."}), 413
 
         safe_name = re.sub(r"[^\w .()-]", "", Path(filename).stem)[:80].strip() or "waveforge-enhanced"
-        return send_file(
+        response = send_file(
             output_path,
             mimetype="audio/wav",
             as_attachment=True,
             download_name=f"{safe_name}-enhanced.wav",
             conditional=True,
         )
+        # The browser verifies this exposed header before calling the result server-enhanced.
+        response.headers["X-WaveForge-Engine"] = "ffmpeg"
+        response.headers["Access-Control-Expose-Headers"] = "Content-Disposition, X-WaveForge-Engine"
+        return response
     except subprocess.TimeoutExpired:
         return jsonify({"error": "Advanced enhancement took too long. Try a shorter audio file."}), 504
     except Exception:
