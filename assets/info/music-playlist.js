@@ -21,7 +21,7 @@ function initMusicPlaylist() {
 
   const section = document.createElement("section");
   section.id = "favourite-music";
-  section.className = "panel music-playlist-section info-reveal";
+  section.className = "panel music-playlist-section";
   section.setAttribute("aria-labelledby", "music-playlist-title");
 
   const head = document.createElement("div");
