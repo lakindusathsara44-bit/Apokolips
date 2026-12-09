@@ -13,7 +13,7 @@ export default defineConfig({
   build: {
     // Keep generated files isolated from the repository source tree.
     outDir: resolve(repoRoot, 'assets/info'),
-    emptyOutDir: true,
+    emptyOutDir: false,
     copyPublicDir: false,
     cssCodeSplit: false,
     sourcemap: false,
