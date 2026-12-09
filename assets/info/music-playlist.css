@@ -1,0 +1,40 @@
+/* Apokolips About Me — Favourite Music playlist */
+.ap-music-playlist{position:relative;overflow:hidden;margin-top:15px;isolation:isolate}
+.ap-music-playlist:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#70a9ff9c,#8bd8ed70,transparent);pointer-events:none}
+.ap-music-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.ap-music-kicker{display:flex;align-items:center;gap:8px;color:#8eafd9;font:9px "DM Mono",monospace;letter-spacing:1.5px}
+.ap-music-kicker .ap-music-dot{width:6px;height:6px;border-radius:50%;background:#8bd8ed;box-shadow:0 0 10px #70a9ff}
+.ap-music-title{margin:9px 0 0;color:#edf4ff;font-size:clamp(22px,3vw,29px);letter-spacing:-.8px}
+.ap-music-subtitle{margin:7px 0 0;color:#929baa;font-size:11px;line-height:1.7}
+.ap-music-count{flex:0 0 auto;padding:7px 10px;border:1px solid rgba(112,169,255,.23);border-radius:5px;background:#70a9ff0b;color:#a9caff;font:9px "DM Mono",monospace;letter-spacing:.7px}
+.ap-music-list{display:grid;gap:5px}
+.ap-music-track{display:grid;grid-template-columns:34px minmax(0,1fr) auto 34px;align-items:center;gap:12px;min-height:66px;padding:9px 12px;border:1px solid transparent;border-radius:8px;background:rgba(255,255,255,.018);transition:background .2s,border-color .2s,transform .2s}
+.ap-music-track:hover{background:#70a9ff0b;border-color:#70a9ff25}
+.ap-music-track.is-active{background:linear-gradient(100deg,#70a9ff13,#8bd8ed08);border-color:#70a9ff40}
+.ap-music-track-number{color:#65758b;font:10px "DM Mono",monospace;text-align:center}
+.ap-music-track.is-active .ap-music-track-number{color:#8bd8ed}
+.ap-music-track-copy{min-width:0;display:grid;gap:5px}
+.ap-music-track-name{overflow:hidden;color:#e0e9f7;font-size:12px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.ap-music-track-artist{overflow:hidden;color:#78879b;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.ap-music-format{padding:4px 6px;border:1px solid #70a9ff20;border-radius:4px;color:#849dbd;font:8px "DM Mono",monospace;letter-spacing:.5px}
+.ap-music-play{display:grid;place-items:center;width:32px;height:32px;border:1px solid #70a9ff35;border-radius:50%;background:#70a9ff0c;color:#b8d4ff;font-size:12px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.ap-music-play:hover,.ap-music-play:focus-visible{outline:none;background:#70a9ff25;border-color:#8bd8ed;transform:scale(1.06)}
+.ap-music-track.is-active .ap-music-play{background:#70a9ff20;border-color:#70a9ff80;color:#d9efff}
+.ap-music-bars{display:none;align-items:center;justify-content:center;gap:2px;width:18px;height:16px}
+.ap-music-track.is-playing .ap-music-bars{display:flex}
+.ap-music-track.is-playing .ap-music-play-symbol{display:none}
+.ap-music-bars i{display:block;width:2px;height:5px;border-radius:2px;background:#8bd8ed;animation:apMusicWave .72s ease-in-out infinite alternate}
+.ap-music-bars i:nth-child(2){height:12px;animation-delay:.18s}
+.ap-music-bars i:nth-child(3){height:8px;animation-delay:.36s}
+.ap-music-track:not(.is-playing) .ap-music-bars{display:none}
+.ap-music-empty{display:flex;align-items:center;gap:13px;padding:18px 14px;border:1px dashed #70a9ff35;border-radius:8px;background:#70a9ff08}
+.ap-music-empty-icon{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid #70a9ff30;border-radius:9px;color:#9ec5ff;background:#70a9ff0d;font-size:16px}
+.ap-music-empty strong{display:block;color:#dce8fa;font-size:11px}
+.ap-music-empty span{display:block;margin-top:5px;color:#8490a1;font-size:10px;line-height:1.6}
+.ap-music-status{min-height:16px;margin:12px 2px 0;color:#7f9bbd;font:9px "DM Mono",monospace;letter-spacing:.25px}
+.ap-music-status:empty{display:none}
+.ap-music-progress{height:2px;margin:12px 0 0;overflow:hidden;border-radius:2px;background:#70a9ff16}
+.ap-music-progress-fill{width:0;height:100%;background:linear-gradient(90deg,#70a9ff,#8bd8ed);box-shadow:0 0 8px #70a9ff;transition:width .15s linear}
+@keyframes apMusicWave{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.25);opacity:1}}
+@media(max-width:520px){.ap-music-playlist{padding:20px}.ap-music-head{align-items:flex-start}.ap-music-count{margin-top:3px}.ap-music-track{grid-template-columns:25px minmax(0,1fr) auto 32px;gap:8px;padding:8px 7px;min-height:62px}.ap-music-track-name{font-size:11px}.ap-music-track-artist{font-size:9px}.ap-music-format{font-size:7px;padding:4px 5px}}
+@media(prefers-reduced-motion:reduce){.ap-music-playlist *,.ap-music-playlist *:before,.ap-music-playlist *:after{animation:none!important;transition:none!important}}
