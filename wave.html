@@ -405,7 +405,7 @@ async function convertAll(){
   if(!selectedFiles.length)return;
   const files=selectedFiles.slice(),depth=Number($('bitDepth').value),rateChoice=$('sampleRate').value;
   const channelMode=$('channels').value,naming=$('naming').value;
-  let done=0,added=[],warnings=[],failures=[];
+  let done=0,serverEnhanced=0,added=[],warnings=[],failures=[];
   $('convertBtn').disabled=true;
   $('convertProgress').style.width='0%';
   for(let i=0;i<files.length;i++){
@@ -428,7 +428,7 @@ async function convertAll(){
               const result=await WaveForgeAPI.enhance(file,enhancementSettings(),{
                 bitDepth:depth,sampleRate:rate,channels:channelMode
               });
-              wav=result.blob;usedServer=true;
+              wav=result.blob;usedServer=true;serverEnhanced++;
             }catch(serverError){
               waveApiReady=false;
               waveApiError=serverError&&serverError.message?serverError.message:'Unknown server connection error';
@@ -482,7 +482,7 @@ async function convertAll(){
   }
   selectedFiles=[];$('fileInput').value='';$('convertBtn').disabled=true;renderAll();
   if(added.length)addToQueue(added);
-  const summary='Finished: '+done+' of '+files.length+' file(s) converted to enhanced WAV.';
+  const summary='Finished: '+done+' of '+files.length+' file(s) converted to WAV; '+serverEnhanced+' file(s) confirmed as FFmpeg server-enhanced.';
   const details=[...warnings,...failures];
   status('convertStatus',summary+(details.length?' '+details.join(' '):''),done?'ok':'error');
 }
@@ -509,8 +509,8 @@ async function checkWaveApi(){
   }
   try{
     const info=await WaveForgeAPI.status();
-    waveApiReady=!!info.available;
-    waveApiError=waveApiReady?'': 'The WaveForge server reported that enhancement is unavailable.';
+    waveApiReady=!!info.available&&info.enhancementAvailable!==false;
+    waveApiError=waveApiReady?'':(info.available?'FFmpeg or FFprobe is not available on the WaveForge server.':'The WaveForge server reported that it is unavailable.');
   }catch(err){
     waveApiReady=false;
     waveApiError=err&&err.message?err.message:'The WaveForge server could not be reached.';
