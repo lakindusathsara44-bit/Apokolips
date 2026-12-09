@@ -1,4 +1,20 @@
 {
   "name": "Lakindu's Favourite Music",
-  "tracks": []
+  "tracks": [
+    {
+      "title": "Blue Hour",
+      "artist": "Apokolips · Original demo",
+      "src": "assets/music/blue-hour-demo.mp3"
+    },
+    {
+      "title": "Neon Dreams",
+      "artist": "Apokolips · Original demo",
+      "src": "assets/music/neon-dreams-demo.mp3"
+    },
+    {
+      "title": "Cyan Pulse",
+      "artist": "Apokolips · Original demo",
+      "src": "assets/music/cyan-pulse-demo.mp3"
+    }
+  ]
 }
