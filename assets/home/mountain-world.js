@@ -96,6 +96,7 @@
         }
       });
       scene.add(map.terrain);
+      map.focus = camera.position;
       status.textContent = "LOADING KNUCKLES MOUNTAIN RANGE…";
       await map.init();
       if (!canvas.isConnected) { map.clean?.(); return; }
