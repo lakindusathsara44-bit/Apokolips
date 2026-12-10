@@ -63,7 +63,7 @@
       function addPlanet(d){
         const id=d.id,r=sizes[id],geo=new SphereGeometry(r,MOBILE?36:64,MOBILE?28:48);
         const mat=new MeshStandardMaterial({map:fallbackTexture(id),roughness:id==="earth"?.92:.86,metalness:0});
-        const mesh=new Mesh(geo,mat);mesh.userData.page=pages.find(p=>p.id===id);mesh.userData.radius=r;loadPlanetMap(id,mat);
+        const mesh=new Mesh(geo,mat);mesh.rotation.x=THREE.MathUtils.degToRad(d.tilt);mesh.userData.page=pages.find(p=>p.id===id);mesh.userData.radius=r;loadPlanetMap(id,mat);
         system.add(mesh);bodies.push(mesh);bodyById.set(id,mesh);
         if(id==="earth"){
           const cloud=new Mesh(new SphereGeometry(r*1.012,40,30),new MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.13,roughness:1,depthWrite:false}));cloud.userData.cloudLayer=true;mesh.add(cloud);
