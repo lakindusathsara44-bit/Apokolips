@@ -140,8 +140,11 @@
       // Recessed reflecting pool.
       addBox(8.6, 0.18, 5.2, 0, 0.045, -2.2, darkConcrete);
       addBox(8.15, 0.08, 4.75, 0, 0.15, -2.2, floorMat);
-      const poolRim = new THREE.Mesh(new THREE.BoxGeometry(8.7, 0.12, 5.3), new THREE.MeshStandardMaterial({ color: 0x9ba39e, roughness: 0.55 }));
-      poolRim.position.set(0, 0.18, -2.2); poolRim.material = poolRim.material; world.add(poolRim);
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0x9ba39e, roughness: 0.55 });
+      addBox(8.75, 0.12, 0.16, 0, 0.20, -4.82, rimMat);
+      addBox(8.75, 0.12, 0.16, 0, 0.20, 0.42, rimMat);
+      addBox(0.16, 0.12, 5.25, -4.30, 0.20, -2.2, rimMat);
+      addBox(0.16, 0.12, 5.25, 4.30, 0.20, -2.2, rimMat);
       // Walkway slabs.
       for (let i = -3; i <= 3; i++) {
         addBox(1.8, 0.08, 1.1, i * 2.15, 0.12, 4.9, i % 2 ? paleConcrete : concrete);
