@@ -17,7 +17,7 @@
   audio.style.display = "none";
   document.body.appendChild(audio);
 
-  const positionKey = "apokolipsAmbientPosition";
+  let resumeAfterOtherAudio = false;\n  document.addEventListener("play", (event) => {\n    if (event.target !== audio && !audio.paused) {\n      resumeAfterOtherAudio = true;\n      audio.pause();\n    }\n  }, true);\n  document.addEventListener("pause", (event) => {\n    if (event.target !== audio && resumeAfterOtherAudio) {\n      resumeAfterOtherAudio = false;\n      attemptPlayback();\n    }\n  }, true);\n\n  const positionKey = "apokolipsAmbientPosition";
   try {
     const savedPosition = Number(sessionStorage.getItem(positionKey));
     if (Number.isFinite(savedPosition) && savedPosition > 0) {
