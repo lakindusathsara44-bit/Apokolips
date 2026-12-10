@@ -451,6 +451,7 @@
         renderer?.dispose();
         waterGeometry?.dispose();
         fallGeo.dispose(); pGeo.dispose();
+        concreteGrain.dispose();
         scene?.traverse(obj => {
           if (obj.geometry && obj.geometry !== waterGeometry) obj.geometry.dispose();
           if (obj.material && obj.material !== waterMesh?.material) {
