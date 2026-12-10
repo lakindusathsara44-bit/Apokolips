@@ -18,7 +18,6 @@
   start(shell);
 
   async function start(root) {
-    root.classList.add("apokolips-mountain-ready");
     const mobile = matchMedia("(max-width:700px)").matches;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = document.createElement("canvas");
@@ -100,6 +99,7 @@
       status.textContent = "LOADING KNUCKLES MOUNTAIN RANGE…";
       await map.init();
       if (!canvas.isConnected) { map.clean?.(); return; }
+      root.classList.add("apokolips-mountain-ready");
       credits.textContent = (map.attributions || []).join(" · ");
       status.textContent = "TERRAIN READY · KNUCKLES RANGE, SRI LANKA";
       loading.classList.add("is-hidden");
