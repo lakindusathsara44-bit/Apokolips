@@ -109,42 +109,6 @@
 
       const floorMat = new THREE.MeshStandardMaterial({ color: 0x343e3d, roughness: 0.34, metalness: 0.22 });
 
-      // Procedural micro-surface: subtle aggregate and formwork grain, generated locally.
-      function makeConcreteTexture() {
-        const canvas = document.createElement("canvas");
-        const size = lowPower ? 128 : 256;
-        canvas.width = canvas.height = size;
-        const ctx = canvas.getContext("2d", { alpha: false });
-        const image = ctx.createImageData(size, size);
-        let seed = 73129;
-        for (let i = 0; i < image.data.length; i += 4) {
-          seed = (seed * 16807) % 2147483647;
-          const grain = 112 + (seed % 49) - 24;
-          image.data[i] = grain; image.data[i + 1] = grain; image.data[i + 2] = grain; image.data[i + 3] = 255;
-        }
-        ctx.putImageData(image, 0, 0);
-        ctx.globalAlpha = 0.18;
-        for (let i = 0; i < 34; i++) {
-          ctx.fillStyle = i % 2 ? "#fff" : "#222";
-          ctx.fillRect(0, (i / 34) * size, size, 1);
-        }
-        const texture = new THREE.CanvasTexture(canvas);
-        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-        texture.repeat.set(3.5, 3.5);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-        return texture;
-      }
-      const concreteGrain = makeConcreteTexture();
-      [concrete, paleConcrete, darkConcrete].forEach((material, index) => {
-        material.map = concreteGrain;
-        material.bumpMap = concreteGrain;
-        material.bumpScale = index === 2 ? 0.018 : 0.032;
-        material.roughnessMap = concreteGrain;
-        material.needsUpdate = true;
-      });
-
-
       // Procedural micro-texture gives the concrete a tactile, non-plastic finish.
       const grainSize = 256;
       const grainData = new Uint8Array(grainSize * grainSize * 4);
