@@ -62,6 +62,7 @@
       const THREE = await import("https://esm.sh/three@0.186.1");
       if (!canvas.isConnected) return;
       const maxDpr = lowPower ? 1 : 1.5;
+      const viewDistance = mobile ? 20.5 : 13.8;
       renderer = new THREE.WebGLRenderer({
         canvas: canvas,
         antialias: !lowPower,
@@ -81,7 +82,7 @@
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x10191b);
       scene.fog = new THREE.FogExp2(0x172426, 0.018);
-      camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera = new THREE.PerspectiveCamera(mobile ? 62 : 48, window.innerWidth / window.innerHeight, 0.1, 100);
       camera.position.set(0, 3.6, 13.8);
 
       const ambient = new THREE.HemisphereLight(0xc8e6e8, 0x171b1a, 1.55);
@@ -318,13 +319,13 @@
         if (entered) {
           yaw += (targetYaw - yaw) * Math.min(1, dt * 3.5);
           pitch += (targetPitch - pitch) * Math.min(1, dt * 3.5);
-          camera.position.set(Math.sin(yaw) * 13.8 * zoom, 3.5 + pitch * 7, Math.cos(yaw) * 13.8 * zoom);
+          camera.position.set(Math.sin(yaw) * viewDistance * zoom, 3.5 + pitch * 7, Math.cos(yaw) * viewDistance * zoom);
           camera.lookAt(0, 2.05, -1.2);
         } else {
-          camera.position.set(Math.sin(elapsed * 0.045) * 0.2, 3.6, 13.8);
+          camera.position.set(reduced ? 0 : Math.sin(elapsed * 0.045) * 0.2, 3.6, viewDistance);
           camera.lookAt(0, 2.1, -1.4);
         }
-        if (!reduced || entered) {
+        if (!reduced) {
           updateWater(elapsed);
           const fp = fallGeo.attributes.position.array;
           for (let i = 0; i < fallCount; i++) {
