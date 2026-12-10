@@ -10,7 +10,7 @@
   const MOBILE = matchMedia("(max-width:700px)").matches;
   const REDUCED = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const pages = [
-    {id:"sun",name:"Home",kind:"Star",href:"#home",color:0xffbd68,desc:"The centre of the Apokolips universe. Explore the worlds and discover what is being built."},
+    {id:"sun",name:"Home",kind:"Star",href:"./",color:0xffbd68,desc:"The centre of the Apokolips universe. Explore the worlds and discover what is being built."},
     {id:"mercury",name:"Assignments",kind:"Mercury",href:"./assignment.html",color:0xb7a99a,desc:"Notes, study work and assignment resources."},
     {id:"venus",name:"Learning",kind:"Venus",href:"./notes.html",color:0xe6b77d,desc:"Learning resources and educational projects."},
     {id:"earth",name:"About Me",kind:"Earth",href:"./info.html",color:0x4e9cff,desc:"Meet the independent creator behind Apokolips."},
@@ -57,6 +57,7 @@
       const fill = new PointLight(0x276bc0,75,180,2); fill.position.set(-35,18,-24); scene.add(fill);
       const system = new Group(); scene.add(system);
       const bodies = [];
+      const orbitPivots = [];
       const orbitLines = [];
       const textureCache = new Map();
 
@@ -107,7 +108,10 @@
         const mesh=new Mesh(geo,mat);
         mesh.position.set(def.distance,0,0);
         mesh.userData.page=def;
-        system.add(mesh);
+        const pivot=new Group();
+        pivot.add(mesh);
+        system.add(pivot);
+        orbitPivots.push({pivot,speed:.22/(Math.pow(def.distance,.72))});
         if(def.id==="saturn"){
           const ring=new Mesh(new TorusGeometry(def.radius*1.55,def.radius*.28,3,100),new MeshStandardMaterial({color:0xcab58d,roughness:1,transparent:true,opacity:.7,side:THREE.DoubleSide}));
           ring.rotation.x=Math.PI/2.18;mesh.add(ring);
@@ -174,7 +178,7 @@
         if(disposed)return;frame=requestAnimationFrame(render);
         if(!visible||now-last<(REDUCED?1000:33))return;last=now;
         const dt=Math.min(clock.getDelta(),.05);
-        if(!paused&&!REDUCED){rotY+=dt*.018;sun.rotation.y+=dt*.035;bodies.forEach((b,i)=>{if(b!==sun)b.rotation.y+=dt*(.1/(1+i*.12));});stars.rotation.y+=dt*.001;}
+        if(!paused&&!REDUCED){rotY+=dt*.018;sun.rotation.y+=dt*.035;bodies.forEach((b,i)=>{if(b!==sun)b.rotation.y+=dt*(.1/(1+i*.12));});orbitPivots.forEach(({pivot,speed})=>{pivot.rotation.y+=dt*speed;});stars.rotation.y+=dt*.001;}
         if(!dragging&&!fly){system.rotation.x=MathUtils.damp(system.rotation.x,rotX,.9,dt);system.rotation.y=MathUtils.damp(system.rotation.y,rotY,.9,dt);}
         if(fly){const t=MathUtils.clamp((now-fly.start)/fly.duration,0,1),ease=1-Math.pow(1-t,3);camera.position.lerpVectors(fly.from,fly.to,ease);const look=new Vector3().lerpVectors(fly.lookFrom,fly.lookTo,ease);camera.lookAt(look);if(t>=1){fly=null;zoom=camera.position.length();}}
         else if(!selected){const direction=new Vector3(Math.sin(rotY)*Math.cos(rotX),Math.sin(rotX)+.25,Math.cos(rotY)*Math.cos(rotX));camera.position.copy(direction.multiplyScalar(zoom));camera.lookAt(0,0,0);}
