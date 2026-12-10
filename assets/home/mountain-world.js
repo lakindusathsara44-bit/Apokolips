@@ -7,7 +7,17 @@
   const mobile = matchMedia("(max-width:700px)").matches;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const shell = document.querySelector(".app-shell");
-  if (!shell) return;
+  if (!shell) {
+    const observer = new MutationObserver(() => {
+      const ready = document.querySelector(".app-shell");
+      if (ready) { observer.disconnect(); start(ready); }
+    });
+    observer.observe(document.documentElement, { childList:true, subtree:true });
+    return;
+  }
+  start(shell);
+
+  function start(shell) {
 
   const destinations = [
     { id:"about", name:"About Me", detail:"Meet the creator", href:"./info.html", x:-19, z:5 },
@@ -35,6 +45,8 @@
 
     const renderer = new THREE.WebGLRenderer({ canvas, alpha:false, antialias:!mobile, powerPreference:"low-power" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.35));
+    renderer.shadowMap.enabled = !mobile;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setSize(innerWidth, innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
