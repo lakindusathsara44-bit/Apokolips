@@ -44,3 +44,10 @@
  .apokolips-space-hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){.apokolips-space-ui *{scroll-behavior:auto!important;transition:none!important}}
+
+/* The simulator is the homepage experience; keep the existing site header as navigation. */
+body:before,body:after,#rain{opacity:0!important}
+.app-shell.apokolips-space-ready .hero-wrap,
+.app-shell.apokolips-space-ready .quick-grid,
+.app-shell.apokolips-space-ready .footer{display:none!important}
+.app-shell.apokolips-space-ready .topbar{background:rgba(3,6,12,.34);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
