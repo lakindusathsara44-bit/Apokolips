@@ -380,7 +380,7 @@
       const wireGroup = new THREE.Group();
       const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x67dce8, transparent: true, opacity: 0.78 });
       world.traverse(obj => {
-        if (!obj.isMesh || obj === waterMesh) return;
+        if (!obj.isMesh || obj === waterMesh || obj.isInstancedMesh) return;
         const edges = new THREE.EdgesGeometry(obj.geometry, 22);
         const lines = new THREE.LineSegments(edges, edgeMaterial);
         lines.position.copy(obj.position);
