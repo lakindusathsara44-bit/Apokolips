@@ -26,6 +26,7 @@
   document.addEventListener("pause", (event) => {
     if (event.target !== audio && resumeAfterOtherAudio) {
       resumeAfterOtherAudio = false;
+      started = false;
       attemptPlayback();
     }
   }, true);
