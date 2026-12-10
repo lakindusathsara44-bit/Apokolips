@@ -91,7 +91,7 @@
     #rain{z-index:2!important;opacity:.55!important}
     :focus-visible{outline:2px solid #8FE3FF;outline-offset:3px}
     @media(max-width:860px){
-      .stage{min-height:100svh;height:100svh}
+      .stage{min-height:100svh;height:auto;overflow:hidden}
       .nav{height:68px;padding:0 20px}
       .brand{font-size:21px;gap:9px}
       .brand-mark{width:28px;height:28px}
@@ -103,7 +103,7 @@
       .menu a:hover,.menu a:focus-visible{background:rgba(70,170,255,.18)}
       .glow{width:clamp(640px,170vw,1500px);height:auto;aspect-ratio:1663/940}
       .floor{width:clamp(640px,170vw,1500px);height:140px}
-      .hero-wrap{padding:82px 22px 36px}
+      .hero-wrap{position:relative;inset:auto;min-height:100svh;height:auto;padding:90px 22px 42px}
       .badge{font-size:12px;gap:8px}
       .hero-wrap h1{margin-top:20px;font-size:clamp(38px,9.6vw,62px);line-height:1.2}
       .hero-copy{margin-top:16px;font-size:clamp(13px,3.7vw,17px);max-width:34em}
