@@ -18,6 +18,7 @@
   start(shell);
 
   async function start(root) {
+    root.classList.add("apokolips-mountain-ready");
     const mobile = matchMedia("(max-width:700px)").matches;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = document.createElement("canvas");
