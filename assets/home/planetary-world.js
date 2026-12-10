@@ -31,8 +31,8 @@
       const {Scene,PerspectiveCamera,Color,Vector2,Vector3,Group,Mesh,SphereGeometry,MeshStandardMaterial,MeshBasicMaterial,
         CanvasTexture,TorusGeometry,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,AmbientLight,PointLight,
         Raycaster,MathUtils,TextureLoader,AdditiveBlending,DoubleSide,BackSide,Line,LineBasicMaterial,Clock}=THREE;
-      const renderer=new THREE.WebGLRenderer({canvas,alpha:false,antialias:!MOBILE,powerPreference:"high-performance"});
-      renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOBILE?1.15:1.65));renderer.setSize(innerWidth,innerHeight,false);
+      const renderer=new THREE.WebGLRenderer({canvas,alpha:false,antialias:!MOBILE,powerPreference:"low-power"});
+      renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOBILE?1.0:1.5));renderer.setSize(innerWidth,innerHeight,false);
       renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
       const scene=new Scene();scene.background=new Color(0x01030a);
       const camera=new PerspectiveCamera(48,innerWidth/innerHeight,.05,2600);camera.position.set(0,18,52);
@@ -80,7 +80,7 @@
       const sunMat=new MeshBasicMaterial({map:fallbackTexture("sun")}),sun=new Mesh(new SphereGeometry(2.05,MOBILE?40:64,MOBILE?28:48),sunMat);
       sun.userData.page=pages[0];system.add(sun);bodies.push(sun);bodyById.set("sun",sun);loadPlanetMap("sun",sunMat);
       const corona=new Mesh(new SphereGeometry(2.38,36,28),new MeshBasicMaterial({color:0xffa044,transparent:true,opacity:.09,side:BackSide,blending:AdditiveBlending,depthWrite:false}));system.add(corona);
-      const starCount=MOBILE?850:2600,pos=new Float32Array(starCount*3),col=new Float32Array(starCount*3);
+      const starCount=MOBILE?600:2200,pos=new Float32Array(starCount*3),col=new Float32Array(starCount*3);
       for(let i=0;i<starCount;i++){const a=Math.random()*Math.PI*2,z=Math.random()*2-1,r=800;pos[i*3]=Math.sqrt(1-z*z)*Math.cos(a)*r;pos[i*3+1]=z*r;pos[i*3+2]=Math.sqrt(1-z*z)*Math.sin(a)*r;const tint=.72+Math.random()*.28;col[i*3]=tint*.78;col[i*3+1]=tint*.88;col[i*3+2]=tint;}
       const sg=new BufferGeometry();sg.setAttribute("position",new Float32BufferAttribute(pos,3));sg.setAttribute("color",new Float32BufferAttribute(col,3));
       const stars=new Points(sg,new PointsMaterial({size:MOBILE?1.05:1.35,vertexColors:true,transparent:true,opacity:.9,sizeAttenuation:false}));scene.add(stars);
