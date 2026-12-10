@@ -3,7 +3,6 @@
 
   // This script is intentionally included only on Apokolips' main-site pages.
   // Project pages under My Projects must never load this background track.
-  if (/\/My-project\.html$/i.test(location.pathname)) return;
   if (document.getElementById("apokolips-background-audio")) return;
 
   const audio = document.createElement("audio");
@@ -17,7 +16,21 @@
   audio.style.display = "none";
   document.body.appendChild(audio);
 
-  let resumeAfterOtherAudio = false;\n  document.addEventListener("play", (event) => {\n    if (event.target !== audio && !audio.paused) {\n      resumeAfterOtherAudio = true;\n      audio.pause();\n    }\n  }, true);\n  document.addEventListener("pause", (event) => {\n    if (event.target !== audio && resumeAfterOtherAudio) {\n      resumeAfterOtherAudio = false;\n      attemptPlayback();\n    }\n  }, true);\n\n  const positionKey = "apokolipsAmbientPosition";
+  let resumeAfterOtherAudio = false;
+  document.addEventListener("play", (event) => {
+    if (event.target !== audio && !audio.paused) {
+      resumeAfterOtherAudio = true;
+      audio.pause();
+    }
+  }, true);
+  document.addEventListener("pause", (event) => {
+    if (event.target !== audio && resumeAfterOtherAudio) {
+      resumeAfterOtherAudio = false;
+      attemptPlayback();
+    }
+  }, true);
+
+  const positionKey = "apokolipsAmbientPosition";
   try {
     const savedPosition = Number(sessionStorage.getItem(positionKey));
     if (Number.isFinite(savedPosition) && savedPosition > 0) {
