@@ -278,27 +278,47 @@
       const leafLightMaterial = new THREE.MeshStandardMaterial({ color: 0x86a98a, roughness: 0.9, side: THREE.DoubleSide });
       const stemMaterial = new THREE.MeshStandardMaterial({ color: 0x485e4d, roughness: 0.92 });
       const leafGeometry = new THREE.SphereGeometry(1, lowPower ? 6 : 9, lowPower ? 5 : 7);
+      const stemGeometry = new THREE.CylinderGeometry(0.018, 0.035, 1, 5);
+      const plantDummy = new THREE.Object3D();
       function addPlantBed(x, z, width, depth, count) {
         addBox(width, 0.32, depth, x, 0.18, z, darkConcrete);
         addBox(width - 0.16, 0.12, depth - 0.16, x, 0.38, z, new THREE.MeshStandardMaterial({ color: 0x343d32, roughness: 1 }));
+        const bed = new THREE.Group();
+        bed.position.set(x, 0, z);
+        const stems = new THREE.InstancedMesh(stemGeometry, stemMaterial, count);
+        const darkLeaves = new THREE.InstancedMesh(leafGeometry, leafMaterial, count * 2);
+        const lightLeaves = new THREE.InstancedMesh(leafGeometry, leafLightMaterial, count * 2);
+        stems.castShadow = darkLeaves.castShadow = lightLeaves.castShadow = !lowPower;
+        let darkIndex = 0, lightIndex = 0;
         for (let i = 0; i < count; i++) {
-          const plant = new THREE.Group();
-          plant.position.set(x + (Math.random() - 0.5) * (width - 0.4), 0.45, z + (Math.random() - 0.5) * (depth - 0.35));
+          const localX = (Math.random() - 0.5) * (width - 0.4);
+          const localZ = (Math.random() - 0.5) * (depth - 0.35);
           const height = 0.55 + Math.random() * 0.85;
-          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.035, height, 5), stemMaterial);
-          stem.position.y = height * 0.5; plant.add(stem);
-          const leafCount = 3 + (i % 3);
-          for (let j = 0; j < leafCount; j++) {
-            const leaf = new THREE.Mesh(leafGeometry, j % 2 ? leafMaterial : leafLightMaterial);
-            const angle = (j / leafCount) * Math.PI * 2 + i * 0.7;
-            leaf.position.set(Math.cos(angle) * (0.18 + height * 0.12), height * (0.35 + (j % 2) * 0.13), Math.sin(angle) * (0.18 + height * 0.12));
-            leaf.scale.set(0.12, 0.38 + Math.random() * 0.12, 0.055);
-            leaf.rotation.z = Math.cos(angle) * 0.55; leaf.rotation.y = -angle;
-            plant.add(leaf);
+          plantDummy.position.set(localX, 0.45 + height * 0.5, localZ);
+          plantDummy.rotation.set(0, 0, 0);
+          plantDummy.scale.set(1, height, 1);
+          plantDummy.updateMatrix();
+          stems.setMatrixAt(i, plantDummy.matrix);
+          for (let j = 0; j < 4; j++) {
+            const angle = (j / 4) * Math.PI * 2 + i * 0.7;
+            plantDummy.position.set(
+              localX + Math.cos(angle) * (0.18 + height * 0.12),
+              0.45 + height * (0.35 + (j % 2) * 0.13),
+              localZ + Math.sin(angle) * (0.18 + height * 0.12)
+            );
+            plantDummy.rotation.set(0, -angle, Math.cos(angle) * 0.55);
+            plantDummy.scale.set(0.12, 0.38 + Math.random() * 0.12, 0.055);
+            plantDummy.updateMatrix();
+            if (j % 2) darkLeaves.setMatrixAt(darkIndex++, plantDummy.matrix);
+            else lightLeaves.setMatrixAt(lightIndex++, plantDummy.matrix);
           }
-          foliageGroups.push({ group: plant, phase: Math.random() * Math.PI * 2, amount: 0.025 + Math.random() * 0.025 });
-          world.add(plant);
         }
+        stems.instanceMatrix.needsUpdate = true;
+        darkLeaves.instanceMatrix.needsUpdate = true;
+        lightLeaves.instanceMatrix.needsUpdate = true;
+        bed.add(stems, darkLeaves, lightLeaves);
+        world.add(bed);
+        foliageGroups.push({ group: bed, phase: Math.random() * Math.PI * 2, amount: 0.018 + Math.random() * 0.018 });
       }
       addPlantBed(-6.1, -1.5, 2.65, 1.65, lowPower ? 5 : 9);
       addPlantBed(6.1, -1.5, 2.65, 1.65, lowPower ? 5 : 9);
