@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<meta name="description" content="WaveForge Listening Room — play your converted WAV library on an audio-reactive virtual turntable.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://apokolips.xyz/waveforge-listening-room.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WaveForge">
+<meta property="og:title" content="WaveForge — Listening Room">
+<meta property="og:description" content="Your WAV library, a spinning vinyl deck and a live audio-reactive waveform.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/waveforge/revolver.css">
+<title>WaveForge — Listening Room</title>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav">
+  <a class="brand" href="wave.html">WAVEFORGE<span>®</span></a>
+  <nav class="nav-links" aria-label="Primary navigation">
+    <a href="#turntable">Now playing</a>
+    <a href="#crate">Your library</a>
+    <a class="nav-guide" href="wave.html">WAV Studio ↗</a>
+  </nav>
+</header>
+<main>
+  <section class="hero" id="turntable">
+    <div class="hero-copy">
+      <p class="eyebrow reveal">WAVEFORGE · PERSONAL LISTENING ROOM</p>
+      <h1 class="hero-title"><span class="line">Let the<br>records turn.</span></h1>
+      <p class="hero-sub reveal">Your converted WAV library, brought to life on a virtual turntable. Choose a track, drop the needle, and watch the sound move.</p>
+      <div class="now reveal" aria-live="polite">
+        <p class="now-label">Now playing<span class="now-dot" aria-hidden="true"></span></p>
+        <p class="now-title" id="nowTitle">Your listening room is ready</p>
+        <p class="now-meta"><span id="nowArtist">WaveForge WAV Library</span><i aria-hidden="true">·</i><span id="nowGenre">PCM Audio</span><i aria-hidden="true">·</i><span class="mono" id="nowTime">0:00</span></p>
+      </div>
+      <div class="controls reveal">
+        <button class="play" id="play" type="button" aria-pressed="false" aria-label="Play selected WAV track">
+          <span class="play-ico" aria-hidden="true">
+            <svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+            <svg class="ico-pause" viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/></svg>
+          </span>
+          <span class="play-word" id="playWord">Play</span>
+        </button>
+        <div class="readout mono">
+          <span class="r-row"><b id="stState">Library ready</b> · deck standby</span>
+          <span class="r-row"><span id="stBpm">WAV</span> · audio-reactive deck</span>
+        </div>
+      </div>
+      <div class="room-controls reveal">
+        <label class="room-volume">VOLUME <input id="volume" type="range" min="0" max="1" step=".01" value=".85"></label>
+        <span class="room-status" id="roomStatus" role="status" aria-live="polite">Loading your WaveForge library…</span>
+      </div>
+      <p class="audio-note mono" id="audioNote" hidden>Your local WAV library is empty. Convert or import a track in WAV Studio first.</p>
+    </div>
+    <div class="deck reveal">
+      <div class="turntable" id="deck">
+        <div class="platter">
+          <canvas class="viz" id="viz" aria-hidden="true"></canvas>
+          <div class="vinyl" id="vinyl" aria-hidden="true">
+            <div class="grooves"></div><div class="sheen"></div>
+            <div class="label" id="label">
+              <svg class="label-arc" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet">
+                <defs><path id="arcTop" d="M100,100 m-72,0 a72,72 0 1,1 144,0"/><path id="arcBot" d="M100,100 m72,0 a72,72 0 1,1 -144,0"/></defs>
+                <text class="arc-t"><textPath href="#arcTop" startOffset="50%">WAVEFORGE · WAV LIBRARY ·</textPath></text>
+                <text class="arc-t"><textPath href="#arcBot" startOffset="50%">DIGITAL PRESSING · 33⅓ ·</textPath></text>
+              </svg>
+              <div class="label-center"><span class="label-side" id="labelSide">A1</span><span class="label-rpm">33⅓</span></div>
+            </div>
+            <span class="spindle"></span>
+          </div>
+          <div class="tonearm" id="tonearm" aria-hidden="true">
+            <span class="arm-base"></span><span class="arm-pivot"></span>
+            <span class="arm"><span class="arm-head"></span></span><span class="arm-rest"></span>
+          </div>
+        </div>
+        <p class="deck-cap mono">WAVEFORGE · DIRECT DRIVE</p>
+      </div>
+    </div>
+    <div class="scroll-cue reveal" aria-hidden="true"><span></span>your library</div>
+  </section>
+  <section class="marquee" aria-hidden="true"><div class="marquee-track">
+    <span>WAV AUDIO</span><i>◆</i><span>YOUR LIBRARY</span><i>◆</i><span>PURE PLAYBACK</span><i>◆</i><span>LIVE VISUALIZER</span><i>◆</i><span>WAV AUDIO</span><i>◆</i><span>YOUR LIBRARY</span><i>◆</i><span>PURE PLAYBACK</span><i>◆</i><span>LIVE VISUALIZER</span><i>◆</i>
+  </div></section>
+  <section id="crate" class="crate">
+    <div class="section-head">
+      <p class="index reveal">01 — Your WAV Library</p>
+      <h2 class="reveal">Choose a track.<br>Hear every detail.</h2>
+      <p class="crate-note reveal">This room reads the WAV files saved by WaveForge on this browser and device. Your audio files are not uploaded anywhere.</p>
+    </div>
+    <ol class="tracks" id="tracks"><li class="track-fallback"><p>Loading your local WAV library…</p></li></ol>
+    <div class="room-empty" id="emptyLibrary" hidden>No WAV tracks found yet. <a href="wave.html">Open WAV Studio</a> to convert or import audio first.</div>
+  </section>
+  <section id="shop" class="shop">
+    <div class="shop-inner">
+      <p class="eyebrow reveal">Your Studio</p>
+      <p class="shop-text reveal">The Listening Room is connected to your <em>WaveForge WAV Library</em>. Convert audio, tune your sound, organise playlists, and return here whenever you want to listen.</p>
+      <a class="room-studio-link reveal" href="wave.html">Open WaveForge Studio ↗</a>
+      <p class="shop-sign reveal">One library. Two ways to work with sound.</p>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="footer-top">
+    <p class="footer-brand">WAVEFORGE<span>®</span></p>
+    <div class="footer-info mono"><p>PERSONAL WAV LISTENING ROOM</p><p><a href="wave.html">Back to WAV Studio →</a></p><p><a href="#turntable">Return to turntable ↑</a></p></div>
+  </div>
+  <div class="footer-bottom mono"><span>© 2026 WaveForge</span><span>Revolver-inspired listening interface · MIT-licensed source</span></div>
+</footer>
+<audio id="audio" preload="metadata"></audio>
+<script src="assets/waveforge/revolver.js"></script>
+</body>
+</html>
