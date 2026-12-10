@@ -117,3 +117,41 @@ window.addEventListener('resize',()=>{resizeCanvas();if(reduceMotion)draw(perfor
  resizeCanvas();if(reduceMotion)draw(performance.now());else raf=requestAnimationFrame(draw);
 })();
 })();
+
+/* Restore the original Revolver motion boot sequence.
+   The CSS deliberately hides .reveal elements until this layer activates them. */
+(() => {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hero = document.querySelector('.hero');
+  const revealAll = () => document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-in'));
+
+  if (hero) {
+    const showHero = () => hero.classList.add('loaded');
+    requestAnimationFrame(() => requestAnimationFrame(showHero));
+    window.setTimeout(showHero, 450);
+  }
+
+  if (reduced || !('IntersectionObserver' in window)) {
+    revealAll();
+  } else {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      if (!el.closest('.hero')) observer.observe(el);
+    });
+  }
+
+  const nav = document.querySelector('.nav');
+  if (nav) {
+    const updateNav = () => nav.classList.toggle('scrolled', window.scrollY > 40);
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+  }
+})();
