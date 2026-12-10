@@ -66,7 +66,7 @@
         const mesh=new Mesh(geo,mat);mesh.rotation.x=THREE.MathUtils.degToRad(d.tilt);mesh.userData.page=pages.find(p=>p.id===id);mesh.userData.radius=r;loadPlanetMap(id,mat);
         system.add(mesh);bodies.push(mesh);bodyById.set(id,mesh);
         if(id==="earth"){
-          const cloud=new Mesh(new SphereGeometry(r*1.012,40,30),new MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.13,roughness:1,depthWrite:false}));cloud.userData.cloudLayer=true;mesh.add(cloud);
+          const cloudMat=new MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.2,roughness:1,depthWrite:false});const cloud=new Mesh(new SphereGeometry(r*1.012,40,30),cloudMat);cloud.userData.cloudLayer=true;mesh.add(cloud);textureLoader.load(EPH.TEXTURE_BASE+"2k_earth_clouds.jpg",t=>{t.colorSpace=THREE.SRGBColorSpace;cloudMat.map=t;cloudMat.needsUpdate=true;},undefined,()=>{});
           const atm=new Mesh(new SphereGeometry(r*1.075,40,30),new MeshBasicMaterial({color:0x3c9fff,transparent:true,opacity:.105,side:BackSide,blending:AdditiveBlending,depthWrite:false}));mesh.add(atm);
           const moon=new Mesh(new SphereGeometry(.17,22,16),new MeshStandardMaterial({color:0xbfc5ce,roughness:1}));moon.position.set(1.12,.12,0);moon.userData.moon=true;mesh.add(moon);
         }
