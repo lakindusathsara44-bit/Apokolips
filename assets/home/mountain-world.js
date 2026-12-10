@@ -263,4 +263,5 @@
     console.warn("Apokolips mountain world could not load; standard homepage remains available.",error);
     canvas.remove();
   });
+  }
 })();
