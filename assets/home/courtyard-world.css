@@ -77,3 +77,23 @@
 @media(prefers-reduced-motion:reduce){
  .ap-courtyard-ui *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Spatial portal polish: layered glass, architectural typography and restrained motion. */
+.app-shell.ap-courtyard-ready{background:#10191b}
+.ap-courtyard-ui:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 25%,rgba(3,10,12,.18) 72%,rgba(2,7,9,.5) 100%),linear-gradient(90deg,rgba(4,12,13,.18),transparent 45%,rgba(4,12,13,.1)}
+.ap-courtyard-intro small{display:inline-flex;align-items:center;gap:9px}
+.ap-courtyard-intro small:before{content:"";width:22px;height:1px;background:#86dedb;box-shadow:0 0 10px #86dedb}
+.ap-courtyard-nav a{box-shadow:0 12px 35px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.035)}
+.ap-courtyard-nav a:focus-visible,.ap-courtyard-enter:focus-visible{outline:2px solid #9ff8ed;outline-offset:4px}
+.ap-courtyard-enter{box-shadow:0 8px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.08)}
+.ap-courtyard-bottom{pointer-events:none;text-shadow:0 1px 8px #000}
+.ap-courtyard-hud{padding:8px 11px;border:1px solid rgba(180,225,218,.14);background:rgba(5,16,17,.28);backdrop-filter:blur(9px)}
+.ap-courtyard-entered .ap-courtyard-intro{opacity:.34}
+@media(max-width:760px){
+ .ap-courtyard-ui:before{background:linear-gradient(180deg,rgba(3,10,12,.18),transparent 32%,rgba(3,10,12,.14) 66%,rgba(3,10,12,.38))}
+ .ap-courtyard-intro{max-width:82vw}
+ .ap-courtyard-nav a{background:rgba(6,19,20,.62)}
+}
+@media(prefers-reduced-motion:reduce){
+ .ap-courtyard-nav a,.ap-courtyard-enter{transition:none!important}
+}

@@ -75,13 +75,13 @@
       renderer.setSize(window.innerWidth, window.innerHeight, false);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = lowPower ? 1.02 : 1.16;
       renderer.shadowMap.enabled = !lowPower;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x10191b);
-      scene.fog = new THREE.FogExp2(0x172426, 0.018);
+      scene.fog = new THREE.FogExp2(0x172426, lowPower ? 0.022 : 0.016);
       camera = new THREE.PerspectiveCamera(mobile ? 62 : 48, window.innerWidth / window.innerHeight, 0.1, 100);
       camera.position.set(0, 3.6, 13.8);
 
@@ -106,7 +106,34 @@
       const darkConcrete = new THREE.MeshStandardMaterial({ color: 0x343d3b, roughness: 0.72, metalness: 0.12 });
       const glass = new THREE.MeshPhysicalMaterial({ color: 0x8bcbd0, roughness: 0.12, metalness: 0.25, transmission: 0.22, transparent: true, opacity: 0.58, thickness: 0.4 });
       const emissive = new THREE.MeshBasicMaterial({ color: 0x64dce8 });
+
       const floorMat = new THREE.MeshStandardMaterial({ color: 0x343e3d, roughness: 0.34, metalness: 0.22 });
+
+      // Procedural micro-texture gives the concrete a tactile, non-plastic finish.
+      const grainSize = 256;
+      const grainData = new Uint8Array(grainSize * grainSize * 4);
+      let grainSeed = 73421;
+      for (let i = 0; i < grainSize * grainSize; i++) {
+        grainSeed = (grainSeed * 16807) % 2147483647;
+        const grain = 178 + (grainSeed % 64);
+        const offset = i * 4;
+        grainData[offset] = grain;
+        grainData[offset + 1] = grain;
+        grainData[offset + 2] = grain;
+        grainData[offset + 3] = 255;
+      }
+      const concreteGrain = new THREE.DataTexture(grainData, grainSize, grainSize, THREE.RGBAFormat);
+      concreteGrain.wrapS = concreteGrain.wrapT = THREE.RepeatWrapping;
+      concreteGrain.repeat.set(3, 3);
+      concreteGrain.colorSpace = THREE.SRGBColorSpace;
+      concreteGrain.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      concreteGrain.needsUpdate = true;
+      [concrete, paleConcrete, darkConcrete, floorMat].filter(Boolean).forEach(material => {
+        material.map = concreteGrain;
+        material.bumpMap = concreteGrain;
+        material.bumpScale = 0.035;
+        material.needsUpdate = true;
+      });
 
       function addBox(w, h, d, x, y, z, material, parent) {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
@@ -158,6 +185,51 @@
         const fin = addBox(0.055, 3.8, 2.6, -5.1 + i * 2.55, 2.05, -6.9, glass);
         fin.castShadow = false;
       }
+      // Layered planting softens the concrete geometry and adds a lived-in courtyard scale.
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x365f50, roughness: 0.86, metalness: 0.02 });
+      const leafLightMat = new THREE.MeshStandardMaterial({ color: 0x668b68, roughness: 0.82, metalness: 0.01 });
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x594a3b, roughness: 0.96 });
+      const leafGeo = new THREE.SphereGeometry(0.42, lowPower ? 7 : 11, lowPower ? 6 : 9);
+      const trunkGeo = new THREE.CylinderGeometry(0.075, 0.12, 1.35, 7);
+      function addPlanter(x, z, width, depth, count) {
+        addBox(width, 0.48, depth, x, 0.28, z, darkConcrete);
+        addBox(width - 0.16, 0.12, depth - 0.16, x, 0.55, z, floorMat);
+        for (let i = 0; i < count; i++) {
+          const px = x + (Math.random() - 0.5) * (width - 0.5);
+          const pz = z + (Math.random() - 0.5) * (depth - 0.5);
+          const scale = 0.62 + Math.random() * 0.48;
+          const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+          trunk.position.set(px, 1.08, pz);
+          trunk.scale.setScalar(scale);
+          trunk.castShadow = !lowPower;
+          world.add(trunk);
+          for (let j = 0; j < 5; j++) {
+            const leaf = new THREE.Mesh(leafGeo, j % 3 === 0 ? leafLightMat : leafMat);
+            const angle = j * 2.399 + i * 0.7;
+            leaf.position.set(px + Math.cos(angle) * 0.34 * scale, 1.55 * scale + (j % 2) * 0.19, pz + Math.sin(angle) * 0.34 * scale);
+            leaf.scale.set(0.78 * scale, 0.62 * scale, 0.76 * scale);
+            leaf.rotation.set(Math.sin(angle) * 0.25, angle, Math.cos(angle) * 0.18);
+            leaf.castShadow = !lowPower;
+            world.add(leaf);
+          }
+        }
+      }
+      addPlanter(-6.35, -1.7, 2.1, 4.4, lowPower ? 3 : 5);
+      addPlanter(6.35, -1.7, 2.1, 4.4, lowPower ? 3 : 5);
+      addPlanter(-5.9, 6.25, 3.2, 1.25, lowPower ? 2 : 4);
+      addPlanter(5.9, 6.25, 3.2, 1.25, lowPower ? 2 : 4);
+
+      // Fine joints, drainage channels and inset wall panels create architectural scale.
+      for (let i = -3; i <= 3; i++) {
+        addBox(0.018, 0.012, 8.4, i * 2.35, 0.035, 0.1, darkConcrete);
+        addBox(1.82, 0.018, 0.025, i * 2.35, 0.07, 7.1, darkConcrete);
+      }
+      for (let i = 0; i < 7; i++) {
+        const panelX = -6.9 + i * 2.3;
+        addBox(1.62, 2.8, 0.055, panelX, 2.75, -7.87, darkConcrete);
+        addBox(0.025, 2.35, 0.035, panelX - 0.68, 2.75, -7.81, emissive);
+      }
+
       // Slender luminous architectural seams.
       addBox(0.035, 4.4, 0.04, -7.88, 2.4, -1.5, emissive);
       addBox(0.035, 4.4, 0.04, 7.88, 2.4, -1.5, emissive);
@@ -178,7 +250,7 @@
       world.add(waterMesh);
 
       // Water curtain at the far threshold.
-      const fallCount = lowPower ? 180 : 420;
+      const fallCount = lowPower ? 120 : 320;
       const fallPositions = new Float32Array(fallCount * 3);
       const fallGeo = new THREE.BufferGeometry();
       const fallSpeeds = [];
@@ -193,7 +265,7 @@
       world.add(fall);
 
       // Atmospheric dust and cyan motes.
-      const particleCount = lowPower ? 260 : 680;
+      const particleCount = lowPower ? 160 : 520;
       const pArray = new Float32Array(particleCount * 3);
       const pGeo = new THREE.BufferGeometry();
       for (let i = 0; i < particleCount; i++) {
@@ -227,6 +299,19 @@
           obj.material.opacity = 0.075;
         }
       });
+
+      // Soft architectural light shafts and a distant portal glow.
+      const beamMaterial = new THREE.MeshBasicMaterial({ color: 0x8bdde0, transparent: true, opacity: lowPower ? 0.025 : 0.045, depthWrite: false, side: THREE.DoubleSide });
+      for (let i = 0; i < 4; i++) {
+        const beam = new THREE.Mesh(new THREE.ConeGeometry(0.72 + i * 0.13, 7.2, 18, 1, true), beamMaterial);
+        beam.position.set(-4.8 + i * 3.2, 2.75, -5.4);
+        beam.rotation.x = Math.PI;
+        beam.rotation.z = (i - 1.5) * 0.055;
+        world.add(beam);
+      }
+      const portalGlow = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 4.6), new THREE.MeshBasicMaterial({ color: 0x52cbd4, transparent: true, opacity: 0.075, depthWrite: false, side: THREE.DoubleSide }));
+      portalGlow.position.set(0, 2.75, -7.78);
+      world.add(portalGlow);
 
       // A restrained cyan floor reflection and soft atmospheric volume.
       const glow = new THREE.Mesh(new THREE.CircleGeometry(4.8, 48), new THREE.MeshBasicMaterial({ color: 0x1c9aa6, transparent: true, opacity: 0.12, depthWrite: false }));
@@ -311,7 +396,7 @@
         if (disposed) return;
         raf = requestAnimationFrame(render);
         if (document.visibilityState !== "visible") { lastFrame = now; return; }
-        const frameLimit = lowPower ? 1000 / 28 : 1000 / 45;
+        const frameLimit = lowPower ? 1000 / 24 : 1000 / 45;
         if (now - lastFrame < frameLimit) return;
         const dt = Math.min((now - (lastFrame || now)) / 1000, 0.05);
         lastFrame = now;
@@ -322,7 +407,7 @@
           camera.position.set(Math.sin(yaw) * viewDistance * zoom, 3.5 + pitch * 7, Math.cos(yaw) * viewDistance * zoom);
           camera.lookAt(0, 2.05, -1.2);
         } else {
-          camera.position.set(reduced ? 0 : Math.sin(elapsed * 0.045) * 0.2, 3.6, viewDistance);
+          camera.position.set(reduced ? 0 : Math.sin(elapsed * 0.075) * 0.82, 3.58 + (reduced ? 0 : Math.sin(elapsed * 0.16) * 0.08), viewDistance + (reduced ? 0 : Math.cos(elapsed * 0.075) * 0.24));
           camera.lookAt(0, 2.1, -1.4);
         }
         if (!reduced) {
@@ -366,6 +451,7 @@
         renderer?.dispose();
         waterGeometry?.dispose();
         fallGeo.dispose(); pGeo.dispose();
+        concreteGrain.dispose();
         scene?.traverse(obj => {
           if (obj.geometry && obj.geometry !== waterGeometry) obj.geometry.dispose();
           if (obj.material && obj.material !== waterMesh?.material) {
