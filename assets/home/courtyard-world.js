@@ -235,6 +235,103 @@
       addBox(0.035, 4.4, 0.04, 7.88, 2.4, -1.5, emissive);
       addBox(3.2, 0.025, 0.035, 0, 4.98, -7.82, emissive);
 
+
+      // Architectural detailing: deep reveals, shadow gaps, ceiling coffers and a quiet light canopy.
+      const detailMetal = new THREE.MeshStandardMaterial({ color: 0x293a3b, roughness: 0.38, metalness: 0.72 });
+      const warmStrip = new THREE.MeshBasicMaterial({ color: 0xffd6a1 });
+      const cyanStrip = new THREE.MeshBasicMaterial({ color: 0x71e7e7 });
+      for (let i = -3; i <= 3; i++) {
+        const x = i * 2.25;
+        addBox(0.035, 4.55, 0.045, x, 2.72, -7.88, detailMetal);
+        addBox(0.022, 3.9, 0.026, x + 0.08, 2.6, -7.82, warmStrip);
+      }
+      for (let i = 0; i < 8; i++) {
+        const z = -6.4 + i * 1.65;
+        addBox(0.035, 0.025, 1.25, -7.87, 1.2 + (i % 2) * 0.08, z, detailMetal);
+        addBox(0.035, 0.025, 1.25, 7.87, 1.2 + (i % 2) * 0.08, z, detailMetal);
+      }
+      for (let i = -2; i <= 2; i++) {
+        addBox(1.45, 0.035, 3.0, i * 2.7, 5.62, -1.2, detailMetal);
+        addBox(1.18, 0.018, 2.72, i * 2.7, 5.59, -1.2, i % 2 ? cyanStrip : warmStrip);
+      }
+      function addBench(x, z, rotation) {
+        const bench = new THREE.Group();
+        bench.position.set(x, 0.0, z);
+        bench.rotation.y = rotation || 0;
+        const timber = new THREE.MeshStandardMaterial({ color: 0x78644e, roughness: 0.62 });
+        for (let i = 0; i < 4; i++) {
+          const slat = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.075, 0.14), timber);
+          slat.position.set(0, 0.62, (i - 1.5) * 0.17); bench.add(slat);
+        }
+        [-0.72, 0.72].forEach(px => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.58, 0.075), detailMetal);
+          leg.position.set(px, 0.3, 0); bench.add(leg);
+        });
+        world.add(bench);
+      }
+      addBench(-5.5, 3.0, 0.16);
+      addBench(5.5, 3.0, -0.16);
+
+      // Planted architectural beds. Leaf meshes are grouped for a very light natural sway.
+      const foliageGroups = [];
+      const leafMaterial = new THREE.MeshStandardMaterial({ color: 0x557c67, roughness: 0.88, side: THREE.DoubleSide });
+      const leafLightMaterial = new THREE.MeshStandardMaterial({ color: 0x86a98a, roughness: 0.9, side: THREE.DoubleSide });
+      const stemMaterial = new THREE.MeshStandardMaterial({ color: 0x485e4d, roughness: 0.92 });
+      const leafGeometry = new THREE.SphereGeometry(1, lowPower ? 6 : 9, lowPower ? 5 : 7);
+      const stemGeometry = new THREE.CylinderGeometry(0.018, 0.035, 1, 5);
+      const plantDummy = new THREE.Object3D();
+      function addPlantBed(x, z, width, depth, count) {
+        addBox(width, 0.32, depth, x, 0.18, z, darkConcrete);
+        addBox(width - 0.16, 0.12, depth - 0.16, x, 0.38, z, new THREE.MeshStandardMaterial({ color: 0x343d32, roughness: 1 }));
+        const bed = new THREE.Group();
+        bed.position.set(x, 0, z);
+        const stems = new THREE.InstancedMesh(stemGeometry, stemMaterial, count);
+        const darkLeaves = new THREE.InstancedMesh(leafGeometry, leafMaterial, count * 2);
+        const lightLeaves = new THREE.InstancedMesh(leafGeometry, leafLightMaterial, count * 2);
+        stems.castShadow = darkLeaves.castShadow = lightLeaves.castShadow = !lowPower;
+        let darkIndex = 0, lightIndex = 0;
+        for (let i = 0; i < count; i++) {
+          const localX = (Math.random() - 0.5) * (width - 0.4);
+          const localZ = (Math.random() - 0.5) * (depth - 0.35);
+          const height = 0.55 + Math.random() * 0.85;
+          plantDummy.position.set(localX, 0.45 + height * 0.5, localZ);
+          plantDummy.rotation.set(0, 0, 0);
+          plantDummy.scale.set(1, height, 1);
+          plantDummy.updateMatrix();
+          stems.setMatrixAt(i, plantDummy.matrix);
+          for (let j = 0; j < 4; j++) {
+            const angle = (j / 4) * Math.PI * 2 + i * 0.7;
+            plantDummy.position.set(
+              localX + Math.cos(angle) * (0.18 + height * 0.12),
+              0.45 + height * (0.35 + (j % 2) * 0.13),
+              localZ + Math.sin(angle) * (0.18 + height * 0.12)
+            );
+            plantDummy.rotation.set(0, -angle, Math.cos(angle) * 0.55);
+            plantDummy.scale.set(0.12, 0.38 + Math.random() * 0.12, 0.055);
+            plantDummy.updateMatrix();
+            if (j % 2) darkLeaves.setMatrixAt(darkIndex++, plantDummy.matrix);
+            else lightLeaves.setMatrixAt(lightIndex++, plantDummy.matrix);
+          }
+        }
+        stems.instanceMatrix.needsUpdate = true;
+        darkLeaves.instanceMatrix.needsUpdate = true;
+        lightLeaves.instanceMatrix.needsUpdate = true;
+        bed.add(stems, darkLeaves, lightLeaves);
+        world.add(bed);
+        foliageGroups.push({ group: bed, phase: Math.random() * Math.PI * 2, amount: 0.018 + Math.random() * 0.018 });
+      }
+      addPlantBed(-6.1, -1.5, 2.65, 1.65, lowPower ? 5 : 9);
+      addPlantBed(6.1, -1.5, 2.65, 1.65, lowPower ? 5 : 9);
+      addPlantBed(-6.1, 5.8, 2.6, 1.25, lowPower ? 4 : 7);
+      addPlantBed(6.1, 5.8, 2.6, 1.25, lowPower ? 4 : 7);
+
+      // Fine path markers and low-level wall washers anchor the scene at human scale.
+      for (let i = -3; i <= 3; i++) {
+        const x = i * 2.15;
+        addBox(0.72, 0.018, 0.035, x, 0.18, 5.58, detailMetal);
+        addBox(0.24, 0.018, 0.04, x, 0.195, 5.58, i % 2 ? cyanStrip : warmStrip);
+      }
+
       // Water surface: a subtle animated height field with restrained reflections.
       waterGeometry = new THREE.PlaneGeometry(7.95, 4.55, lowPower ? 22 : 38, lowPower ? 14 : 24);
       waterBase = waterGeometry.attributes.position.array.slice();
@@ -283,7 +380,7 @@
       const wireGroup = new THREE.Group();
       const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x67dce8, transparent: true, opacity: 0.78 });
       world.traverse(obj => {
-        if (!obj.isMesh || obj === waterMesh) return;
+        if (!obj.isMesh || obj === waterMesh || obj.isInstancedMesh) return;
         const edges = new THREE.EdgesGeometry(obj.geometry, 22);
         const lines = new THREE.LineSegments(edges, edgeMaterial);
         lines.position.copy(obj.position);
@@ -411,6 +508,10 @@
           camera.lookAt(0, 2.1, -1.4);
         }
         if (!reduced) {
+          foliageGroups.forEach(item => {
+            item.group.rotation.z = Math.sin(elapsed * 0.72 + item.phase) * item.amount;
+            item.group.rotation.x = Math.cos(elapsed * 0.58 + item.phase) * item.amount * 0.42;
+          });
           updateWater(elapsed);
           const fp = fallGeo.attributes.position.array;
           for (let i = 0; i < fallCount; i++) {
@@ -455,8 +556,8 @@
         scene?.traverse(obj => {
           if (obj.geometry && obj.geometry !== waterGeometry) obj.geometry.dispose();
           if (obj.material && obj.material !== waterMesh?.material) {
-            if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-            else obj.material.dispose();
+            if (Array.isArray(obj.material)) obj.material.forEach(m => { m.map?.dispose(); m.bumpMap?.dispose(); m.roughnessMap?.dispose(); m.dispose(); });
+            else { obj.material.map?.dispose(); obj.material.bumpMap?.dispose(); obj.material.roughnessMap?.dispose(); obj.material.dispose(); }
           }
         });
       }, { once: true });
