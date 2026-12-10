@@ -128,7 +128,7 @@
       concreteGrain.colorSpace = THREE.SRGBColorSpace;
       concreteGrain.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
       concreteGrain.needsUpdate = true;
-      [concrete, paleConcrete, darkConcrete, floorMat, rimMat].filter(Boolean).forEach(material => {
+      [concrete, paleConcrete, darkConcrete, floorMat].filter(Boolean).forEach(material => {
         material.map = concreteGrain;
         material.bumpMap = concreteGrain;
         material.bumpScale = 0.035;
