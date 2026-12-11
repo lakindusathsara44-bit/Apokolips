@@ -1,23 +1,190 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#050609">
-<link rel="icon" type="image/x-icon" href="file_00000000a7ec820890154ca6ed49b608.ico?v=20261107d"><link rel="apple-touch-icon" href="file_00000000a7ec820890154ca6ed49b608.png?v=20261107b">
-<meta name="description" content="Discover projects, portfolios, businesses, and innovations shared by the Apokolips community."><meta name="robots" content="index, follow, max-image-preview:large"><link rel="canonical" href="https://apokolips.xyz/project.gallery.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Apokolips"><meta property="og:title" content="Community Project Gallery | Apokolips"><meta property="og:description" content="Discover projects, portfolios, businesses, and innovations shared by the community."><meta property="og:url" content="https://apokolips.xyz/project.gallery.html"><meta property="og:image" content="https://apokolips.xyz/file_00000000a7ec820890154ca6ed49b608.png"><meta name="twitter:card" content="summary_large_image">
-<title>Community Project Gallery | Apokolips</title><link rel="stylesheet" href="style.css?v=20261107c">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050609">
+<title>Community Projects — Apokolips</title>
+<meta name="description" content="Explore websites, portfolios, businesses, and creative innovations shared by the Apokolips community. Discover the people and projects building something real.">
+<link rel="canonical" href="https://apokolips.xyz/project.gallery.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Apokolips">
+<meta property="og:title" content="Community Projects — Apokolips">
+<meta property="og:description" content="A 3D showcase of projects, portfolios, businesses, and ideas from the Apokolips community.">
+<meta property="og:url" content="https://apokolips.xyz/project.gallery.html">
+<meta property="og:image" content="https://apokolips.xyz/file_00000000a7ec820890154ca6ed49b608.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://apokolips.xyz/file_00000000a7ec820890154ca6ed49b608.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
-.gallery-intro{max-width:760px;margin-bottom:30px}.gallery-tools{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}.gallery-filter{border:1px solid var(--line);background:rgba(15,19,27,.8);color:#cbd7e8;padding:9px 15px;border-radius:7px;font:inherit;font-size:12px;cursor:pointer}.gallery-filter.active,.gallery-filter:hover{border-color:rgba(112,169,255,.8);background:rgba(65,125,210,.18);color:#fff}
-.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.gallery-card{background:linear-gradient(145deg,rgba(16,20,28,.96),rgba(8,10,15,.98));border:1px solid var(--line);border-radius:12px;padding:23px;display:flex;flex-direction:column;min-height:260px;transition:transform .2s,border-color .2s,box-shadow .2s}.gallery-card:hover{transform:translateY(-5px);border-color:rgba(112,169,255,.7);box-shadow:0 12px 30px rgba(40,90,160,.16)}.gallery-card[hidden]{display:none}.gallery-card h2{font-size:21px;margin:15px 0 8px}.gallery-live-title{display:flex;align-items:center;gap:8px}@keyframes galleryGreenPulse{0%,100%{opacity:1}50%{opacity:.35}}.gallery-live-indicator{display:inline-flex;align-items:center;gap:4px;font:9px 'DM Mono',monospace;letter-spacing:.5px;color:#87d9ac;white-space:nowrap}.gallery-live-dot{display:inline-block;animation:galleryGreenPulse 1.15s ease-in-out infinite}.gallery-live-text{opacity:1;animation:none}@media(prefers-reduced-motion:reduce){.gallery-live-dot{animation:none}}.gallery-project-logo{width:64px;height:64px;object-fit:contain;display:block;margin:0 0 10px;border-radius:12px}.gallery-card p{color:#9ba8ba;font-size:13px;line-height:1.8}.gallery-type{font:10px 'DM Mono',monospace;letter-spacing:1.5px;color:#9dbde8}.gallery-tags{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 20px}.gallery-tags span{font-size:10px;color:#b8c9e2;border:1px solid rgba(112,169,255,.2);border-radius:20px;padding:5px 9px}.gallery-link{margin-top:auto;color:#cfe0fa;font-size:11px;font-weight:700;letter-spacing:1px;text-decoration:none}
-.submit-panel{margin-top:24px;padding:25px;border:1px solid var(--line);border-radius:12px;background:rgba(10,13,19,.8)}.submit-panel p{color:#9ba8ba;font-size:13px;line-height:1.8}.submit-button{display:inline-block;margin-top:10px;padding:11px 16px;border:1px solid rgba(112,169,255,.5);border-radius:7px;background:rgba(65,125,210,.15);color:#e2edff;text-decoration:none;font-size:12px;font-weight:700}@media(max-width:650px){.gallery-grid{grid-template-columns:1fr}}
-</style></head><body><canvas id="rain" aria-hidden="true"></canvas>
-<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark"><img src="file_00000000a7ec820890154ca6ed49b608.png?v=20261107b" alt="Apokolips logo"></span><span>APOKOLIPS</span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav class="nav"><a href="index.html">Home</a><a href="info.html">About Me</a><a class="active" href="project.gallery.html">Community Gallery</a><a href="My-project.html">My Projects</a></nav></header>
-<main class="page-shell"><div class="eyebrow">03 / COMMUNITY SHOWCASE</div><h1 class="page-title">Community <span class="gradient-text">gallery.</span></h1><div class="gallery-intro"><p class="page-lead">A place to discover projects, portfolios, businesses, and creative innovations made by people in our community. Have something to share? Submit it for review.</p></div>
-<div class="gallery-tools" role="group" aria-label="Filter projects"><button class="gallery-filter active" type="button" data-filter="all">All</button><button class="gallery-filter" type="button" data-filter="Portfolio">Portfolio</button><button class="gallery-filter" type="button" data-filter="Business">Business</button><button class="gallery-filter" type="button" data-filter="Innovation">Innovation</button><button class="gallery-filter" type="button" data-filter="OMS">OMS</button></div>
-<section class="gallery-grid" id="galleryGrid" aria-label="Community projects"><article class="gallery-card" data-tags="Portfolio Business Innovation"><div class="gallery-type">FEATURED · APOKOLIPS</div><img class="gallery-project-logo" src="file_00000000a7ec820890154ca6ed49b608.png?v=20261107b" alt="Apokolips website logo"><h2 class="gallery-live-title"><span class="gallery-project-name">Apokolips.xyz</span><span class="gallery-live-indicator" aria-label="Live"><span class="gallery-live-dot" aria-hidden="true">●</span><span class="gallery-live-text">[LIVE]</span></span></h2><p>A personal portfolio and project hub exploring web development, technology, learning, and digital ideas.</p><p><strong>Project Owner:</strong> Lakindu Sathsara</p><div class="gallery-tags"><span>Portfolio</span><span>Business</span><span>Innovation</span></div><a class="gallery-link" href="https://www.apokolips.xyz" target="_blank" rel="noopener">OPEN LIVE PREVIEW ↗</a></article><article class="gallery-card" data-tags="OMS Business Innovation"><div class="gallery-type">COMMUNITY PROJECT · OMS</div><img class="gallery-project-logo" src="IMG-20261104-WA0004.jpg" alt="Nexlymate project image"><h2 class="gallery-live-title"><span class="gallery-project-name">Nexlymate</span><span class="gallery-live-indicator" aria-label="Live"><span class="gallery-live-dot" aria-hidden="true">●</span><span class="gallery-live-text">[LIVE]</span></span></h2><p>An online business project showcasing an Order Management System (OMS) and business innovation.</p><p><strong>Project Owner:</strong> Vishwa Dasun</p><div class="gallery-tags"><span>OMS</span><span>Business</span><span>Innovation</span></div><a class="gallery-link" href="https://www.nexlymate.com" target="_blank" rel="noopener">OPEN LIVE PREVIEW ↗</a><a class="gallery-link" href="https://www.facebook.com/share/19shnjydyn/" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:10px;padding:7px 11px;border:1px solid rgba(112,169,255,.35);border-radius:6px;width:max-content;letter-spacing:.5px">FACEBOOK PAGE ↗</a></article><article class="gallery-card" data-tags="Innovation Portfolio"><div class="gallery-type">COMMUNITY PROJECT · WEBSITE</div><div class="project-icon" aria-hidden="true">✦</div><h2 class="gallery-live-title"><span class="gallery-project-name">My Special One</span><span class="gallery-live-indicator" aria-label="Live"><span class="gallery-live-dot" aria-hidden="true">●</span><span class="gallery-live-text">[LIVE]</span></span></h2><p>A live website project shared with the Apokolips community.</p><p><strong>Project Owner:</strong> Vindana Isuru</p><div class="gallery-tags"><span>Website</span><span>Innovation</span></div><a class="gallery-link" href="https://myspecial-one.netlify.app" target="_blank" rel="noopener noreferrer">OPEN LIVE PREVIEW ↗</a></article>
-<article class="gallery-card" data-tags="Portfolio"><div class="gallery-type">COMMUNITY PROJECT · PORTFOLIO</div><div class="project-icon" aria-hidden="true">◈</div><h2 class="gallery-live-title"><span class="gallery-project-name">Vindana Isuru Portfolio</span><span class="gallery-live-indicator" aria-label="Live"><span class="gallery-live-dot" aria-hidden="true">●</span><span class="gallery-live-text">[LIVE]</span></span></h2><p>A personal portfolio website presenting the work and profile of its owner.</p><p><strong>Project Owner:</strong> Vindana Isuru</p><div class="gallery-tags"><span>Portfolio</span><span>Personal Website</span></div><a class="gallery-link" href="https://vindana-isuru-portfolio.netlify.app" target="_blank" rel="noopener noreferrer">OPEN LIVE PREVIEW ↗</a></article>
-<article class="gallery-card" data-tags="Innovation"><div class="gallery-type">COMMUNITY PROJECT · WEB APP</div><div class="project-icon" aria-hidden="true">♫</div><h2 class="gallery-live-title"><span class="gallery-project-name">Sound Board Fun</span><span class="gallery-live-indicator" aria-label="Live"><span class="gallery-live-dot" aria-hidden="true">●</span><span class="gallery-live-text">[LIVE]</span></span></h2><p>A browser-based sound board project shared with the Apokolips community.</p><p><strong>Project Owner:</strong> Vindana Isuru</p><div class="gallery-tags"><span>Web App</span><span>Sound Board</span></div><a class="gallery-link" href="https://sound-board-fun.netlify.app" target="_blank" rel="noopener noreferrer">OPEN LIVE PREVIEW ↗</a></article></section>
-<section class="submit-panel"><div class="small-label">ADD YOUR WORK</div><h2>Show the community what you're building.</h2><p>Submit your project, portfolio, business, or innovation. Enter the project name, required owner name, a short description, and either a GitHub Pages link or your own domain link so visitors can preview your work. Select the relevant tags and attach your project icon/logo image to the email before sending. Submissions are reviewed before they appear in the gallery.</p><a class="submit-button" href="mailto:apokolips.contact@gmail.com?subject=Community%20Gallery%20Submission&amp;body=Hello%20Apokolips%20Team%2C%0A%0AI%20would%20like%20to%20submit%20my%20work%20to%20the%20Community%20Gallery.%0A%0AProject%20%2F%20Business%20Name%3A%20%0AOwner%20Name%20(Required)%3A%20%0ADescription%3A%20%0AGitHub%20Pages%20Link%20OR%20Custom%20Domain%20Link%20(for%20preview)%3A%20%0ATags%20(Portfolio%2C%20Business%2C%20Innovation)%3A%20%0AContact%20Email%3A%20%0AProject%20Icon%20%2F%20Logo%3A%20(Please%20attach%20the%20image%20file%20to%20this%20email)%0A%0AThank%20you.">SUBMIT YOUR PROJECT ↗</a></section></main>
-<footer class="footer"><span>© <span id="year"></span> Apokolips Community</span><span><a href="index.html">BACK TO HOME ↑</a></span></footer><script src="script.js"></script><script>
-document.querySelectorAll('.gallery-filter').forEach(button=>{button.addEventListener('click',()=>{const filter=button.dataset.filter;document.querySelectorAll('.gallery-filter').forEach(item=>item.classList.toggle('active',item===button));document.querySelectorAll('.gallery-card').forEach(card=>{card.hidden=filter!=='all'&&!card.dataset.tags.split(' ').includes(filter);});});});
+:root{--bg:#050609;--ink:#e8f1ff;--mute:#8290a8;--line:rgba(143,190,255,.15);--blue:#38b6ff;--cyan:#8fe3ff;--serif:"Newsreader",Georgia,serif;--sans:"Geist",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+#space{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:auto;touch-action:pan-y}
+.ambient{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(17,69,116,.16),transparent 52%),linear-gradient(180deg,rgba(5,6,9,.08),rgba(5,6,9,.75))}
+header{position:fixed;z-index:20;top:0;left:0;right:0;height:76px;padding:0 clamp(18px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.055);background:rgba(5,6,9,.48);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:11px;font-size:12px;font-weight:700;letter-spacing:.19em}
+.brand img{width:29px;height:29px;object-fit:contain}
+nav{display:flex;align-items:center;gap:clamp(14px,3vw,34px)}
+nav a{font-size:11px;color:#8997ad;transition:color .2s}
+nav a:hover,nav a.active{color:#e8f1ff}
+main{position:relative;z-index:3;pointer-events:none;min-height:100vh;padding:clamp(116px,16vh,170px) 24px 80px;display:flex;flex-direction:column;align-items:center}
+.intro{text-align:center;max-width:760px;pointer-events:none}
+.kicker{font:10px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:#80cfff}
+h1{font:300 clamp(38px,7vw,76px)/1.02 var(--serif);letter-spacing:-.045em;margin:17px 0 15px}
+h1 span{font-style:italic;color:var(--cyan)}
+.lead{max-width:590px;margin:auto;color:#9baac0;font:17px/1.55 var(--serif)}
+.count{margin-top:20px;color:#66758d;font:10px var(--sans);letter-spacing:.17em;text-transform:uppercase}
+.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:32px;pointer-events:auto}
+.filter{border:1px solid var(--line);border-radius:30px;padding:9px 15px;background:rgba(9,15,25,.62);color:#91a2bb;font-size:10px;letter-spacing:.08em;cursor:pointer;transition:.25s}
+.filter:hover,.filter.active{color:#eff8ff;border-color:rgba(105,190,255,.7);background:rgba(43,128,190,.2);box-shadow:0 0 22px rgba(56,182,255,.1)}
+.stage{position:relative;width:min(100%,1100px);height:clamp(360px,53vh,590px);margin-top:0;pointer-events:none}
+.stage-hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#66758b;font-size:9px;letter-spacing:.2em;text-transform:uppercase;pointer-events:none}
+.stage-hint span{color:#a9dfff}
+#detail-backdrop{position:fixed;inset:0;z-index:40;background:rgba(2,4,8,.72);backdrop-filter:blur(9px);opacity:0;visibility:hidden;transition:.3s}
+#detail{position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-46%) scale(.98);width:min(560px,calc(100% - 28px));padding:26px;border:1px solid rgba(122,190,255,.22);border-radius:13px;background:linear-gradient(145deg,rgba(13,22,36,.97),rgba(5,8,14,.98));box-shadow:0 25px 100px rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .3s,transform .45s cubic-bezier(.16,1,.3,1),visibility .3s}
+#detail.open{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
+#detail-backdrop.open{opacity:1;visibility:visible}
+.detail-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.detail-type{font-size:9px;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+#close{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.04);cursor:pointer;color:#b9c9df}
+#detail h2{font:400 clamp(24px,5vw,34px)/1.1 var(--serif);margin:22px 0 10px}
+#detail p{font:16px/1.6 var(--serif);color:#aebbd0}
+.owner{margin-top:17px!important;font:10px var(--sans)!important;color:#7f91aa!important;letter-spacing:.08em}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:20px 0}
+.tags span{font-size:9px;color:#b6c9e2;padding:6px 9px;border:1px solid rgba(112,169,255,.2);border-radius:20px;background:rgba(44,87,130,.12)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:23px}
+.action{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:0 15px;border:1px solid rgba(112,169,255,.35);border-radius:6px;color:#dcecff;font-size:10px;letter-spacing:.06em;background:rgba(56,130,190,.12)}
+.action.primary{background:var(--blue);color:#04101b;border-color:var(--blue);font-weight:700}
+.submit{position:relative;z-index:3;pointer-events:auto;width:min(820px,100%);margin:8px auto 0;padding:30px;border:1px solid rgba(112,169,255,.16);border-radius:12px;background:linear-gradient(145deg,rgba(13,20,32,.83),rgba(7,10,16,.86));text-align:center}
+.submit .kicker{font-size:9px}
+.submit h2{font:400 clamp(25px,4vw,36px)/1.15 var(--serif);margin:13px 0 10px}
+.submit p{max-width:620px;margin:0 auto;color:#91a0b6;font:15px/1.65 var(--serif)}
+.submit a{display:inline-flex;margin-top:20px;padding:12px 18px;border-radius:6px;background:rgba(56,182,255,.15);border:1px solid rgba(112,190,255,.45);color:#e5f4ff;font-size:10px;font-weight:600;letter-spacing:.1em}
+footer{position:relative;z-index:3;display:flex;justify-content:space-between;gap:15px;padding:28px clamp(20px,5vw,76px);color:#65738a;font-size:9px;letter-spacing:.12em}
+footer a{color:#9aaac0}
+#fallback{display:none;position:relative;z-index:4;width:min(900px,100%);grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0 36px}
+.fallback-card{padding:18px;border:1px solid var(--line);border-radius:8px;background:#0a101b}
+.fallback-card h3{font:18px var(--serif);margin:8px 0}.fallback-card p{font:13px/1.5 var(--serif);color:#9baac0}
+@media(max-width:650px){header{height:64px;padding:0 16px}.brand{font-size:10px}nav{gap:13px}nav a{font-size:9px}nav a:nth-child(2){display:none}main{padding:112px 16px 54px}.lead{font-size:15px}.stage{height:390px;margin-top:4px}.submit{padding:24px 18px}footer{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="space" aria-label="Interactive three-dimensional community project showcase. Drag to rotate and select a project to learn more."></canvas>
+<div class="ambient"></div>
+<header>
+<a class="brand" href="index.html"><img src="https://apokolips.xyz/file_00000000a7ec820890154ca6ed49b608.png" alt="">APOKOLIPS</a>
+<nav aria-label="Main navigation"><a href="index.html">Home</a><a href="info.html">About Me</a><a class="active" href="project.gallery.html">Community</a><a href="My-project.html">My Projects</a></nav>
+</header>
+<main>
+<section class="intro">
+<div class="kicker">03 / THE COMMUNITY UNIVERSE</div>
+<h1>Made by many.<br><span>Shared with everyone.</span></h1>
+<p class="lead">A meeting place for ideas, independent projects, creative experiments, and the people bringing them to life. Explore what our community is building.</p>
+<div class="count" id="count">05 PROJECTS · ONE COMMUNITY</div>
+<div class="controls" role="group" aria-label="Filter community projects">
+<button class="filter active" data-filter="All" type="button">All projects</button>
+<button class="filter" data-filter="Portfolio" type="button">Portfolio</button>
+<button class="filter" data-filter="Business" type="button">Business</button>
+<button class="filter" data-filter="Innovation" type="button">Innovation</button>
+<button class="filter" data-filter="OMS" type="button">OMS</button>
+</div>
+</section>
+<section class="stage" aria-label="Three-dimensional project constellation">
+<div class="stage-hint"><span>Drag</span> to explore &nbsp;·&nbsp; Select a project to discover it</div>
+</section>
+<section id="fallback" aria-label="Community projects list"></section>
+<section class="submit">
+<div class="kicker">YOUR IDEA BELONGS HERE</div>
+<h2>Have something worth sharing?</h2>
+<p>Bring your website, portfolio, business, or experiment into the community showcase. Send us the project name, owner name, a short description, a live preview link, relevant categories, and your logo or project icon. Every submission is reviewed before it is published.</p>
+<a href="mailto:apokolips.contact@gmail.com?subject=Community%20Project%20Submission&amp;body=Hello%20Apokolips%20Team%2C%0A%0AI%20would%20like%20to%20submit%20my%20project%20to%20the%20Community%20Showcase.%0A%0AProject%20Name%3A%20%0AOwner%20Name%3A%20%0ADescription%3A%20%0ALive%20Preview%20URL%3A%20%0ACategories%3A%20%0AContact%20Email%3A%20%0A%0AI%20will%20attach%20the%20project%20logo%20or%20icon%20to%20this%20email.%0A%0AThank%20you.">SUBMIT A PROJECT ↗</a>
+</section>
+</main>
+<div id="detail-backdrop"></div>
+<aside id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+<div class="detail-top"><span class="detail-type" id="detail-type">COMMUNITY PROJECT</span><button id="close" type="button" aria-label="Close project details">×</button></div>
+<h2 id="detail-title"></h2><p id="detail-description"></p><p class="owner" id="detail-owner"></p>
+<div class="tags" id="detail-tags"></div><div class="actions" id="detail-actions"></div>
+</aside>
+<footer><span>© <span id="year"></span> APOKOLIPS COMMUNITY</span><a href="index.html">BACK TO HOME ↑</a></footer>
+<script type="module">
+import * as THREE from 'three';
+const projects=[
+{id:'001',name:'Apokolips.xyz',type:'FEATURED · APOKOLIPS',owner:'Lakindu Sathsara',description:'A personal portfolio and project hub exploring web development, technology, learning, and digital ideas. Built as a home for experiments and things made real.',tags:['Portfolio','Business','Innovation'],url:'https://www.apokolips.xyz',glyph:'A',accent:195,featured:true},
+{id:'002',name:'Nexlymate',type:'COMMUNITY PROJECT · OMS',owner:'Vishwa Dasun',description:'An online business project showcasing an Order Management System (OMS) and business innovation.',tags:['OMS','Business','Innovation'],url:'https://www.nexlymate.com',extra:[{label:'Facebook page',url:'https://www.facebook.com/share/19shnjydyn/'}],glyph:'N',accent:215},
+{id:'003',name:'My Special One',type:'COMMUNITY PROJECT · WEBSITE',owner:'Vindana Isuru',description:'A live website project shared with the Apokolips community, representing an individual creative idea brought online.',tags:['Website','Innovation','Portfolio'],url:'https://myspecial-one.netlify.app',glyph:'✦',accent:185},
+{id:'004',name:'Vindana Isuru Portfolio',type:'COMMUNITY PROJECT · PORTFOLIO',owner:'Vindana Isuru',description:'A personal portfolio website presenting the work, profile, and digital presence of its owner.',tags:['Portfolio','Personal Website'],url:'https://vindana-isuru-portfolio.netlify.app',glyph:'V',accent:230},
+{id:'005',name:'Sound Board Fun',type:'COMMUNITY PROJECT · WEB APP',owner:'Vindana Isuru',description:'A browser-based sound board project shared with the Apokolips community.',tags:['Web App','Sound Board','Innovation'],url:'https://sound-board-fun.netlify.app',glyph:'♫',accent:200}
+];
+const canvas=document.querySelector('#space'),fallback=document.querySelector('#fallback'),detail=document.querySelector('#detail'),backdrop=document.querySelector('#detail-backdrop');
+document.querySelector('#year').textContent=new Date().getFullYear();
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer,scene,camera,group,raycaster,mouse,items=[],activeFilter='All',dragging=false,down={x:0,y:0},moved=0,rotX=-.12,rotY=0,velX=0,velY=0,raf=0;
+function makeTexture(p,i){
+ const c=document.createElement('canvas');c.width=720;c.height=450;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,720,450);g.addColorStop(0,'#08101c');g.addColorStop(1,'#101d31');x.fillStyle=g;x.fillRect(0,0,720,450);
+ const glow=x.createRadialGradient(360,205,10,360,205,300);glow.addColorStop(0,'hsla('+p.accent+',90%,55%,.28)');glow.addColorStop(1,'hsla('+p.accent+',90%,40%,0)');x.fillStyle=glow;x.fillRect(0,0,720,450);
+ x.strokeStyle='rgba(143,227,255,.10)';x.lineWidth=1;for(let k=35;k<720;k+=42){x.beginPath();x.moveTo(k,0);x.lineTo(k,450);x.stroke()}for(let k=35;k<450;k+=42){x.beginPath();x.moveTo(0,k);x.lineTo(720,k);x.stroke()}
+ x.strokeStyle='rgba(143,227,255,.32)';x.strokeRect(1,1,718,448);
+ x.fillStyle='#8fe3ff';x.font='500 20px Geist,Arial';x.fillText(p.type,34,43);
+ x.fillStyle='#f0f6ff';x.textAlign='center';x.textBaseline='middle';x.font='300 112px Newsreader,Georgia,serif';x.fillText(p.glyph,360,213);
+ x.fillStyle='#e8f1ff';x.font='500 30px Geist,Arial';x.fillText(p.name,360,330);
+ x.fillStyle='#8496b0';x.font='18px Geist,Arial';x.fillText('APOKOLIPS COMMUNITY',360,382);
+ return new THREE.CanvasTexture(c);
+}
+function addFallback(){
+ fallback.style.display='grid';
+ projects.forEach(p=>{const el=document.createElement('article');el.className='fallback-card';const h=document.createElement('h3'),d=document.createElement('p'),a=document.createElement('a');h.textContent=p.name;d.textContent=p.description;a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open live preview ↗';a.style.cssText='display:inline-block;margin-top:12px;color:#8fe3ff;font-size:11px';el.append(h,d,a);fallback.append(el)});
+}
+try{
+ renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setClearColor(0,0);
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,14);
+ group=new THREE.Group();scene.add(group);raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
+ scene.add(new THREE.AmbientLight(0xffffff,1.5));
+ const light=new THREE.PointLight(0x3d9fff,28,35);light.position.set(2,5,8);scene.add(light);
+ const count=projects.length,phi=Math.PI*(3-Math.sqrt(5));
+ projects.forEach((p,i)=>{
+  const y=1-(i/(count-1))*2,r=Math.sqrt(1-y*y),a=phi*i;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(3.35,2.1),new THREE.MeshBasicMaterial({map:makeTexture(p,i),transparent:true,side:THREE.DoubleSide}));
+  mesh.position.set(Math.cos(a)*r*4.5,y*4.5,Math.sin(a)*r*4.5);
+  mesh.lookAt(mesh.position.clone().multiplyScalar(2));mesh.userData={project:p,index:i};
+  group.add(mesh);items.push(mesh);
+ });
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(4.85,.012,8,140),new THREE.MeshBasicMaterial({color:0x327dbb,transparent:true,opacity:.22}));ring.rotation.x=.35;group.add(ring);
+ const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.05,.008,8,140),new THREE.MeshBasicMaterial({color:0x7acfff,transparent:true,opacity:.12}));ring2.rotation.y=.7;ring2.rotation.x=1.1;group.add(ring2);
+ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ resize();addEventListener('resize',resize);
+ function setFilter(filter){activeFilter=filter;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));let visible=0;items.forEach(m=>{const ok=filter==='All'||m.userData.project.tags.includes(filter);m.visible=ok;if(ok)visible++});document.querySelector('#count').textContent=String(visible).padStart(2,'0')+' PROJECTS · ONE COMMUNITY'}
+ document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
+ function openProject(p){
+  document.querySelector('#detail-type').textContent=p.type;document.querySelector('#detail-title').textContent=p.name;document.querySelector('#detail-description').textContent=p.description;document.querySelector('#detail-owner').textContent='PROJECT OWNER  /  '+p.owner;
+  const tags=document.querySelector('#detail-tags');tags.replaceChildren();p.tags.forEach(t=>{const s=document.createElement('span');s.textContent=t;tags.append(s)});
+  const actions=document.querySelector('#detail-actions');actions.replaceChildren();
+  const link=document.createElement('a');link.className='action primary';link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='OPEN LIVE PREVIEW ↗';actions.append(link);
+  (p.extra||[]).forEach(e=>{const a=document.createElement('a');a.className='action';a.href=e.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=e.label+' ↗';actions.append(a)});
+  detail.classList.add('open');backdrop.classList.add('open');document.querySelector('#close').focus();
+ }
+ function closeDetail(){detail.classList.remove('open');backdrop.classList.remove('open')}
+ document.querySelector('#close').addEventListener('click',closeDetail);backdrop.addEventListener('click',closeDetail);addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+ function point(e){const rect=canvas.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);return raycaster.intersectObjects(items.filter(m=>m.visible),false)[0]?.object||null}
+ canvas.addEventListener('pointerdown',e=>{dragging=true;moved=0;down={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(dragging){const dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);rotY+=dx*.006;rotX+=dy*.004;velY=dx*.0008;velX=dy*.0005;down={x:e.clientX,y:e.clientY}}else{const hit=point(e);canvas.style.cursor=hit?'pointer':'grab';items.forEach(m=>{const target=m===hit?1.09:1;m.scale.lerp(new THREE.Vector3(target,target,1),.16)})}});
+ canvas.addEventListener('pointerup',e=>{dragging=false;if(moved<9){const hit=point(e);if(hit)openProject(hit.userData.project)}});
+ canvas.addEventListener('pointercancel',()=>dragging=false);
+ function animate(){raf=requestAnimationFrame(animate);if(!dragging&&!reduced){rotY+=velY;rotX+=velX;velX*=.96;velY*=.96;rotY+=.0007}group.rotation.x=rotX;group.rotation.y=rotY;renderer.render(scene,camera)}
+ animate();
+ if(!reduced&&window.gsap)gsap.from('.intro>*',{opacity:0,y:22,duration:1,ease:'power3.out',stagger:.09,delay:.15});
+}catch(err){console.warn('3D showcase unavailable:',err);addFallback();document.querySelector('#count').textContent='05 PROJECTS · ONE COMMUNITY'}
 </script>
-  <script src="./assets/home/background-music.js?v=20261211a"></script>
-</body></html>
+<script src="./assets/home/background-music.js?v=20261211a"></script>
+</body>
+</html>
