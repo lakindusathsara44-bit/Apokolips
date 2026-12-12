@@ -72,7 +72,7 @@ try {
 
   console.log("Scene 2/4 — real-time Three.js 3D project sphere");
   await page.goto(projectsUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
-  await waitForSelector("#dock");
+  await waitForSelector(page, "#dock");
   await page.waitForFunction(() => {
     const canvas = document.querySelector("#gl");
     return canvas && canvas.width > 0 && canvas.height > 0 && getComputedStyle(canvas).opacity !== "0";
@@ -83,7 +83,7 @@ try {
 
   console.log("Scene 3/4 — curated project portfolio");
   await page.locator("#dock .tab[data-v='projects']").click();
-  await waitForSelector("#grid .t");
+  await waitForSelector(page, "#grid .t");
   await page.waitForFunction(() => document.querySelectorAll("#grid .t").length >= 10);
   const projectsStart = Date.now();
   await holdUntil(projectsStart, 4.0);
