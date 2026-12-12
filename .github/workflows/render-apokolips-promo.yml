@@ -1,61 +1,107 @@
-name: Render Apokolips Promo Video
+name: Build Apokolips 90 FPS Music-Only Promo
 
 on:
   workflow_dispatch:
   pull_request:
     paths:
-      - "promo-video/**"
       - ".github/workflows/render-apokolips-promo.yml"
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: apokolips-promo-video-${{ github.ref }}
-  cancel-in-progress: true
+  group: apokolips-promo-90fps
+  cancel-in-progress: false
 
 jobs:
-  render:
-    name: Render 60-second 16:9 MP4
+  encode:
+    name: Interpolate and encode final 90 FPS MP4
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
-      - name: Check out repository
+      - name: Check out production source
         uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
 
       - name: Install FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install --yes ffmpeg
 
-      - name: Install renderer dependencies
-        working-directory: promo-video
-        run: npm install --no-audit --no-fund
-
-      - name: Install Playwright Chromium
-        working-directory: promo-video
-        run: npx playwright install --with-deps chromium
-
-      - name: Render promo video
-        working-directory: promo-video
-        run: npm run render
-
-      - name: Verify MP4 output
+      - name: Retrieve original successful render artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test -s promo-video/output/apokolips-promo-60s.mp4
-          duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 promo-video/output/apokolips-promo-60s.mp4)
-          python -c 'import sys; d=float(sys.argv[1]); assert abs(d - 60.0) < 0.05, f"Expected 60.000s, got {d:.6f}s"' "$duration"
-          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of default=noprint_wrappers=1 promo-video/output/apokolips-promo-60s.mp4
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/16620371424/zip" \
+            --output original-render.zip
+          unzip -o original-render.zip -d original-render
+          SOURCE_VIDEO="$(find original-render -type f -name '*.mp4' -print -quit)"
+          test -n "${SOURCE_VIDEO}"
+          mkdir -p work output
+          cp "${SOURCE_VIDEO}" work/original.mp4
+          test -s assets/h6o7uvrvdjllo7yl9njo.mp3
 
-      - name: Upload MP4 artifact
+      - name: Verify source video and original soundtrack
+        run: |
+          set -euo pipefail
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels -of json work/original.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 assets/h6o7uvrvdjllo7yl9njo.mp3
+
+      - name: Interpolate to 90 FPS and replace all audio with original music
+        run: |
+          set -euo pipefail
+          ffmpeg -hide_banner -y \
+            -i work/original.mp4 \
+            -stream_loop -1 -i assets/h6o7uvrvdjllo7yl9njo.mp3 \
+            -filter_complex \
+            "[0:v]trim=start=0:duration=60,setpts=PTS-STARTPTS,minterpolate=fps=90:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1920:1080:flags=lanczos,format=yuv420p[v];[1:a]atrim=duration=60,asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=0.68,afade=t=in:st=0:d=1.4,afade=t=out:st=56:d=4[a]" \
+            -map "[v]" -map "[a]" \
+            -t 60 -frames:v 5400 -r 90 -fps_mode cfr \
+            -c:v libx264 -preset medium -crf 19 -profile:v high -level:v 4.2 -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -movflags +faststart \
+            output/Apokolips-Promo-60s-90FPS-Music-Only.mp4
+
+      - name: Strict technical verification
+        run: |
+          set -euo pipefail
+          test -s output/Apokolips-Promo-60s-90FPS-Music-Only.mp4
+          ffprobe -v error -count_frames -show_entries format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,nb_read_frames,sample_rate,channels -of json output/Apokolips-Promo-60s-90FPS-Music-Only.mp4 > output/verification.json
+          cat output/verification.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("output/verification.json").read_text())
+          streams=d["streams"]
+          video=[s for s in streams if s.get("codec_type")=="video"]
+          audio=[s for s in streams if s.get("codec_type")=="audio"]
+          assert len(video)==1, f"Expected one video stream, got {len(video)}"
+          assert len(audio)==1, f"Expected one audio stream, got {len(audio)}"
+          v,a=video[0],audio[0]
+          assert v["codec_name"]=="h264"
+          assert (v["width"],v["height"])==(1920,1080)
+          assert v["r_frame_rate"]=="90/1", v["r_frame_rate"]
+          assert v["avg_frame_rate"]=="90/1", v["avg_frame_rate"]
+          assert int(v.get("nb_read_frames",v.get("nb_frames",0)))==5400, v
+          assert a["codec_name"]=="aac"
+          assert a["sample_rate"]=="48000"
+          assert a["channels"]==2
+          duration=float(d["format"]["duration"])
+          assert abs(duration-60.0)<0.02, duration
+          assert all(s.get("codec_type") in ("video","audio") for s in streams), "Unexpected subtitle/data stream"
+          print("PASS: 60.000s, 1920x1080, genuine 90/1 FPS, 5400 decoded frames, H.264, AAC 48kHz stereo, no subtitle stream.")
+          PY
+
+      - name: Upload final MP4 and verification report
         uses: actions/upload-artifact@v4
         with:
-          name: apokolips-promo-video-60s
-          path: promo-video/output/apokolips-promo-60s.mp4
+          name: apokolips-promo-90fps-music-only
+          path: |
+            output/Apokolips-Promo-60s-90FPS-Music-Only.mp4
+            output/verification.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
