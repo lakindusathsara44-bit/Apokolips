@@ -68,7 +68,7 @@ try {
     if (video) { video.muted = true; video.play().catch(() => {}); }
   });
   contentStart = Date.now();
-  await holdUntil(contentStart, 3.5);
+  await holdUntil(contentStart, 2.5);
 
   console.log("Scene 2/4 — real-time Three.js 3D project sphere");
   await page.goto(projectsUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
@@ -77,16 +77,15 @@ try {
     const canvas = document.querySelector("#gl");
     return canvas && canvas.width > 0 && canvas.height > 0 && getComputedStyle(canvas).opacity !== "0";
   }, null, { timeout: 18000 });
-  await page.waitForFunction(() => document.querySelector("#dock .tab[data-v='gallery']")?.classList.contains("on"), { timeout: 10000 });
-  const galleryStart = Date.now();
-  await holdUntil(galleryStart, 4.0);
+  await page.waitForFunction(() => document.querySelector("#dock .tab[data-v='gallery']")?.classList.contains("on"), null, { timeout: 10000 });
+  await holdUntil(contentStart, 6.0);
 
   console.log("Scene 3/4 — curated project portfolio");
   await page.locator("#dock .tab[data-v='projects']").click();
   await waitForSelector(page, "#grid .t");
   await page.waitForFunction(() => document.querySelectorAll("#grid .t").length >= 10);
-  const projectsStart = Date.now();
-  await holdUntil(projectsStart, 4.0);
+  await sleep(2400);
+  await holdUntil(contentStart, 10.5);
 
   console.log("Scene 4/4 — branded closing frame");
   await page.evaluate(() => {
