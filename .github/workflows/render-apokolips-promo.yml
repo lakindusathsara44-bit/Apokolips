@@ -11,7 +11,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: apokolips-promo-90fps
+  group: apokolips-promo-90fps-motion-v2
   cancel-in-progress: false
 
 jobs:
@@ -58,7 +58,7 @@ jobs:
             -i work/original.mp4 \
             -stream_loop -1 -i assets/h6o7uvrvdjllo7yl9njo.mp3 \
             -filter_complex \
-            "[0:v]trim=start=0:duration=60,setpts=PTS-STARTPTS,minterpolate=fps=90:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1920:1080:flags=lanczos,format=yuv420p[v];[1:a]atrim=duration=60,asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=0.68,afade=t=in:st=0:d=1.4,afade=t=out:st=56:d=4[a]" \
+            "[0:v]trim=start=0:duration=60,setpts=PTS-STARTPTS,minterpolate=fps=90:mi_mode=mci:mc_mode=obmc:me_mode=bilat:me=ds:search_param=16:vsbmc=0,scale=1920:1080:flags=lanczos,format=yuv420p[v];[1:a]atrim=duration=60,asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=0.68,afade=t=in:st=0:d=1.4,afade=t=out:st=56:d=4[a]" \
             -map "[v]" -map "[a]" \
             -t 60 -frames:v 5400 -r 90 -fps_mode cfr \
             -c:v libx264 -preset medium -crf 19 -profile:v high -level:v 5.1 -pix_fmt yuv420p \
