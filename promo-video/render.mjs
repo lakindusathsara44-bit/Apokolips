@@ -6,15 +6,16 @@ import { spawn } from "node:child_process";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outputDir = resolve(here, "output");
-const outputFile = resolve(outputDir, "apokolips-promo-15s.mp4");
+const outputFile = resolve(outputDir, "apokolips-promo-60s.mp4");
 const homeUrl = process.env.APOKOLIPS_HOME_URL || "https://www.apokolips.xyz/";
 const projectsUrl = process.env.APOKOLIPS_PROJECTS_URL || "https://www.apokolips.xyz/My-project.html#gallery";
+const communityUrl = process.env.APOKOLIPS_COMMUNITY_URL || "https://www.apokolips.xyz/project.gallery.html#gallery";
 const width = 1920;
 const height = 1080;
-const targetSeconds = 15;
+const targetSeconds = 60;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-async function waitForSelector(page, selector, timeout = 18000) {
+async function waitForSelector(page, selector, timeout = 20000) {
   await page.locator(selector).first().waitFor({ state: "visible", timeout });
 }
 function run(command, args) {
@@ -27,6 +28,12 @@ function run(command, args) {
 async function holdUntil(start, seconds) {
   const remaining = start + seconds * 1000 - Date.now();
   if (remaining > 0) await sleep(remaining);
+}
+async function waitFor3D(page) {
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("#gl");
+    return canvas && canvas.width > 0 && canvas.height > 0 && getComputedStyle(canvas).opacity !== "0";
+  }, null, { timeout: 20000 });
 }
 
 await mkdir(outputDir, { recursive: true });
@@ -46,7 +53,7 @@ try {
     recordVideo: { dir: outputDir, size: { width, height } }
   });
   page = await context.newPage();
-  page.setDefaultTimeout(18000);
+  page.setDefaultTimeout(20000);
   await page.addInitScript(() => {
     document.documentElement.style.background = "#050609";
     document.addEventListener("DOMContentLoaded", () => {
@@ -56,38 +63,44 @@ try {
   });
 
   recordingStart = Date.now();
-  console.log("Scene 1/4 — Apokolips Blue Sun homepage");
-  await page.goto(homeUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+
+  // 0–30s: the homepage is the hero of the film.
+  console.log("Scene 1/4 — Apokolips homepage and animated Blue Sun (30s)");
+  await page.goto(homeUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
   await waitForSelector(page, ".hero-wrap");
   await page.waitForFunction(() => {
     const video = document.querySelector(".glow video");
     return !video || video.readyState >= 2 || video.classList.contains("on");
-  }, null, { timeout: 12000 }).catch(() => {});
+  }, null, { timeout: 15000 }).catch(() => {});
   await page.evaluate(() => {
     const video = document.querySelector(".glow video");
     if (video) { video.muted = true; video.play().catch(() => {}); }
   });
   contentStart = Date.now();
-  await holdUntil(contentStart, 2.5);
+  await holdUntil(contentStart, 30);
 
-  console.log("Scene 2/4 — real-time Three.js 3D project sphere");
-  await page.goto(projectsUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+  // 30–45s: only the My Project page, showing its 3D gallery and project directory.
+  console.log("Scene 2/4 — My Project 3D experience (15s)");
+  await page.goto(projectsUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
   await waitForSelector(page, "#dock");
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector("#gl");
-    return canvas && canvas.width > 0 && canvas.height > 0 && getComputedStyle(canvas).opacity !== "0";
-  }, null, { timeout: 18000 });
-  await page.waitForFunction(() => document.querySelector("#dock .tab[data-v='gallery']")?.classList.contains("on"), null, { timeout: 10000 });
-  await holdUntil(contentStart, 6.0);
-
-  console.log("Scene 3/4 — curated project portfolio");
+  await waitFor3D(page);
+  await page.waitForFunction(() => document.querySelector("#dock .tab[data-v='gallery']")?.classList.contains("on"), null, { timeout: 12000 });
+  await holdUntil(contentStart, 37.5);
   await page.locator("#dock .tab[data-v='projects']").click();
   await waitForSelector(page, "#grid .t");
-  await page.waitForFunction(() => document.querySelectorAll("#grid .t").length >= 10);
-  await sleep(2400);
-  await holdUntil(contentStart, 10.5);
+  await page.waitForFunction(() => document.querySelectorAll("#grid .t").length >= 5);
+  await holdUntil(contentStart, 45);
 
-  console.log("Scene 4/4 — branded closing frame");
+  // 45–55s: only the Community Gallery page.
+  console.log("Scene 3/4 — Community Gallery (10s)");
+  await page.goto(communityUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await waitForSelector(page, "#dock");
+  await waitFor3D(page);
+  await page.waitForFunction(() => document.querySelector("#dock .tab[data-v='gallery']")?.classList.contains("on"), null, { timeout: 12000 });
+  await holdUntil(contentStart, 55);
+
+  // 55–60s: branded closing card.
+  console.log("Scene 4/4 — Apokolips brand end card (5s)");
   await page.evaluate(() => {
     const overlay = document.createElement("div");
     overlay.id = "apokolips-promo-endcard";
@@ -115,12 +128,8 @@ try {
     document.head.appendChild(style);
     document.body.appendChild(overlay);
   });
-  const endStart = Date.now();
-  await holdUntil(endStart, 4.0);
-
-  const elapsedAfterReady = (Date.now() - contentStart) / 1000;
-  if (elapsedAfterReady < targetSeconds) await sleep((targetSeconds - elapsedAfterReady) * 1000);
-  console.log("Finalizing exact 15-second silent MP4…");
+  await holdUntil(contentStart, 60);
+  console.log("Finalizing exact 60-second silent MP4…");
 } finally {
   if (context) await context.close();
   await browser.close();
@@ -135,7 +144,7 @@ await run("ffmpeg", [
   "-y", "-ss", trimStart.toFixed(3), "-i", rawVideo,
   "-t", String(targetSeconds),
   "-vf", "fps=30,tpad=stop_mode=clone:stop=1,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p",
-  "-frames:v", "450", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+  "-frames:v", "1800", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
   "-movflags", "+faststart", outputFile
 ]);
 console.log(`Created: ${outputFile}`);
