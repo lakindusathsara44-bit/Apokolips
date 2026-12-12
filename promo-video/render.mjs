@@ -153,8 +153,8 @@ await run("ffmpeg", [
   "-t", String(targetSeconds),
   "-filter_complex",
   "[1:a]volume=0.68,afade=t=in:st=0:d=1.4,afade=t=out:st=56:d=4[music];" +
-  "[2:a]volume='0.42*if(lt(mod(t,15),0.9),exp(-5*mod(t,15)),0)'[bass];" +
-  "[3:a]highpass=f=500,lowpass=f=7000,volume='0.28*max(0,1-abs(t-30)/1.2)+0.28*max(0,1-abs(t-45)/1.2)+0.32*max(0,1-abs(t-55)/1.1)'[whoosh];" +
+  "[2:a]volume='0.42*if(lt(mod(t,15),0.9),exp(-5*mod(t,15)),0)':eval=frame[bass];" +
+  "[3:a]highpass=f=500,lowpass=f=7000,volume='0.28*max(0,1-abs(t-30)/1.2)+0.28*max(0,1-abs(t-45)/1.2)+0.32*max(0,1-abs(t-55)/1.1)':eval=frame[whoosh];" +
   "[music][bass][whoosh]amix=inputs=3:duration=first:dropout_transition=0,alimiter=limit=0.92,afade=t=out:st=58:d=2[aout]",
   "-map", "0:v:0", "-map", "[aout]",
   "-vf", "fps=30,tpad=stop_mode=clone:stop=1,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p",
