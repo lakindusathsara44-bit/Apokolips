@@ -1,0 +1,62 @@
+name: Render Apokolips Promo Video
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "promo-video/**"
+      - ".github/workflows/render-apokolips-promo.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apokolips-promo-video-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render 15-second 16:9 MP4
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: promo-video/package.json
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+
+      - name: Install renderer dependencies
+        working-directory: promo-video
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright Chromium
+        working-directory: promo-video
+        run: npx playwright install --with-deps chromium
+
+      - name: Render promo video
+        working-directory: promo-video
+        run: npm run render
+
+      - name: Verify MP4 output
+        run: |
+          test -s promo-video/output/apokolips-promo-15s.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 promo-video/output/apokolips-promo-15s.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of default=noprint_wrappers=1 promo-video/output/apokolips-promo-15s.mp4
+
+      - name: Upload MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apokolips-promo-video
+          path: promo-video/output/apokolips-promo-15s.mp4
+          if-no-files-found: error
+          retention-days: 14
