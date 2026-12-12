@@ -134,8 +134,8 @@ const trimStart = Math.max(0, (contentStart - recordingStart) / 1000);
 await run("ffmpeg", [
   "-y", "-ss", trimStart.toFixed(3), "-i", rawVideo,
   "-t", String(targetSeconds),
-  "-vf", "fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p",
-  "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+  "-vf", "fps=30,tpad=stop_mode=clone:stop_duration=0.1,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p",
+  "-frames:v", "450", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
   "-movflags", "+faststart", outputFile
 ]);
 console.log(`Created: ${outputFile}`);
