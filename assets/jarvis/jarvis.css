@@ -181,3 +181,8 @@
   #apo-jarvis-panel{width:calc(100vw - 16px);height:min(700px,calc(100dvh - 88px));right:8px;bottom:70px}
   .j-body{padding:14px}
 }
+
+/* Apolonia assistant workspace selector */
+#apo-jarvis-panel .j-compose .j-mode-select{max-width:126px;min-width:88px;background:#080e18;border:1px solid rgba(142,190,255,.2);border-radius:10px;padding:0 7px;color:#bcd5f2;font:700 9px Manrope,system-ui,sans-serif;letter-spacing:.04em;outline:none}#apo-jarvis-panel .j-compose .j-mode-select:focus{border-color:rgba(120,181,255,.65)}@media(max-width:430px){#apo-jarvis-panel .j-compose{gap:5px;padding:10px 9px}#apo-jarvis-panel .j-compose .j-mode-select{min-width:72px;max-width:82px;font-size:8px;padding:0 3px}#apo-jarvis-panel .j-compose input{padding:10px 8px}#apo-jarvis-panel .j-compose button{padding:0 8px;font-size:9px}}
+
+#apo-jarvis-panel .j-compose .j-compare-btn{background:rgba(71,190,220,.1);border-color:rgba(94,204,225,.35);color:#9ee7f3;white-space:nowrap}#apo-jarvis-panel .j-compose .j-compare-btn:hover{background:rgba(71,190,220,.18);border-color:rgba(94,204,225,.65)}@media(max-width:430px){#apo-jarvis-panel .j-compose .j-compare-btn{padding:0 6px;font-size:8px}}

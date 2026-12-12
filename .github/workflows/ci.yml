@@ -192,6 +192,16 @@ jobs:
           PY
           node --check /tmp/blog-uploader-inline.mjs
 
+      - name: Check Apolonia frontend and Worker syntax
+        run: |
+          node --check assets/jarvis/jarvis.js
+          node --check apolonia/voice/voice.js
+          node --check apolonia/app-control/app-control.js
+          node --check cloudflare/apolonia-worker/src/index.js
+          for file in cloudflare/apolonia-worker/src/handlers/*.mjs; do
+            node --check "$file"
+          done
+
       - name: Check JavaScript syntax
         run: |
           node --check script.js
