@@ -33,16 +33,16 @@
 #detail{position:fixed;left:50%;bottom:72px;transform:translate(-50%,18px);width:min(570px,calc(100% - 28px));padding:20px 22px 18px;border:1px solid var(--line);border-radius:13px;background:rgba(7,13,23,.88);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 18px 70px #0009;opacity:0;visibility:hidden;transition:opacity .28s,transform .4s cubic-bezier(.16,1,.3,1),visibility .28s;z-index:5}
 #detail.open{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .detail-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#project-title{font:500 20px/1.2 var(--serif)}
+#project-title{font:600 20px/1.2 var(--sans);letter-spacing:.045em;text-transform:uppercase}
 #project-category{font-size:11px;color:var(--cyan);letter-spacing:.06em}
 #close{margin-left:auto;border:1px solid var(--line);border-radius:7px;background:#101b2a;color:var(--ink);padding:7px 11px;font:12px var(--sans);cursor:pointer}
 #project-description{margin:13px 0 16px;color:#bdcce0;font:300 17px/1.45 var(--serif)}
 .detail-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#project-status{font-size:10px;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:5px}
-#open-project{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:7px;background:var(--blue);color:#03101b;font-size:12px;font-weight:600;text-decoration:none;transition:box-shadow .2s,transform .2s}
+#project-status{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:5px}
+#open-project{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:12px 17px;border-radius:7px;background:var(--blue);color:#03101b;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;transition:box-shadow .2s,transform .2s}
 #open-project:hover{box-shadow:0 0 24px #38b6ff70;transform:translateY(-1px)}
 #open-project.disabled{opacity:.45;pointer-events:none}
-@media(max-width:640px){.top{top:24px}.top p{font-size:11px}.instructions{bottom:18px;font-size:9px}.counter{left:14px;bottom:17px;font-size:10px}#detail{bottom:54px;padding:16px}#project-title{font-size:18px}#project-description{font-size:16px}}
+@media(max-width:640px){.top{top:24px}.top p{font-size:11px}.instructions{bottom:18px;font-size:9px}.counter{left:14px;bottom:17px;font-size:10px}#detail{bottom:54px;padding:16px}#project-title{font-size:17px}#project-description{font-size:16px}#open-project{padding:11px 14px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -83,7 +83,7 @@ const root=new THREE.Group();scene.add(root);
 const cardMeshes=[];
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
-const sphereRadius=4.15;
+const sphereRadius=4.25;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let dragging=false, moved=0, lastX=0,lastY=0, velocityX=0,velocityY=0, selected=-1, hovered=-1;
 const spherePoints=projects.map((p,i)=>{
@@ -111,8 +111,8 @@ function makeCardTexture(p,index){
  x.textAlign='center';x.textBaseline='middle';
  const size=p.glyph.length>3?76:p.glyph.length>1?110:160;
  x.font='300 '+size+'px Newsreader,Georgia,serif';x.fillStyle='#e8f1ff';x.fillText(p.glyph,360,210);
- x.font='500 23px Geist,Arial';x.fillStyle='rgba(232,241,255,.82)';
- const title=p.name.length>34?p.name.slice(0,32)+'…':p.name;
+ x.font='700 24px Geist,Arial';x.fillStyle='rgba(232,241,255,.94)';
+ const rawTitle=p.name.toUpperCase();const title=rawTitle.length>34?rawTitle.slice(0,32)+'…':rawTitle;
  x.fillText(title,360,340);
  x.textAlign='left';x.font='18px Geist,Arial';x.fillStyle='#8fa6c1';x.fillText(p.category.toUpperCase(),28,386);
  return c;
@@ -120,9 +120,9 @@ function makeCardTexture(p,index){
 projects.forEach((p,i)=>{
  const tex=new THREE.CanvasTexture(makeCardTexture(p,i));tex.colorSpace=THREE.SRGBColorSpace;
  const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,opacity:.96});
- const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.78,1.04),mat);
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.18,1.27),mat);
  mesh.userData.index=i;root.add(mesh);cardMeshes.push(mesh);
- const glow=new THREE.Mesh(new THREE.PlaneGeometry(1.95,1.21),new THREE.MeshBasicMaterial({color:0x168bd0,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));
+ const glow=new THREE.Mesh(new THREE.PlaneGeometry(2.38,1.47),new THREE.MeshBasicMaterial({color:0x168bd0,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));
  glow.userData.glow=true;mesh.add(glow);glow.position.z=-.012;
 });
 const ringMat=new THREE.MeshBasicMaterial({color:0x3baeea,transparent:true,opacity:.13,wireframe:true});
@@ -133,7 +133,7 @@ for(let i=0;i<starCount;i++){starPos[i*3]=(Math.random()-.5)*26;starPos[i*3+1]=(
 starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
 scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x6cbde9,size:.018,transparent:true,opacity:.5})));
 
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<600?53:42;camera.position.z=w<600?14.5:12;camera.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<600?53:42;camera.position.z=w<600?13.2:12;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
 function placeCards(){
@@ -145,7 +145,7 @@ function placeCards(){
   const facing=pos.clone().applyQuaternion(root.quaternion).normalize().dot(new THREE.Vector3(0,0,1));
   const opacity=THREE.MathUtils.clamp((facing+.25)*1.35,.12,.96);
   mesh.material.opacity=selected===i?1:opacity;
-  mesh.scale.setScalar(selected===i?1.22:hovered===i?1.12:1);
+  mesh.scale.setScalar(selected===i?1.2:hovered===i?1.1:1);
   mesh.visible=selected===i||facing>-.38;
  });
 }
