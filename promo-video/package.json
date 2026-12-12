@@ -1,0 +1,13 @@
+{
+  "name": "apokolips-promo-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Render a silent 15-second 16:9 Apokolips website promo from the live site.",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.57.0"
+  }
+}
