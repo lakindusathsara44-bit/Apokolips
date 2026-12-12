@@ -62,7 +62,7 @@ try {
   await page.waitForFunction(() => {
     const video = document.querySelector(".glow video");
     return !video || video.readyState >= 2 || video.classList.contains("on");
-  }, { timeout: 12000 }).catch(() => {});
+  }, null, { timeout: 12000 }).catch(() => {});
   await page.evaluate(() => {
     const video = document.querySelector(".glow video");
     if (video) { video.muted = true; video.play().catch(() => {}); }
@@ -76,7 +76,7 @@ try {
   await page.waitForFunction(() => {
     const canvas = document.querySelector("#gl");
     return canvas && canvas.width > 0 && canvas.height > 0 && getComputedStyle(canvas).opacity !== "0";
-  }, { timeout: 18000 });
+  }, null, { timeout: 18000 });
   await page.waitForFunction(() => document.querySelector("#dock .tab[data-v='gallery']")?.classList.contains("on"), { timeout: 10000 });
   const galleryStart = Date.now();
   await holdUntil(galleryStart, 4.0);
