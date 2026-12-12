@@ -6,6 +6,15 @@
 <title>Apokolips Community — Projects</title>
 <meta name="description" content="Explore community projects in an interactive 3D showcase. Select a project to learn more and open it.">
 <meta name="theme-color" content="#050609">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://apokolips.xyz/project.gallery.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Apokolips">
+<meta property="og:title" content="Apokolips Community — Projects in 3D">
+<meta property="og:description" content="Explore community projects in an interactive 3D showcase.">
+<meta property="og:url" content="https://apokolips.xyz/project.gallery.html">
+<meta property="og:image" content="https://apokolips.xyz/file_00000000a7ec820890154ca6ed49b608.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="https://apokolips.xyz/file_00000000a7ec820890154ca6ed49b608.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +49,7 @@
 <body>
 <canvas id="scene" aria-label="Interactive three-dimensional community projects. Drag to rotate and select a project."></canvas>
 <header class="top"><div class="eyebrow">APOKOLIPS COMMUNITY</div><h1>Projects in <i>Motion</i></h1><p>A 3D collection of ideas made real.</p></header>
-<div class="counter" id="counter">01 / 14 PROJECTS</div>
+<div class="counter" id="counter">01 / 05 PROJECTS</div>
 <div class="instructions">Drag to explore · Select a project</div>
 <section id="detail" role="dialog" aria-modal="false" aria-labelledby="project-title">
   <div class="detail-head"><strong id="project-title"></strong><span id="project-category"></span><button id="close" type="button" aria-label="Close project details">Close</button></div>
@@ -51,20 +60,11 @@
 import * as THREE from 'three';
 
 const projects = [
- {id:'001',name:'English Tenses Learning Website',category:'Education',status:'Available',glyph:'Aa',tags:'English Learning · Grammar · Web',description:'An interactive learning website focused on English tenses, grammar explanations, and practice.',url:'https://www.learn.english.apokolips.xyz'},
- {id:'002',name:'Constantine',category:'Religious Education',status:'Available',glyph:'C',tags:'Catholic · Educational · Faith',description:'A Catholic educational website focused on faith, Christian teachings, and learning.',url:'https://www.constantine.apokolips.xyz'},
- {id:'005',name:'SLIATE GPA Calculator',category:'Calculator',status:'Available',glyph:'GPA',tags:'Calculator · GPA · Learning',description:'A tool that helps SLIATE students calculate and review their Grade Point Average.',url:'https://www.gpa.calculator.apokolips.xyz'},
- {id:'004',name:'Vajrapani',category:'Religious Education',status:'Available',glyph:'V',tags:'Buddhism · Educational · Teachings',description:'A Buddhist educational website focused on teachings, knowledge, and learning.',url:'https://lakindusathsara44-bit.github.io/Vajrap-i/HomeC.html'},
- {id:'006',name:'Apokolips Code Editor',category:'Developer Tools',status:'Available',glyph:'</>',tags:'Code Editor · Live Preview · Web',description:'A browser-based coding workspace for writing, editing, and running web projects with a live preview.',url:'https://www.apokolips.xyz/editor.html'},
- {id:'008A',name:'Silent Classroom — Simulation',category:'Arduino',status:'Available',glyph:'∿',tags:'Simulation · Waveform · Education',description:'Interactive classroom-noise simulation with animated waveforms, adjustable thresholds, a five-minute trigger timer and a buzzer demo.',url:'https://www.apokolips.xyz/silent-classroom-indicator.html'},
- {id:'008B',name:'Silent Classroom — Hardware Monitor',category:'Arduino',status:'Available',glyph:'⌁',tags:'Arduino UNO · MAX4466 · USB Serial',description:'Connect an Arduino board over USB to monitor microphone levels, threshold state and live serial data.',url:'https://www.apokolips.xyz/silent-classroom-hardware.html'},
- {id:'008C',name:'Silent Classroom — Arduino Programmer',category:'Arduino',status:'Available',glyph:'</>',tags:'Firmware · Serial Monitor · Editor',description:'Edit sketches, save or download firmware, and use the serial console from the browser. Full compile and upload is being added.',url:'https://www.apokolips.xyz/silent-classroom-programmer.html'},
- {id:'012',name:'Apokolips OS — Live Desktop Preview',category:'Operating System',status:'Experimental',glyph:'OS',tags:'Linux · QEMU / KVM · noVNC',description:'An experiment to boot the real Apokolips OS from its ISO and control the desktop through a browser. Live hosting is still being prepared.',url:'https://www.apokolips.xyz/apokolips-os-preview.html'},
- {id:'003',name:'NervaEdu',category:'Education',status:'Repairing',glyph:'N',tags:'LMS · Marketplace · Web App',description:'A Learning Management System and marketplace for learning resources and educational activities. Currently under repair.',url:'https://lakindusathsara44-bit.github.io/NervaEduLa/'},
- {id:'007',name:'NEXIST Q-Intelligence',category:'Research',status:'Private preview',glyph:'NX×Q',tags:'Evidence · AI · Quantum Research',description:'An experimental data model with evidence-aware lifecycle controls, AI planning and a QAOA-style qubit simulator. Password-protected.',url:'https://www.apokolips.xyz/nexist-qintelligence.html'},
- {id:'009',name:'Healthdiuno',category:'Hardware',status:'In development',glyph:'HD',tags:'Arduino · ESP32 · Diagnostics',description:'A hardware diagnostic system for Arduino and ESP32 boards that tests pins, power and interfaces from a web dashboard.',url:'https://www.apokolips.xyz/healthdiuno.html'},
- {id:'010',name:'AMV School Attendance System',category:'Education',status:'Prototype',glyph:'AMV',tags:'Attendance · Local Database · Web App',description:'A browser-based attendance prototype with student registration, class management, reports, CSV export and local backup.',url:'https://www.apokolips.xyz/amv-school-attendance.html'},
- {id:'011',name:'WaveForge — Audio Studio',category:'Audio',status:'Available',glyph:'♫',tags:'Visualizer · Converter · Player',description:'A mobile-friendly audio studio with playlists, live visualizers, browser-based enhancement and MP3/WAV conversion.',url:'https://www.apokolips.xyz/wave.html'}
+ {id:'001',name:'Apokolips.xyz',category:'Portfolio',status:'Available',glyph:'A',description:'A personal portfolio and project hub exploring web development, technology, learning, and digital ideas. Built as a home for experiments and things made real.',url:'https://www.apokolips.xyz'},
+ {id:'002',name:'Nexlymate',category:'Order Management System',status:'Available',glyph:'N',description:'An online business project showcasing an Order Management System (OMS) and practical business innovation.',url:'https://www.nexlymate.com'},
+ {id:'003',name:'My Special One',category:'Creative Website',status:'Available',glyph:'✦',description:'A live website project shared with the Apokolips community, representing an individual creative idea brought online.',url:'https://myspecial-one.netlify.app'},
+ {id:'004',name:'Vindana Isuru Portfolio',category:'Personal Portfolio',status:'Available',glyph:'V',description:'A personal portfolio website presenting the work, profile, and digital presence of its owner.',url:'https://vindana-isuru-portfolio.netlify.app'},
+ {id:'005',name:'Sound Board Fun',category:'Interactive Web App',status:'Available',glyph:'♫',description:'A browser-based sound board project shared with the Apokolips community.',url:'https://sound-board-fun.netlify.app'}
 ];
 
 const canvas=document.querySelector('#scene');
@@ -138,10 +138,11 @@ addEventListener('resize',resize);resize();
 
 function placeCards(){
  cardMeshes.forEach((mesh,i)=>{
-  const pos=spherePoints[i].clone().multiplyScalar(sphereRadius).applyQuaternion(root.quaternion);
+  const pos=spherePoints[i].clone().multiplyScalar(sphereRadius);
   mesh.position.copy(pos);
-  mesh.lookAt(camera.position);
-  const facing=pos.clone().normalize().dot(new THREE.Vector3(0,0,1));
+  const cameraLocal=root.worldToLocal(camera.position.clone());
+  mesh.lookAt(cameraLocal);
+  const facing=pos.clone().applyQuaternion(root.quaternion).normalize().dot(new THREE.Vector3(0,0,1));
   const opacity=THREE.MathUtils.clamp((facing+.25)*1.35,.12,.96);
   mesh.material.opacity=selected===i?1:opacity;
   mesh.scale.setScalar(selected===i?1.22:hovered===i?1.12:1);
