@@ -1,206 +1,54 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#070b13">
-<meta name="description" content="Write, edit and run code in the Apokolips browser code editor.">
-<title>Code Editor | Apokolips</title>
-<link rel="icon" href="file_00000000a7ec820890154ca6ed49b608.ico">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com">
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<style>
-:root{color-scheme:dark;--bg:#070b13;--panel:#0d1421;--panel2:#101b2b;--line:#1d2b40;--muted:#8292aa;--text:#e8f0fc;--blue:#248cff;--cyan:#36d6e8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#10213a 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,select{font:inherit}button{cursor:pointer}.top{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#080d17eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:800;letter-spacing:2px}.brand img{width:29px;height:29px;object-fit:contain}.brand small{color:var(--muted);font-weight:500;letter-spacing:0}
-.top-actions{display:flex;align-items:center;gap:9px}.top-link{color:#aabbd1;text-decoration:none;padding:8px 10px}.top-link:hover{color:white}
-.wrap{max-width:1500px;margin:auto;padding:24px 22px 38px}.heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:2px}.heading h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:5px 0 4px;letter-spacing:-1px}.sub{margin:0;color:var(--muted);font-size:13px}
-.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:13px 13px 0 0;padding:10px}
-select,.toolbtn{border:1px solid #263851;background:#111d2e;color:#dce9fb;border-radius:8px;padding:8px 11px;min-height:36px}.toolbtn:hover{border-color:#398df2;background:#142944}.toolbtn.primary{background:linear-gradient(110deg,#1674e8,#1464c5);border-color:#2889ff;color:white;font-weight:700;padding-inline:18px}.toolbtn.primary:hover{filter:brightness(1.12)}.toolbtn:disabled{opacity:.5;cursor:wait}.spacer{flex:1}.status{color:#93a5bd;font-size:11px;display:flex;align-items:center;gap:7px}.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#27d99a;box-shadow:0 0 10px #27d99a}
-.workspace{border:1px solid var(--line);border-top:0;border-radius:0 0 13px 13px;overflow:hidden;background:#0b111c;box-shadow:0 20px 65px #0006;display:flex;align-items:stretch;position:relative;min-height:500px}.code-pane{flex:1 1 0;min-width:220px;display:flex;flex-direction:column;min-height:500px}.tabs{height:42px;flex:0 0 42px;background:#0b111b;border-bottom:1px solid var(--line);display:flex;align-items:stretch;overflow:auto}.tab{border:0;border-right:1px solid var(--line);padding:0 16px;background:transparent;color:#91a2ba;white-space:nowrap}.tab.active{background:#121e2f;color:white;border-bottom:2px solid var(--blue)}.tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;background:var(--tabcolor)}
-.editor-shell{height:min(72vh,760px);min-height:440px;position:relative;flex:1}.editor{position:absolute;inset:0}.fallback{padding:20px;color:#aabbd1}
-.output-panel.output-hidden{display:none}.console-wrap.console-hidden{display:none}.output-panel .result-area.console-collapsed{grid-template-rows:minmax(0,1fr) 0}.output-panel{flex:0 0 43%;width:43%;min-width:250px;max-width:75%;min-height:500px;background:#0c1421;border-left:1px solid #2a3c56;display:flex;flex-direction:column;position:relative;overflow:hidden}.output-head{height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:8px;border-bottom:1px solid var(--line)}.output-head strong{font-size:12px}.output-head small{color:#8da0ba;font-size:10px}.output-actions{display:flex;align-items:center;gap:7px}.output-actions button{border:1px solid #31435d;border-radius:7px;background:#142033;color:#e8f0fc;padding:6px 9px;font-size:11px}.live-indicator{display:inline-flex;align-items:center;gap:6px;color:#6ce5b2;font-size:10px}.live-indicator:before{content:"";width:6px;height:6px;border-radius:50%;background:#39d99a;box-shadow:0 0 9px #39d99a}.result-area{display:grid;grid-template-rows:minmax(0,1fr) 120px;flex:1;min-height:0}.preview-wrap{background:white;min-height:0}.preview{width:100%;height:100%;border:0;background:white}.console-wrap{background:#080e18;border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.console-title{padding:6px 10px;color:#9eafc5;font-size:10px;border-bottom:1px solid var(--line)}.console{padding:7px 10px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c9df;font:11px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.console .err{color:#ff8888}.console .ok{color:#65e6b2}.resize-handle{position:absolute;z-index:4;touch-action:none}.resize-handle.n,.resize-handle.s{height:8px;left:8px;right:8px;cursor:ns-resize}.resize-handle.n{top:0}.resize-handle.s{bottom:0}.resize-handle.e,.resize-handle.w{width:8px;top:8px;bottom:8px;cursor:ew-resize}.resize-handle.w{left:0}.resize-handle.e{right:0}.resize-handle.nw,.resize-handle.ne,.resize-handle.sw,.resize-handle.se{width:13px;height:13px}.resize-handle.nw{top:0;left:0;cursor:nwse-resize}.resize-handle.se{bottom:0;right:0;cursor:nwse-resize}.resize-handle.ne{top:0;right:0;cursor:nesw-resize}.resize-handle.sw{bottom:0;left:0;cursor:nesw-resize}.output-panel.fullscreen-output{position:fixed;inset:0!important;width:100vw!important;height:100vh!important;max-width:none;z-index:1000;border:0;flex:none}.output-panel.fullscreen-output .result-area{grid-template-rows:minmax(0,1fr) 180px}
-.bottom{display:flex;justify-content:space-between;gap:10px;padding:8px 13px;background:#0b111b;border-top:1px solid var(--line);color:#8292aa;font-size:11px}.bottom strong{color:#b8c8dd;font-weight:600}
-.note{margin:13px 2px 0;color:#8192aa;font-size:12px}.note b{color:#b8d6ff}
-.modal{position:fixed;inset:0;background:#02050bd9;backdrop-filter:blur(8px);z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.dialog{width:min(1100px,100%);height:min(790px,94vh);background:#0c1421;border:1px solid #2a3c56;border-radius:15px;box-shadow:0 30px 100px #000b;display:flex;flex-direction:column;overflow:hidden}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:14px;margin:0}.dialog-head small{color:#8da0ba}.close{width:34px;height:34px;border:1px solid #31435d;border-radius:8px;background:#142033;color:white;font-size:20px}.result-area{display:grid;grid-template-rows:minmax(0,1fr) 150px;flex:1;min-height:0}.preview-wrap{background:white;min-height:0}.preview{width:100%;height:100%;border:0;background:white}.console-wrap{background:#080e18;border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.console-title{padding:7px 12px;color:#9eafc5;font-size:11px;border-bottom:1px solid #1b293b}.console{padding:8px 12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c9df;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.console .err{color:#ff8888}.console .ok{color:#65e6b2}.dialog-foot{padding:8px 13px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:#8192aa;font-size:11px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14253b;border:1px solid #315276;color:white;padding:10px 16px;border-radius:10px;z-index:30;display:none}.toast.show{display:block}
-@media(max-width:760px){.top{padding:0 13px}.top-link{display:none}.wrap{padding:18px 10px 28px}.heading{align-items:start;flex-direction:column}.toolbar{gap:6px;padding:8px}.toolbtn,select{padding:7px 9px;font-size:12px}.workspace{flex-direction:column}.code-pane{min-width:0;min-height:400px}.editor-shell{height:52vh;min-height:360px}.output-panel{width:100%;max-width:none;min-width:0;min-height:360px;height:48vh;flex:0 0 48vh;border-left:0;border-top:1px solid #2a3c56}.output-panel.fullscreen-output{position:fixed;inset:0!important;width:100vw!important;height:100vh!important;z-index:1000}.bottom{font-size:10px}}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#050609">
+<title>Apokolips — Page moved</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050609;color:#eaf7ff;font:16px system-ui,sans-serif}main{max-width:680px;padding:32px}a{color:#55cfff}p{line-height:1.6}</style>
 </head>
 <body>
-<header class="top">
-<a class="brand" href="index.html"><img src="file_00000000a7ec820890154ca6ed49b608.png" alt=""><span>APOKOLIPS <small> / CODE</small></span></a>
-<div class="top-actions"><a class="top-link" href="index.html">← Back to website</a><span style="color:#71839c;font-size:11px">BROWSER IDE</span></div>
-</header>
-<main class="wrap">
-<section class="heading"><div><div class="eyebrow">BUILD · EXPERIMENT · RUN</div><h1>Code Editor</h1><p class="sub">A lightweight browser IDE with smart suggestions and a resizable live preview.</p></div></section>
-<div class="toolbar">
-<select id="language" aria-label="Programming language">
-<option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="python">Python</option><option value="json">JSON</option><option value="sql">SQL</option><option value="markdown">Markdown</option><option value="xml">XML</option><option value="java">Java</option><option value="cpp">C++</option><option value="c">C</option><option value="php">PHP</option><option value="go">Go</option><option value="rust">Rust</option><option value="shell">Shell</option><option value="plaintext">Plain Text</option>
-</select>
-<button class="toolbtn primary" id="run">▶ Run</button>
-<button class="toolbtn" id="open-file">Open Project Folder</button><input id="project-folder-input" type="file" webkitdirectory directory multiple hidden aria-label="Open project folder"><button class="toolbtn" id="save">Save to Device</button>
-<button class="toolbtn" id="download">Download</button>
-<button class="toolbtn" id="reset">Reset</button>
-<span class="spacer"></span><button class="toolbtn" id="show-output" type="button" hidden>Show Output</button><span class="status" id="status">Editor ready</span>
-</div>
-<section class="workspace">
-<div class="code-pane"><div class="tabs" id="file-bar"><button class="tab active" id="current-file-tab">● index.html</button></div>
-<div class="editor-shell"><div class="editor" id="editor"><div class="fallback">Loading code editor…</div></div></div>
-<div class="bottom"><span><strong id="active-name">index.html</strong> · <span id="active-lang">HTML</span></span><span>Suggestions: Ctrl + Space &nbsp; | &nbsp; Format: Shift + Alt + F</span><span>Apokolips IDE</span></div></div>
-<aside class="output-panel" id="output-panel" aria-label="Live output panel">
-<div class="resize-handle n" data-edge="n"></div><div class="resize-handle e" data-edge="e"></div><div class="resize-handle s" data-edge="s"></div><div class="resize-handle w" data-edge="w"></div><div class="resize-handle nw" data-edge="nw"></div><div class="resize-handle ne" data-edge="ne"></div><div class="resize-handle sw" data-edge="sw"></div><div class="resize-handle se" data-edge="se"></div>
-<div class="output-head"><div><strong>LIVE OUTPUT</strong><br><small id="run-label">Type HTML, CSS or JavaScript to update preview.</small></div><div class="output-actions"><span class="live-indicator">LIVE</span><button id="toggle-console" type="button" title="Hide or show console">Hide Console</button><button id="hide-output" type="button" title="Close output panel">Close Output</button><button id="fullscreen-output" title="Fullscreen output (L)">⛶ Full screen</button></div></div>
-<div class="result-area"><div class="preview-wrap"><iframe class="preview" id="preview" title="Live code output" sandbox="allow-scripts"></iframe></div><div class="console-wrap"><div class="console-title">CONSOLE / OUTPUT</div><div class="console" id="console">Live preview is ready.</div></div></div>
-</aside>
-</section>
-<p class="note"><b>Project editing:</b> Choose <b>Open Project Folder</b> to load the HTML, CSS, JavaScript and other supported source files from one folder. Each source file appears in its own tab, so you can switch between files without losing edits. The selected HTML entry page stays in the live preview while linked CSS and JavaScript update as you type. With folder access supported, <b>Save to Device</b> or <b>Ctrl + S</b> writes the active file back to its original relative path. Press <b>L</b> outside the editor to toggle full screen. Drag any output-panel edge or corner to resize it. Python runs with Run; other languages need an external compiler/runtime.</p>
+<main>
+<h1>Page moved</h1>
+<p>This Apokolips page has a new organized location. Redirecting you now…</p>
+<p><a id="continue" href="/">Continue to Apokolips</a></p>
+<noscript><p>JavaScript is disabled. Choose the page from the list:</p><ul><li><a href="/pages/home/Home.html">Home.html</a></li>
+<li><a href="/pages/about/info.html">info.html</a></li>
+<li><a href="/pages/projects/My-project.html">My-project.html</a></li>
+<li><a href="/pages/community/project.gallery.html">project.gallery.html</a></li>
+<li><a href="/pages/community/Community.chat.html">Community.chat.html</a></li>
+<li><a href="/pages/blog/blog.html">blog.html</a></li>
+<li><a href="/pages/blog/Apokolips.Blog.html">Apokolips.Blog.html</a></li>
+<li><a href="/pages/learning/academic-calendar.html">academic-calendar.html</a></li>
+<li><a href="/pages/learning/assignment.html">assignment.html</a></li>
+<li><a href="/pages/learning/answer-sheet.html">answer-sheet.html</a></li>
+<li><a href="/pages/learning/notes.html">notes.html</a></li>
+<li><a href="/pages/tools/network-folder.html">network-folder.html</a></li>
+<li><a href="/pages/tools/editor.html">editor.html</a></li>
+<li><a href="/pages/experiments/apokolips-os-preview.html">apokolips-os-preview.html</a></li>
+<li><a href="/pages/projects/headshot-pro.html">headshot-pro.html</a></li>
+<li><a href="/pages/projects/healthdiuno.html">healthdiuno.html</a></li>
+<li><a href="/pages/projects/nexist/nexist.html">nexist.html</a></li>
+<li><a href="/pages/projects/nexist/nexist-evidence.html">nexist-evidence.html</a></li>
+<li><a href="/pages/projects/nexist/nexist-qintelligence.html">nexist-qintelligence.html</a></li>
+<li><a href="/pages/projects/silent-classroom/silent-classroom-hardware.html">silent-classroom-hardware.html</a></li>
+<li><a href="/pages/projects/silent-classroom/silent-classroom-indicator.html">silent-classroom-indicator.html</a></li>
+<li><a href="/pages/projects/silent-classroom/silent-classroom-programmer.html">silent-classroom-programmer.html</a></li>
+<li><a href="/pages/projects/amv-school-attendance.html">amv-school-attendance.html</a></li>
+<li><a href="/pages/waveforge/wave.html">wave.html</a></li>
+<li><a href="/pages/waveforge/wave-media.html">wave-media.html</a></li>
+<li><a href="/pages/waveforge/waveforge-listening-room.html">waveforge-listening-room.html</a></li></ul></noscript>
 </main>
-<div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
 <script>
-(function(){
-const starter={
- html:'<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>My Apokolips Project</title>\n</head>\n<body>\n  <main class="card">\n    <h1>Hello, Apokolips!</h1>\n    <p>Start building something amazing.</p>\n    <button id="helloBtn">Click me</button>\n  </main>\n</body>\n</html>',
- css:'body {\n  margin: 0;\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  font-family: system-ui, sans-serif;\n  background: #eef4ff;\n}\n.card {\n  padding: 2rem;\n  border-radius: 18px;\n  background: white;\n  box-shadow: 0 12px 40px #10204020;\n  text-align: center;\n}\nbutton {\n  padding: 10px 18px;\n  border: 0;\n  border-radius: 8px;\n  background: #1678e8;\n  color: white;\n  cursor: pointer;\n}',
- javascript:"document.getElementById('helloBtn')?.addEventListener('click', () => {\n  console.log('Hello from JavaScript!');\n  alert('It works!');\n});",
- typescript:"const greeting: string = 'Hello from TypeScript!';\nconsole.log(greeting);",
- python:"print('Hello from Python!')\nfor number in range(1, 6):\n    print('Number:', number)",
- json:'{\n  "name": "Apokolips Project",\n  "version": "1.0.0",\n  "active": true\n}',
- sql:"SELECT 'Hello from SQL' AS message;",
- markdown:"# Hello, Apokolips!\n\nWrite your **Markdown** here.",
- xml:'<?xml version="1.0"?>\n<project>\n  <name>Apokolips</name>\n</project>',
- java:'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, Apokolips!");\n    }\n}',
- cpp:'#include <iostream>\nint main() {\n    std::cout << "Hello, Apokolips!";\n    return 0;\n}',
- c:'#include <stdio.h>\nint main(void) {\n    printf("Hello, Apokolips!\\n");\n    return 0;\n}',
- php:'<?php\necho "Hello, Apokolips!";\n?>',
- go:'package main\nimport "fmt"\nfunc main() {\n    fmt.Println("Hello, Apokolips!")\n}',
- rust:'fn main() {\n    println!("Hello, Apokolips!");\n}',
- shell:'echo "Hello, Apokolips!"',
- plaintext:''
-};
-const fileNames={html:'index.html',css:'style.css',javascript:'script.js',typescript:'main.ts',python:'main.py',json:'data.json',sql:'query.sql',markdown:'README.md',xml:'data.xml',java:'Main.java',cpp:'main.cpp',c:'main.c',php:'index.php',go:'main.go',rust:'main.rs',shell:'main.sh',plaintext:'untitled.txt'};
-const langNames={html:'HTML',css:'CSS',javascript:'JavaScript',typescript:'TypeScript',python:'Python',json:'JSON',sql:'SQL',markdown:'Markdown',xml:'XML',java:'Java',cpp:'C++',c:'C',php:'PHP',go:'Go',rust:'Rust',shell:'Shell',plaintext:'Plain Text'};
-let models={},editor,current='html',monacoReady=false,selectedSaveFolder=null,currentFileName='index.html',assetUrls=new Map(),assetUrlList=[],projectModels={},projectMeta={},projectEntryPath=null,activeProjectPath=null,projectCodeUrls=[];
-const $=id=>document.getElementById(id);
-function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
-function setStatus(msg){$('status').textContent=msg}
-function renderProjectTabs(){
- const bar=$('file-bar');bar.innerHTML='';const paths=Object.keys(projectModels);
- if(!paths.length){const tab=document.createElement('button');tab.className='tab active';tab.id='current-file-tab';tab.textContent='● '+currentFileName;bar.appendChild(tab);return;}
- paths.forEach(path=>{const tab=document.createElement('button');tab.className='tab'+(path===activeProjectPath?' active':'');tab.type='button';tab.title=path;const dot=document.createElement('span');dot.className='dot';dot.style.setProperty('--tabcolor',projectMeta[path].lang==='html'?'#e879f9':projectMeta[path].lang==='css'?'#60a5fa':projectMeta[path].lang==='javascript'?'#facc15':'#8da0ba');tab.append(dot,document.createTextNode(path.split('/').pop()));tab.onclick=()=>selectProjectFile(path);bar.appendChild(tab);});
-}
-function selectProjectFile(path){if(!projectModels[path])return;activeProjectPath=path;current=projectMeta[path].lang;currentFileName=path.split('/').pop();$('language').value=current;$('active-name').textContent=path;$('active-lang').textContent=langNames[current]||current;editor.setModel(projectModels[path]);renderProjectTabs();editor.focus();updateLiveOutput();}
-function selectFile(lang){activeProjectPath=null;current=lang;$('language').value=lang;currentFileName=fileNames[lang];$('active-name').textContent=currentFileName;$('active-lang').textContent=langNames[lang];renderProjectTabs();if(monacoReady){editor.setModel(models[lang]);editor.focus();updateLiveOutput();if(lang==='python')$('run-label').textContent='Python preview runs when you press Run.';else if(!['html','css','javascript'].includes(lang))$('run-label').textContent=langNames[lang]+' preview is available through Run where supported.';}}
-function getCode(lang){return activeProjectPath&&projectModels[activeProjectPath]?projectModels[activeProjectPath].getValue():(models[lang]?models[lang].getValue():starter[lang])}
-function setCode(lang,value){if(models[lang])models[lang].setValue(value)}
-function openOutput(){ /* Live output is docked beside the editor. */ }
-function closeOutput(){ /* Live output remains visible. */ }
-function toggleOutputFullscreen(){const panel=$('output-panel');if(document.fullscreenElement){document.exitFullscreen?.();}else if(panel.requestFullscreen){panel.requestFullscreen().catch(()=>panel.classList.add('fullscreen-output'));}else{panel.classList.add('fullscreen-output');}}
-$('fullscreen-output').onclick=toggleOutputFullscreen;
-const outputPanel=$('output-panel'),consolePanel=outputPanel.querySelector('.console-wrap');
-$('hide-output').onclick=()=>{outputPanel.classList.add('output-hidden');$('show-output').hidden=false;};
-$('show-output').onclick=()=>{outputPanel.classList.remove('output-hidden');$('show-output').hidden=true;};
-const outputResultArea=outputPanel.querySelector('.result-area');$('toggle-console').onclick=()=>{const hidden=consolePanel.classList.toggle('console-hidden');outputResultArea.classList.toggle('console-collapsed',hidden);$('toggle-console').textContent=hidden?'Show Console':'Hide Console';};
-
-document.addEventListener('fullscreenchange',()=>{$('output-panel').classList.toggle('fullscreen-output',document.fullscreenElement===$('output-panel'));});
-$('language').addEventListener('change',e=>selectFile(e.target.value));
-function appendConsole(message,kind){const line=document.createElement('div');line.className=kind||'';line.textContent=message;$('console').appendChild(line);$('console').scrollTop=$('console').scrollHeight;}
-let liveTimer=null;
-function refreshProjectCodeUrls(){projectCodeUrls.forEach(url=>URL.revokeObjectURL(url));projectCodeUrls=[];for(const path of Object.keys(projectModels)){const lang=projectMeta[path].lang;if(!['css','javascript'].includes(lang))continue;const source=lang==='css'?rewriteCssAssets(projectModels[path].getValue(),path):projectModels[path].getValue();const url=URL.createObjectURL(new Blob([source],{type:lang==='css'?'text/css':'text/javascript'}));projectCodeUrls.push(url);assetUrls.set(normalizeAssetPath(path),url);const base=path.split('/').pop();if(!assetUrls.has(base))assetUrls.set(base,url);}}
-function updateLiveOutput(){if(!monacoReady)return;clearTimeout(liveTimer);liveTimer=setTimeout(()=>{try{if(projectEntryPath&&projectModels[projectEntryPath]){refreshProjectCodeUrls();$('preview').srcdoc=baseDocument();$('run-label').textContent='Project preview · live updates across '+Object.keys(projectModels).length+' files';return;}if(!['html','css','javascript'].includes(current))return;$('preview').srcdoc=baseDocument();$('run-label').textContent='Live preview · updated as you type'+(assetUrls.size?' · local assets linked':'');}catch(err){$('run-label').textContent='Preview update failed: '+err.message;}},250);}
-function normalizeAssetPath(path){try{path=decodeURIComponent(path);}catch(e){}return (path||'').split(/[?#]/)[0].replace(/\\/g,'/').replace(/^\.\//,'').replace(/^\/+/, '').replace(/\/+/g,'/');}
-function resolveLocalAsset(path,basePath=''){const raw=(path||'').trim();if(!raw||/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|data:|blob:)/i.test(raw))return raw;const clean=normalizeAssetPath(raw);const base=normalizeAssetPath(basePath);const candidates=[];if(raw.startsWith('/'))candidates.push(clean);else{if(base)candidates.push(normalizeAssetPath(base.split('/').slice(0,-1).concat(clean).join('/')));candidates.push(clean);}for(const key of candidates){if(assetUrls.has(key))return assetUrls.get(key);const baseName=key.split('/').pop();if(assetUrls.has(baseName))return assetUrls.get(baseName);}return raw;}
-function rewriteSrcset(value,basePath=''){return value.split(',').map(part=>{const bits=part.trim().split(/\s+/);if(bits[0])bits[0]=resolveLocalAsset(bits[0],basePath);return bits.join(' ');}).join(', ');}
-function rewriteCssAssets(css,basePath=''){return css.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi,(all,q,path)=>'url("'+resolveLocalAsset(path,basePath)+'")');}
-function rewriteHtmlAssets(html,basePath=''){html=html.replace(/\b(src|href|poster|data-src)\s*=\s*(["'])(.*?)\2/gi,(all,attr,q,path)=>attr+'='+q+resolveLocalAsset(path,basePath)+q);html=html.replace(/\bsrcset\s*=\s*(["'])(.*?)\1/gi,(all,q,value)=>'srcset='+q+rewriteSrcset(value,basePath)+q);html=html.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi,(all,q,path)=>'url("'+resolveLocalAsset(path,basePath)+'")');html=html.replace(/<style([\s\S]*?)>([\s\S]*?)<\/style>/gi,(all,attrs,css)=>'<style'+attrs+'>'+rewriteCssAssets(css,basePath)+'</style>');return html;}
-const assetExtension=/\.(?:jpe?g|png|gif|webp|svg|avif|ico|bmp|heic|heif|mp4|m4v|webm|ogv|mov|mp3|m4a|aac|wav|oga|ogg|flac|pdf|woff2?|ttf|otf)$/i;
-function clearLinkedAssets(){assetUrlList.forEach(url=>URL.revokeObjectURL(url));projectCodeUrls.forEach(url=>URL.revokeObjectURL(url));assetUrlList=[];projectCodeUrls=[];assetUrls.clear();}
-function addAssetFile(file,path){const clean=normalizeAssetPath(path||file.name);if(!clean)return;const url=URL.createObjectURL(file);assetUrls.set(clean,url);const base=clean.split('/').pop();if(!assetUrls.has(base))assetUrls.set(base,url);assetUrlList.push(url);}
-async function collectDirectoryFiles(dir,prefix='',out=[]){for await(const [name,handle] of dir.entries()){const path=prefix+name;if(handle.kind==='directory')await collectDirectoryFiles(handle,path+'/',out);else out.push({file:await handle.getFile(),path});}return out;}
-async function openProjectFiles(entries){if(!monacoReady){notify('Editor is still loading. Please try again in a moment.');return;}clearLinkedAssets();projectModels={};projectMeta={};projectEntryPath=null;activeProjectPath=null;const editable=entries.filter(x=>extensionLanguage[(x.path.split('.').pop()||'').toLowerCase()]);const htmlFiles=editable.filter(x=>/\.html?$/i.test(x.path));if(!htmlFiles.length){notify('No HTML file found in this folder');return;}
- for(const item of entries){if(assetExtension.test(item.path))addAssetFile(item.file,item.path);}
- for(const item of editable){const ext=(item.path.split('.').pop()||'').toLowerCase(),lang=extensionLanguage[ext],source=await item.file.text();const uri=monaco.Uri.parse('file:///'+encodeURIComponent(item.path).replace(/%2F/g,'/'));projectModels[item.path]=monaco.editor.createModel(source,lang,uri);projectMeta[item.path]={lang,file:item.file};}
- let chosen=htmlFiles.find(x=>/^(?:index|main)\.html?$/i.test(x.path.split('/').pop()))||htmlFiles[0];
- if(htmlFiles.length>1){const options=htmlFiles.map((x,i)=>i+1+'. '+x.path).join('\n');const answer=prompt('Choose the starting HTML file:\n'+options,'1');const index=Number(answer)-1;if(Number.isInteger(index)&&index>=0&&index<htmlFiles.length)chosen=htmlFiles[index];}
- projectEntryPath=chosen.path;Object.values(projectModels).forEach(model=>model.onDidChangeContent(updateLiveOutput));refreshProjectCodeUrls();selectProjectFile(chosen.path);setStatus('Project loaded · '+Object.keys(projectModels).length+' editable files · '+assetUrlList.length+' media assets');notify('Loaded '+Object.keys(projectModels).length+' files. Switch files using the tabs.');updateLiveOutput();
-}
-async function openProjectFolder(){if(!window.showDirectoryPicker){$('project-folder-input').value='';$('project-folder-input').click();return;}try{const dir=await window.showDirectoryPicker({id:'apokolips-project-folder',mode:'readwrite'});selectedSaveFolder=dir;const entries=await collectDirectoryFiles(dir);await openProjectFiles(entries);}catch(err){if(err.name!=='AbortError'){notify('Folder could not be opened. Select the project folder from the file picker.');$('project-folder-input').click();}}}
-$('open-file').onclick=openProjectFolder;
-$('project-folder-input').addEventListener('change',async e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;const entries=files.map(file=>({file,path:(file.webkitRelativePath||file.name).split('/').slice(1).join('/')||file.name}));await openProjectFiles(entries);e.target.value='';});
-(function enableOutputResize(){const panel=$('output-panel');let drag=null;panel.querySelectorAll('.resize-handle').forEach(handle=>{handle.addEventListener('pointerdown',e=>{if(document.fullscreenElement||panel.classList.contains('fullscreen-output'))return;e.preventDefault();const r=panel.getBoundingClientRect();drag={edge:handle.dataset.edge,x:e.clientX,y:e.clientY,w:r.width,h:r.height};handle.setPointerCapture(e.pointerId);});handle.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,edge=drag.edge;let w=drag.w,h=drag.h;if(edge.includes('e'))w+=dx;if(edge.includes('w'))w-=dx;if(edge.includes('s'))h+=dy;if(edge.includes('n'))h-=dy;const mobile=matchMedia('(max-width:760px)').matches;if(mobile){h=Math.max(280,Math.min(innerHeight*.85,h));panel.style.height=h+'px';panel.style.flexBasis=h+'px';}else{w=Math.max(250,Math.min(panel.parentElement.clientWidth-220,innerWidth*.75,w));panel.style.width=w+'px';panel.style.flexBasis=w+'px';}});const stop=()=>{drag=null};handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);});})();
-function baseDocument(){
- const bridge='<script>(function(){const send=(type,args)=>parent.postMessage({__apokolipsConsole:true,type,args:Array.from(args).map(x=>{try{return typeof x==="string"?x:JSON.stringify(x)}catch(e){return String(x)}})}, "*")};["log","info","warn","error"].forEach(k=>{const old=console[k];console[k]=function(){send(k,arguments);old.apply(console,arguments)}});window.addEventListener("error",e=>send("error",[e.message+" (line "+e.lineno+")"]));window.addEventListener("unhandledrejection",e=>send("error",[e.reason]));})();<\/script>';
- if(projectEntryPath&&projectModels[projectEntryPath]){let html=projectModels[projectEntryPath].getValue();if(/<head[\s>]/i.test(html))html=html.replace(/<head([^>]*)>/i,'<head$1>'+bridge);else html=bridge+html;return rewriteHtmlAssets(html,projectEntryPath);}
- if(current==='html'){let html=getCode('html');if(/<head[\s>]/i.test(html))html=html.replace(/<head([^>]*)>/i,'<head$1>'+bridge);else html=bridge+html;return rewriteHtmlAssets(html);}
- if(current==='css')return '<!doctype html><html><head><meta charset="utf-8">'+bridge+'<style>'+rewriteCssAssets(getCode('css'),currentFileName)+'<\/style></head><body><h2>CSS preview</h2><p>Your stylesheet is applied to this preview page.</p></body></html>';
- if(current==='javascript')return '<!doctype html><html><head><meta charset="utf-8">'+bridge+'</head><body><h2>JavaScript preview</h2><script>'+getCode('javascript').replace(/<\/script/gi,'<\\/script')+'<\/script></body></html>';
- return '';
-}
-window.addEventListener('message',e=>{if(e.data&&e.data.__apokolipsConsole){const msg=(e.data.args||[]).join(' ');appendConsole(msg,e.data.type==='error'?'err':e.data.type==='warn'?'':'');}});
-async function runPython(code){
- $('run-label').textContent='Starting browser Python runtime…';appendConsole('Loading Python runtime (first run may take a moment)…');
- if(!window.loadPyodide){
-  await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load Python runtime. Check your internet connection.'));document.head.appendChild(s)});
- }
- window.__apokolipsPyodide=window.__apokolipsPyodide||await loadPyodide();
- let output='';window.__apokolipsPyodide.setStdout({batched:msg=>{output+=msg+'\n';}});
- try{await window.__apokolipsPyodide.runPythonAsync(code);if(output.trim())appendConsole(output.trimEnd(),'ok');else appendConsole('Python finished successfully.','ok');}
- catch(err){appendConsole(String(err),'err');}
-}
-$('run').onclick=async()=>{
- if(!monacoReady){notify('Editor is still loading');return}
- $('run').disabled=true;$('run').textContent='Running…';$('console').textContent='';$('preview').src='about:blank';openOutput();
- try{
-  if(current==='python'){await runPython(getCode('python'));$('run-label').textContent='Python executed in the browser runtime.';$('preview').srcdoc='<html><body style="font:16px system-ui;padding:24px;color:#111"><h2>Python execution complete</h2><p>See the console panel for output.</p></body></html>';}
-  else if(current==='html'||current==='css'||current==='javascript'){
-   $('run-label').textContent=langNames[current]+' is running in an isolated preview.';
-   $('preview').srcdoc=baseDocument();appendConsole('Preview started. Use the page above to interact with your app.','ok');
-  } else if(current==='typescript'){
-   $('run-label').textContent='Compiling TypeScript to JavaScript…';
-   const src=getCode('typescript');
-   if(!window.ts){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/typescript/5.7.2/typescript.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load TypeScript compiler'));document.head.appendChild(s)});}
-   const js=ts.transpile(src);$('preview').srcdoc='<html><body><script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script><p style="font:14px system-ui;color:#555">TypeScript output is in the browser console (open DevTools if needed).</p></body></html>';appendConsole('TypeScript compiled and executed.','ok');
-  } else if(current==='json'){
-   const parsed=JSON.parse(getCode('json'));$('preview').srcdoc='<pre style="font:14px/1.6 monospace;padding:20px;white-space:pre-wrap">'+escapeHtml(JSON.stringify(parsed,null,2))+'</pre>';appendConsole('Valid JSON.','ok');
-  } else {
-   $('run-label').textContent=langNames[current]+' is supported for editing and syntax highlighting.';
-   $('preview').srcdoc='<html><body style="font:15px system-ui;padding:25px;color:#222"><h2>Runtime not configured</h2><p>'+langNames[current]+' code can be edited here, but this static browser editor does not include a secure compiler for it yet.</p><p>Use Download to save your source file and run it with the appropriate local toolchain.</p></body></html>';
-   appendConsole('No execution runtime is configured for '+langNames[current]+'. Your source code has not been executed.','err');
-  }
- }catch(err){$('run-label').textContent='Execution failed.';appendConsole(err.message||String(err),'err');}
- finally{$('run').disabled=false;$('run').textContent='▶ Run';}
-};
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function saveCurrentFile(){
- if(!monacoReady)return;
- if(!selectedSaveFolder&&window.showDirectoryPicker)selectedSaveFolder=await window.showDirectoryPicker({id:'apokolips-project-folder',mode:'readwrite'});
- if(selectedSaveFolder){let folder=selectedSaveFolder;const relative=activeProjectPath||currentFileName;const parts=relative.split('/').filter(Boolean);const name=parts.pop()||currentFileName;for(const part of parts)folder=await folder.getDirectoryHandle(part,{create:true});const handle=await folder.getFileHandle(name,{create:true});const writable=await handle.createWritable();await writable.write(getCode(current));await writable.close();notify('Saved '+relative+' to project folder');setStatus('Saved '+relative);}
- else downloadCurrentFile();
-}
-function downloadCurrentFile(){const blob=new Blob([getCode(current)],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=currentFileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);notify('Downloaded '+currentFileName);setStatus('Downloaded to device');}
-$('save').onclick=async()=>{try{await saveCurrentFile();}catch(err){if(err&&err.name==='AbortError')notify('Folder selection cancelled');else{console.error(err);notify(err.message||'Could not save file');}}};
-$('download').onclick=downloadCurrentFile;
-$('open-file').onclick=openProjectFolder;
-const extensionLanguage={html:'html',htm:'html',css:'css',js:'javascript',mjs:'javascript',cjs:'javascript',ts:'typescript',tsx:'typescript',py:'python',json:'json',sql:'sql',md:'markdown',markdown:'markdown',xml:'xml',java:'java',cpp:'cpp',cc:'cpp',cxx:'cpp',c:'c',h:'c',php:'php',go:'go',rs:'rust',sh:'shell',bash:'shell',txt:'plaintext'};
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveCurrentFile().catch(err=>{if(err.name!=='AbortError')notify(err.message||'Save failed');});return;}const t=e.target;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='l'&&!(t&&(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable||t.closest('.monaco-editor')))){e.preventDefault();toggleOutputFullscreen();}});
-$('reset').onclick=()=>{if(!monacoReady)return;if(activeProjectPath&&projectModels[activeProjectPath]){if(confirm('Reset '+activeProjectPath+' to the starter example for '+langNames[current]+'?')){projectModels[activeProjectPath].setValue(starter[current]||'');notify('Active project file reset');}return;}if(confirm('Reset all editor starter examples?')){Object.keys(starter).forEach(k=>setCode(k,starter[k]));selectFile(current);notify('Starter code restored');}};
-// Code is intentionally not stored in browser storage. Each new session starts with the clean starter templates.
-if(window.require){
- require.config({paths:{vs:'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs'}});
- require(['vs/editor/editor.main'],function(){
-  Object.keys(starter).forEach(lang=>{models[lang]=monaco.editor.createModel(starter[lang],lang);});
-  editor=monaco.editor.create($('editor'),{model:models.html,theme:'vs-dark',automaticLayout:true,fontSize:14,fontFamily:"'Cascadia Code',Consolas,monospace",minimap:{enabled:false},scrollBeyondLastLine:false,wordWrap:'on',tabSize:2,insertSpaces:true,autoClosingBrackets:'always',autoClosingQuotes:'always',autoIndent:'full',formatOnPaste:true,formatOnType:true,suggestOnTriggerCharacters:true,quickSuggestions:{other:true,comments:false,strings:true},parameterHints:{enabled:true},snippetSuggestions:'top',renderValidationDecorations:'on',glyphMargin:false,folding:true,bracketPairColorization:{enabled:true},padding:{top:14,bottom:14}});
-  Object.values(models).forEach(model=>model.onDidChangeContent(updateLiveOutput));
-  monaco.editor.setTheme('vs-dark');monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({noSemanticValidation:false,noSyntaxValidation:false});monaco.languages.typescript.typescriptDefaults.setDiagnosticsOptions({noSemanticValidation:false,noSyntaxValidation:false});
-  monaco.languages.typescript.javascriptDefaults.setCompilerOptions({target:monaco.languages.typescript.ScriptTarget.ES2020,allowNonTsExtensions:true,checkJs:true});monaco.languages.typescript.typescriptDefaults.setCompilerOptions({target:monaco.languages.typescript.ScriptTarget.ES2020,strict:true});
-  monaco.languages.registerCompletionItemProvider('html',{provideCompletionItems:()=>({suggestions:[{label:'html:5',kind:monaco.languages.CompletionItemKind.Snippet,insertText:'<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${1:Document}</title>\n</head>\n<body>\n  ${2}\n</body>\n</html>',insertTextRules:monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,documentation:'HTML5 starter template'}]})});
-  monaco.languages.registerCompletionItemProvider('javascript',{triggerCharacters:['.'],provideCompletionItems:(model,pos)=>({suggestions:[{label:'log',kind:monaco.languages.CompletionItemKind.Snippet,insertText:'console.log(${1:value});',insertTextRules:monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,documentation:'Console log'}]})});
-  monaco.languages.registerCompletionItemProvider('python',{triggerCharacters:['.'],provideCompletionItems:()=>({suggestions:['print','def','class','for','while','if','elif','else','import','from','return','try','except','with','lambda'].map(x=>({label:x,kind:monaco.languages.CompletionItemKind.Keyword,insertText:x}))})});
-  monacoReady=true;setStatus('Editor ready · IntelliSense on');$('editor').querySelector('.fallback')?.remove();selectFile('html');updateLiveOutput();
- },function(err){$('editor').innerHTML='<div class="fallback">Could not load Monaco Editor. Check your internet connection and reload this page.</div>';setStatus('Editor failed to load');});
-}else{$('editor').innerHTML='<div class="fallback">Could not load Monaco Editor. Check your internet connection and reload this page.</div>';}
+(() => {
+  const destinations = {"Home.html":"/pages/home/Home.html","info.html":"/pages/about/info.html","My-project.html":"/pages/projects/My-project.html","project.gallery.html":"/pages/community/project.gallery.html","Community.chat.html":"/pages/community/Community.chat.html","blog.html":"/pages/blog/blog.html","Apokolips.Blog.html":"/pages/blog/Apokolips.Blog.html","academic-calendar.html":"/pages/learning/academic-calendar.html","assignment.html":"/pages/learning/assignment.html","answer-sheet.html":"/pages/learning/answer-sheet.html","notes.html":"/pages/learning/notes.html","network-folder.html":"/pages/tools/network-folder.html","editor.html":"/pages/tools/editor.html","apokolips-os-preview.html":"/pages/experiments/apokolips-os-preview.html","headshot-pro.html":"/pages/projects/headshot-pro.html","healthdiuno.html":"/pages/projects/healthdiuno.html","nexist.html":"/pages/projects/nexist/nexist.html","nexist-evidence.html":"/pages/projects/nexist/nexist-evidence.html","nexist-qintelligence.html":"/pages/projects/nexist/nexist-qintelligence.html","silent-classroom-hardware.html":"/pages/projects/silent-classroom/silent-classroom-hardware.html","silent-classroom-indicator.html":"/pages/projects/silent-classroom/silent-classroom-indicator.html","silent-classroom-programmer.html":"/pages/projects/silent-classroom/silent-classroom-programmer.html","amv-school-attendance.html":"/pages/projects/amv-school-attendance.html","wave.html":"/pages/waveforge/wave.html","wave-media.html":"/pages/waveforge/wave-media.html","waveforge-listening-room.html":"/pages/waveforge/waveforge-listening-room.html"};
+  const filename = decodeURIComponent(location.pathname.split("/").pop() || "");
+  const target = destinations[filename];
+  if (!target) return;
+  const url = target + location.search + location.hash;
+  document.getElementById("continue").href = url;
+  location.replace(url);
 })();
 </script>
 </body>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050609">
+<meta name="description" content="Full Arduino programming workspace for the Silent Classroom Indicator: edit, compile, upload, verify and monitor Arduino firmware.">
+<title>Arduino Programmer | Silent Classroom Indicator</title>
+
+<style>
+:root{color-scheme:dark;--sp-line:#20272d;--sp-text:#f1f4f6;--sp-muted:#929ba4;--sp-cyan:#55d9e8}
+.sp{max-width:1440px;margin:32px auto 64px;padding:0 24px;color:var(--sp-text)}
+body{margin:0;background:#030405;color:var(--sp-text);font-family:Arial,Helvetica,sans-serif}
+.sp-kicker{font:10px 'DM Mono',monospace;letter-spacing:2px;color:var(--sp-cyan)}
+.sp-title{font-size:clamp(34px,5.5vw,60px);letter-spacing:-2.3px;line-height:1.05;margin:12px 0}
+.sp-title span{color:#f1f4f6}
+.sp-lead{max-width:900px;color:var(--sp-muted);font-size:14px;line-height:1.85}
+.sp-actions{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0}
+.sp-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #343e44;border-radius:8px;padding:10px 13px;background:#111619;color:#eef6ff;font-size:10px;font-weight:800;letter-spacing:.45px;cursor:pointer;text-decoration:none}
+.sp-btn.primary{background:#dcecff;color:#07111d;border-color:#dcecff}
+.sp-btn:hover{filter:brightness(1.12);}
+.sp-panel{border:1px solid var(--sp-line);border-radius:10px;background:#090b0d;box-shadow:none;overflow:hidden}
+.sp-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid #20272d}
+.sp-panel-head strong{font-size:12px;letter-spacing:.5px}
+.sp-panel-head small{font-size:9px;color:var(--sp-muted)}
+.sp-ide{display:block;width:100%;height:clamp(850px,115vh,1250px);border:0;background:#030405}
+.sp-note{padding:13px 15px;border:1px solid #304b68;border-radius:10px;background:#090b0d;color:#b9cce0;font-size:10px;line-height:1.85;margin:13px 0}
+.sp-note strong{color:#edf6ff}
+.sp-note.warning{border-color:#765c2c;background:#211c12;color:#ffe4ac}
+.sp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.sp-card{padding:15px;border:1px solid var(--sp-line);border-radius:11px;background:#090b0d}
+.sp-card h2{font-size:12px;margin:0 0 8px}
+.sp-card p{font-size:10px;color:var(--sp-muted);line-height:1.8;margin:0}
+.sp-footer{margin-top:24px;color:#8295ab;font-size:9px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sp a{color:#9bdff0}
+@media(max-width:850px){.sp-grid{grid-template-columns:1fr 1fr}.sp-ide{height:1050px}}
+@media(max-width:560px){.sp{padding:0 13px;margin-top:25px}.sp-title{letter-spacing:-1.2px}.sp-grid{grid-template-columns:1fr}.sp-ide{height:1100px}.sp-panel-head{align-items:flex-start}}
+</style>
+  <link rel="canonical" href="https://apokolips.xyz/pages/projects/silent-classroom/silent-classroom-programmer.html">
+</head>
+<body>
+<main class="sp">
+<div class="sp-actions">
+<a class="sp-btn" href="silent-classroom-hardware.html">← HARDWARE MONITOR</a>
+<a class="sp-btn" href="silent-classroom-indicator.html">SIMULATION</a>
+<a class="sp-btn primary" href="sci-ide/" target="_blank" rel="noopener">OPEN FULL WORKSPACE ↗</a>
+<a class="sp-btn" href="arduino/sci_max4466_uno.ino" download>DOWNLOAD SCI FIRMWARE (.INO)</a>
+</div>
+<div class="sp-note warning"><strong>First deployment:</strong> GitHub Actions builds the IDE assets after this integration is merged. If the workspace temporarily shows a not-found page before the first build completes, wait for the build to finish and refresh this page.</div>
+<section class="sp-panel" aria-label="Arduino programming workspace">
+<div class="sp-panel-head"><strong>ARDUINO WEB IDE / SCI FIRMWARE WORKSPACE</strong><small>UNO · AVR-GCC WebAssembly · Web Serial · Serial Monitor</small></div>
+<iframe class="sp-ide" src="sci-ide/" title="Arduino Web programming workspace" allow="serial" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</section>
+<div class="sp-grid">
+<section class="sp-card"><h2>01 / Import SCI firmware</h2><p>In the IDE, open File → Import Sketch, then select the downloaded <code>sci_max4466_uno.ino</code> file. The editor will create a sketch you can modify and save in this browser.</p></section>
+<section class="sp-card"><h2>02 / Compile and upload</h2><p>Select Arduino UNO, press Verify to compile, then connect the USB board and press Upload. The IDE checks the firmware before writing and verifies the uploaded flash where supported.</p></section>
+<section class="sp-card"><h2>03 / Serial verification</h2><p>Open Serial Monitor at 115200 baud. The SCI firmware should report <code>SCI,&lt;ADC&gt;</code> and <code>STATE,0</code> or <code>STATE,1</code>. Only one browser tab/app can own the board's serial port at a time.</p></section>
+</div>
+<div class="sp-note"><strong>Browser and hardware requirements:</strong> Editing and compiling work in modern browsers. USB upload and Serial Monitor require desktop Chrome, Edge or Opera over HTTPS, a USB data cable, and permission to access the Arduino serial port. Android mobile browsers generally cannot use Web Serial. Close the Hardware Monitor serial connection and Arduino IDE Serial Monitor before connecting here.</div>
+<div class="sp-note">The embedded IDE is powered by <a href="https://github.com/Shubin123/arduino-web" target="_blank" rel="noopener">Arduino Web by Shubin123</a>, licensed under AGPL-3.0-or-later. This is an independent project and is not affiliated with or endorsed by Arduino.</div>
+<div class="sp-footer"><span>SILENT CLASSROOM INDICATOR / ARDUINO PROGRAMMER</span><span><a href="My-project.html">← BACK TO MY PROJECTS</a></span></div>
+</main>
+
+</body>
+</html>
