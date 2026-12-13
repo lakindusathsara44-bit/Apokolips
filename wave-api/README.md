@@ -1,11 +1,12 @@
 # Apokolips Wave API
 
-Flask media-conversion backend for WaveForge. Uses yt-dlp to retrieve supported media streams and FFmpeg to mux or convert them.
+Flask media backend for WaveForge. Uses the yt-dlp source maintained in [lakindusathsara44-bit/yt-dlp](https://github.com/lakindusathsara44-bit/yt-dlp) and FFmpeg to extract, transcode and deliver authorized audio.
 
 ## Supported outputs
-- **MP4** — video up to 720p with audio.
-- **MP3** — audio at 192 kbps.
+- **MP3** — selectable 128, 192, 256 or 320 kbps.
+- **M4A** — selectable audio bitrate.
 - **WAV** — uncompressed PCM audio.
+- **MP4** — video up to 720p with audio (API compatibility).
 
 ## Usage and safeguards
 - Accepts HTTPS YouTube video URLs only; playlists and other sites are rejected.
@@ -14,7 +15,9 @@ Flask media-conversion backend for WaveForge. Uses yt-dlp to retrieve supported 
 - Maximum video duration: 10 minutes.
 - Maximum output size: 1 GiB by default (configurable with `MAX_OUTPUT_BYTES`). WAV files larger than 100 MB are supported.
 - Maximum uploaded audio size: 1 GiB by default (configurable with `MAX_UPLOAD_BYTES`).
-- yt-dlp is installed with its default dependencies; Node.js is installed as the JavaScript runtime for supported YouTube player challenges. Some videos may still require YouTube verification and cannot be processed.
+- The Docker image installs yt-dlp directly from the Apokolips GitHub fork (master branch), with its default dependencies; Node.js is installed as the JavaScript runtime for supported YouTube player challenges. Some videos may still require YouTube verification and cannot be processed.
+- `POST /api/info` returns a video's title, uploader, thumbnail and duration for the WaveForge preview. Metadata requests have a separate 20-per-hour per-IP limit.
+- `POST /api/convert` accepts `format` values `mp3`, `m4a`, `wav` or `mp4`. MP3/M4A accept an optional `audioQuality` of `128`, `192`, `256` or `320` kbps.
 - Four conversion attempts per source IP per hour (in-memory; resets on restart).
 - Temporary files are removed after every response, including failed conversions. Large outputs are written to temporary disk files and sent as attachments rather than buffered in Python memory.
 - No media is stored permanently.
@@ -46,7 +49,7 @@ Health check: /health. API status: /api/status.
 
 Convert with JSON:
 ```json
-{"url":"https://www.youtube.com/watch?v=VIDEO_ID","format":"wav","rightsConfirmed":true}
+{"url":"https://www.youtube.com/watch?v=VIDEO_ID","format":"mp3","audioQuality":"192","rightsConfirmed":true}
 ```
 
 
