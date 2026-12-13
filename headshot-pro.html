@@ -106,6 +106,8 @@
 <script>
 (function(){
 "use strict";
+window.addEventListener("error",event=>{const t=document.getElementById("toast");if(t){t.textContent="App error: "+(event.message||"Please reload the page.");t.classList.add("show");}});
+window.addEventListener("unhandledrejection",event=>{const t=document.getElementById("toast");if(t){t.textContent="App action failed. Please try again.";t.classList.add("show");}});
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const KEY="apokolips.headshotpro.v1";
 const defaults={AR:{general:90,redDot:85,scope2:80,scope4:75,sniper:45},SMG:{general:100,redDot:95,scope2:85,scope4:70,sniper:35},SNIPER:{general:70,redDot:65,scope2:60,scope4:55,sniper:35}};
@@ -143,15 +145,29 @@ $("#resetProfiles").addEventListener("click",()=>{if(!confirm("Restore the built
 renderStats();renderProfile();updateSession();
 let installPrompt=null;
 const installButton=$("#installApp");
-function showInstallHelp(){toast("In Chrome: tap ⋮ → Install app or Add to Home screen.");}
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;});
+function showInstallHelp(){
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isAndroid=/android/i.test(navigator.userAgent);
+  const message=isIOS
+    ?"To install: open this page in Safari, tap Share, then Add to Home Screen."
+    :isAndroid
+      ?"To install: open this page in Chrome, tap ⋮, then choose Install app or Add to Home screen. If it is missing, reload the page once and check that you are using Chrome."
+      :"To install: use a Chromium browser menu and choose Install app.";
+  alert("INSTALL HEADSHOT PRO\n\n"+message);
+}
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;installButton.textContent="＋ INSTALL APP";installButton.disabled=false;});
+if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches){installButton.textContent="APP INSTALLED";installButton.disabled=true;}
 window.addEventListener("appinstalled",()=>{installPrompt=null;installButton.textContent="APP INSTALLED";installButton.disabled=true;toast("HEADSHOT PRO installed successfully.");});
 installButton.addEventListener("click",async()=>{
   if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice&&choice.outcome==="accepted")toast("Installation started.");else toast("You can install it later from your browser menu.");}
   else showInstallHelp();
 });
 if("serviceWorker" in navigator && location.protocol==="https:"){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./headshot-pro-sw.js",{scope:"./"}).catch(()=>toast("Offline mode could not be enabled on this browser.")));
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./headshot-pro-sw.js",{scope:"./"})
+      .then(reg=>reg.update().catch(()=>{}))
+      .catch(()=>toast("Offline mode unavailable. Training still works online."));
+  });
 }
 })();
 </script>
