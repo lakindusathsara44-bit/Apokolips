@@ -117,7 +117,7 @@ function loadStore(){const fresh=()=>({profiles:JSON.parse(JSON.stringify(defaul
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){toast("Could not save: browser storage is unavailable.")}renderStats()}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2200)}
 function renderStats(){$("#bestScore").textContent=store.best;$("#accuracy").textContent=(store.totalShots?Math.round(store.totalHits/store.totalShots*100):0)+"%";$("#reaction").textContent=store.reactionCount?Math.round(store.totalReaction/store.reactionCount)+"":"—";$("#sessions").textContent=store.sessions}
-function showPanel(name){$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));$$(".panel").forEach(p=>p.classList.toggle("active",p.id===name))}
+function showPanel(name){$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));$$(".panel").forEach(p=>p.classList.toggle("active",p.id===name))}
 $$(".tab").forEach(b=>b.addEventListener("click",()=>showPanel(b.dataset.panel)));
 $$("[data-nav-panel]").forEach(a=>a.addEventListener("click",()=>showPanel(a.dataset.navPanel)));
 function updateSession(){$("#score").textContent=score;$("#hits").textContent=hits;$("#misses").textContent=misses;$("#timeLeft").textContent=remaining.toFixed(1)+"s";$("#liveReaction").textContent=reactions.length?Math.round(reactions.reduce((a,b)=>a+b,0)/reactions.length)+" ms":"—"}
