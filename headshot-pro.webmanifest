@@ -1,0 +1,14 @@
+{
+  "id": "./headshot-pro.html",
+  "name": "HEADSHOT PRO — Free Fire Training Lab",
+  "short_name": "HEADSHOT PRO",
+  "description": "Mobile-friendly aim practice, reaction-time drills and personal sensitivity profiles.",
+  "start_url": "./headshot-pro.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090c",
+  "theme_color": "#09090c",
+  "categories": ["games", "sports", "utilities"],
+  "icons": [{"src":"./headshot-pro-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
