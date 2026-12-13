@@ -45,8 +45,24 @@ MAX_DURATION = int(os.getenv("MAX_DURATION_SECONDS", "600"))
 MAX_OUTPUT_BYTES = int(os.getenv("MAX_OUTPUT_BYTES", str(1024 * 1024 * 1024)))
 MAX_UPLOAD_BYTES = app.config["MAX_CONTENT_LENGTH"]
 YTDLP = os.getenv("YTDLP_BIN", "yt-dlp")
-FFMPEG = os.getenv("FFMPEG_LOCATION", "ffmpeg")
-FFPROBE = os.getenv("FFPROBE_LOCATION", "ffprobe")
+
+
+def resolve_binary_path(env_name, executable):
+    """Resolve media tools to absolute paths before passing them to yt-dlp/FFmpeg."""
+    configured = os.getenv(env_name, "").strip()
+    if configured:
+        expanded = os.path.expanduser(configured)
+        if os.path.isdir(expanded):
+            return expanded
+        return shutil.which(expanded) or expanded
+    return shutil.which(executable) or executable
+
+
+# yt-dlp treats a bare value such as "ffmpeg" as a filesystem location rather
+# than reliably resolving it through PATH. Resolve Debian's installed binaries
+# (normally /usr/bin/ffmpeg and /usr/bin/ffprobe) to absolute paths.
+FFMPEG = resolve_binary_path("FFMPEG_LOCATION", "ffmpeg")
+FFPROBE = resolve_binary_path("FFPROBE_LOCATION", "ffprobe")
 
 FORMATS = {
     "wav": {"mime": "audio/wav", "extension": "wav"},

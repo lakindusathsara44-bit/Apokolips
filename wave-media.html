@@ -44,7 +44,8 @@
 <label id="qualityField">Audio quality<select class="field" id="mediaQuality"><option value="128">128 kbps · Smaller</option><option value="192" selected>192 kbps · Balanced</option><option value="256">256 kbps · High</option><option value="320">320 kbps · Highest MP3</option></select></label>
 </div>
 <label style="display:flex;gap:9px;align-items:flex-start;margin-top:13px;font-size:12px;color:#c4c7ce"><input id="mediaRights" type="checkbox" style="margin-top:3px"><span>I own this content or have explicit permission to download its audio.</span></label>
-<div class="actions"><button class="btn primary" id="mediaConvertBtn" type="button" disabled>Get audio</button><button class="btn" id="downloadAudioBtn" type="button" disabled>Download audio</button></div>
+<div class="actions"><button class="btn primary" id="mediaConvertBtn" type="button" disabled>Get audio</button><button class="btn" id="downloadAudioBtn" type="button" disabled>Download audio</button><button class="btn" id="convertFallbackWavBtn" type="button" hidden>Convert this MP3 to WAV</button></div>
+<p class="hint" id="fallbackWavHint" hidden>WAV conversion was unavailable, so WaveForge fetched an MP3 instead. You can keep the MP3 or convert it to a standard PCM WAV in this browser. This does not restore audio detail lost in MP3 compression.</p>
 <div class="status" id="mediaApiStatus" role="status" aria-live="polite">Checking media service…</div>
 <div class="status" id="mediaConvertStatus" role="status" aria-live="polite">Load a YouTube preview above to inspect and download its audio.</div>
 <div id="youtubeVerifyNotice" role="status" aria-live="polite" hidden style="margin-top:12px;padding:14px 16px;border:1px solid rgba(64,190,220,.32);border-radius:12px;background:rgba(24,145,175,.09);color:var(--text,#e8edf2)">
@@ -122,6 +123,54 @@ async function checkMediaApi(){
 $('mediaRights').addEventListener('change',updateMediaConvertButton);
 $('mediaFormat').addEventListener('change',()=>{$('qualityField').style.opacity=$('mediaFormat').value==='wav'?'.45':'1';$('mediaQuality').disabled=$('mediaFormat').value==='wav'});
 $('downloadAudioBtn').addEventListener('click',()=>{if(readyAudio)WaveForgeAPI.download(readyAudio)});
+function encodePcmWav(audioBuffer){
+  const channels=audioBuffer.numberOfChannels;
+  const frames=audioBuffer.length;
+  const bytesPerSample=2;
+  const blockAlign=channels*bytesPerSample;
+  const dataBytes=frames*blockAlign;
+  const buffer=new ArrayBuffer(44+dataBytes);
+  const view=new DataView(buffer);
+  const write=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))};
+  write(0,'RIFF');view.setUint32(4,36+dataBytes,true);write(8,'WAVE');
+  write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);
+  view.setUint16(22,channels,true);view.setUint32(24,audioBuffer.sampleRate,true);
+  view.setUint32(28,audioBuffer.sampleRate*blockAlign,true);view.setUint16(32,blockAlign,true);
+  view.setUint16(34,16,true);write(36,'data');view.setUint32(40,dataBytes,true);
+  const channelData=Array.from({length:channels},(_,i)=>audioBuffer.getChannelData(i));
+  let offset=44;
+  for(let frame=0;frame<frames;frame++)for(let channel=0;channel<channels;channel++){
+    const sample=Math.max(-1,Math.min(1,channelData[channel][frame]));
+    view.setInt16(offset,sample<0?Math.round(sample*32768):Math.round(sample*32767),true);
+    offset+=2;
+  }
+  return new Blob([buffer],{type:'audio/wav'});
+}
+$('convertFallbackWavBtn').addEventListener('click',async()=>{
+  if(!readyAudio||!readyAudio.blob)return;
+  const button=$('convertFallbackWavBtn');
+  if(readyAudio.blob.size>250*1024*1024){
+    status('mediaConvertStatus','This MP3 is too large for safe in-browser WAV conversion (250 MB limit). Download it and use the Audio Studio WAV converter instead.','error');
+    return;
+  }
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass){status('mediaConvertStatus','This browser does not support local audio conversion. Download the MP3 and use the Audio Studio WAV converter.','error');return}
+  button.disabled=true;button.textContent='Converting to WAV…';
+  let context;
+  try{
+    context=new AudioContextClass();
+    const decoded=await context.decodeAudioData(await readyAudio.blob.arrayBuffer());
+    const wav=encodePcmWav(decoded);
+    const filename=readyAudio.filename.replace(/\\.[^.]+$/,'')+'.wav';
+    WaveForgeAPI.download({blob:wav,filename});
+    status('mediaConvertStatus','WAV conversion complete. Downloaded a '+decoded.sampleRate+' Hz, 16-bit PCM WAV. The original MP3 is still available.','ok');
+  }catch(error){
+    status('mediaConvertStatus','Could not convert this MP3 in the browser: '+(error.message||'unsupported audio data')+'. Download the MP3 and use the Audio Studio WAV converter.','error');
+  }finally{
+    if(context)await context.close().catch(()=>{});
+    button.disabled=false;button.textContent='Convert this MP3 to WAV';
+  }
+});
 $('mediaConvertBtn').addEventListener('click',async()=>{
   if(!activeUrl){status('mediaConvertStatus','Load a YouTube preview first.','error');return}
   if(!$('mediaRights').checked){status('mediaConvertStatus','Confirm that you have permission to download this content.','error');return}
@@ -131,15 +180,33 @@ $('mediaConvertBtn').addEventListener('click',async()=>{
   $('youtubeVerifyNotice').hidden=true;
   $('downloadAudioBtn').disabled=true;
   status('mediaConvertStatus','yt-dlp is preparing your '+format.toUpperCase()+' file. Keep this page open…');
+  $('convertFallbackWavBtn').hidden=true;
+  $('fallbackWavHint').hidden=true;
+  let actualFormat=format;
   try{
-    const result=await WaveForgeAPI.convert({url:activeUrl,format,audioQuality:quality,rightsConfirmed:true});
-    if(!result.filename.toLowerCase().endsWith('.'+format))throw new Error('The server did not return the selected audio format.');
+    let result;
+    try{
+      result=await WaveForgeAPI.convert({url:activeUrl,format,audioQuality:quality,rightsConfirmed:true});
+      if(!result.filename.toLowerCase().endsWith('.'+format))throw new Error('The server did not return the selected audio format.');
+    }catch(primaryError){
+      if(format!=='wav')throw primaryError;
+      status('mediaConvertStatus','WAV conversion failed. Trying MP3 as a fallback so you still get an audio file…');
+      result=await WaveForgeAPI.convert({url:activeUrl,format:'mp3',audioQuality:quality,rightsConfirmed:true});
+      if(!result.filename.toLowerCase().endsWith('.mp3'))throw new Error('The server did not return an MP3 fallback file.');
+      actualFormat='mp3';
+    }
     if(readyAudioUrl)URL.revokeObjectURL(readyAudioUrl);
     readyAudio=result;readyAudioUrl=URL.createObjectURL(result.blob);
     $('downloadedAudioPlayer').src=readyAudioUrl;$('downloadedAudioPlayer').hidden=false;$('downloadedAudioPlayer').load();
     $('audioFileMeta').textContent=result.filename+' · '+(result.blob.size/1048576).toFixed(2)+' MB';
     $('downloadAudioBtn').disabled=false;
-    status('mediaConvertStatus',format.toUpperCase()+' is ready. Preview it here or download the file.','ok');
+    if(format==='wav'&&actualFormat==='mp3'){
+      $('convertFallbackWavBtn').hidden=false;
+      $('fallbackWavHint').hidden=false;
+      status('mediaConvertStatus','WAV was unavailable, but MP3 fallback succeeded. Preview or download the MP3, or convert it to WAV in this browser.','ok');
+    }else{
+      status('mediaConvertStatus',actualFormat.toUpperCase()+' is ready. Preview it here or download the file.','ok');
+    }
   }catch(err){
     const message=err&&err.message?err.message:'Audio download failed.';
     if(/confirm.{0,20}(you.?re )?not a bot|not a bot|automated quer|temporarily blocked automated access/i.test(message)){
