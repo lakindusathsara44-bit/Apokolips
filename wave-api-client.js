@@ -37,12 +37,27 @@
     if (!response.ok) throw new Error(await readError(response));
     return response.json();
   }
+  async function info(url) {
+    const root = base();
+    if (!root) throw new Error('The Railway API URL has not been configured yet.');
+    const response = await requestWithRetry(root + '/api/info', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }), cache: 'no-store'
+    }, 2);
+    if (!response.ok) throw new Error(await readError(response));
+    return response.json();
+  }
   async function convert(options) {
     const root = base();
     if (!root) throw new Error('The Railway API URL has not been configured yet.');
     const response = await fetch(root + '/api/convert', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: options.url, format: options.format, rightsConfirmed: options.rightsConfirmed === true })
+      body: JSON.stringify({
+        url: options.url,
+        format: options.format,
+        audioQuality: String(options.audioQuality || '192'),
+        rightsConfirmed: options.rightsConfirmed === true
+      })
     });
     if (!response.ok) throw new Error(await readError(response));
     const blob = await response.blob();
@@ -90,5 +105,5 @@
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
-  window.WaveForgeAPI = { isConfigured: () => Boolean(base()), status, convert, enhance, download };
+  window.WaveForgeAPI = { isConfigured: () => Boolean(base()), status, info, convert, enhance, download };
 })();

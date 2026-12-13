@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090a0d">
-<meta name="description" content="WaveForge Media Tools — preview YouTube videos and play audio files you own or are authorized to use.">
+<meta name="description" content="WaveForge Media Tools — preview YouTube videos, download authorized audio with yt-dlp, and play local audio files.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://apokolips.xyz/wave-media.html">
 <title>WaveForge — Media Tools</title>
@@ -18,7 +18,7 @@
 <body>
 <main class="shell">
 <header class="head">
-<div><div class="kicker">WAVEFORGE · MEDIA TOOLS</div><h1 class="title">MEDIA <span>TOOLS</span></h1><p class="lead">Preview videos with YouTube's official player and listen to audio files stored on your device. Share a video link with the main WaveForge studio.</p></div>
+<div><div class="kicker">WAVEFORGE · MEDIA TOOLS</div><h1 class="title">MEDIA <span>TOOLS</span></h1><p class="lead">Preview a video, inspect its details, download authorized audio in MP3, M4A or WAV, and play audio files stored on your device.</p></div>
 <nav class="nav"><a class="btn" href="wave.html">← AUDIO STUDIO</a></nav>
 </header>
 <div class="grid">
@@ -30,23 +30,31 @@
 <div class="actions"><button class="btn primary" id="loadBtn" type="button">Load preview</button><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="sendBtn" type="button" disabled>Open in Audio Studio ↗</button></div>
 <div class="frame"><div class="placeholder" id="placeholder"><b>▶ Video preview</b>Enter a YouTube link and select Load preview.</div><iframe id="player" title="YouTube video preview" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe></div>
 <div class="status" id="ytStatus" role="status" aria-live="polite">Waiting for a video link.</div>
-<p class="hint">This static HTML page does not extract or download YouTube audio. Use audio files you own or are authorized to use.</p>
+<p class="hint">The preview uses YouTube's official embedded player. Audio extraction is handled separately by the WaveForge server.</p>
 </section>
 <section class="panel" id="mediaDownloader">
-<h2>WAV downloader</h2>
-<p class="hint">Get an authorized YouTube video's audio as a WAV file, preview it here, then download it to your device.</p>
+<h2>Music downloader</h2>
+<p class="hint">Use yt-dlp to fetch audio from a public YouTube video you own or are authorized to download. Preview its details, choose a format and quality, then save the audio.</p>
+<div id="mediaPreview" style="display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;margin:12px 0;padding:10px;background:#191c22;border:1px solid #30343d;border-radius:11px" hidden>
+<img id="mediaThumbnail" alt="" style="width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;background:#090a0d">
+<div style="min-width:0"><strong id="mediaTitle" style="display:block;font-size:13px;line-height:1.4;overflow-wrap:anywhere"></strong><small id="mediaUploader" style="display:block;color:#9296a1;margin-top:5px"></small><small id="mediaDuration" style="display:block;color:#9296a1"></small></div>
+</div>
+<div class="convert-grid" style="margin-top:12px">
+<label>Audio format<select class="field" id="mediaFormat"><option value="mp3" selected>MP3 · Universal</option><option value="m4a">M4A · Efficient</option><option value="wav">WAV · Uncompressed</option></select></label>
+<label id="qualityField">Audio quality<select class="field" id="mediaQuality"><option value="128">128 kbps · Smaller</option><option value="192" selected>192 kbps · Balanced</option><option value="256">256 kbps · High</option><option value="320">320 kbps · Highest MP3</option></select></label>
+</div>
 <label style="display:flex;gap:9px;align-items:flex-start;margin-top:13px;font-size:12px;color:#c4c7ce"><input id="mediaRights" type="checkbox" style="margin-top:3px"><span>I own this content or have explicit permission to download its audio.</span></label>
-<div class="actions"><button class="btn primary" id="mediaConvertBtn" type="button" disabled>Get WAV</button><button class="btn" id="downloadWavBtn" type="button" disabled>Download WAV</button></div>
+<div class="actions"><button class="btn primary" id="mediaConvertBtn" type="button" disabled>Get audio</button><button class="btn" id="downloadAudioBtn" type="button" disabled>Download audio</button></div>
 <div class="status" id="mediaApiStatus" role="status" aria-live="polite">Checking media service…</div>
-<div class="status" id="mediaConvertStatus" role="status" aria-live="polite">Load a YouTube preview above to get its WAV audio.</div>
+<div class="status" id="mediaConvertStatus" role="status" aria-live="polite">Load a YouTube preview above to inspect and download its audio.</div>
 <div id="youtubeVerifyNotice" role="status" aria-live="polite" hidden style="margin-top:12px;padding:14px 16px;border:1px solid rgba(64,190,220,.32);border-radius:12px;background:rgba(24,145,175,.09);color:var(--text,#e8edf2)">
 <strong style="display:block;margin-bottom:6px;color:var(--text,#e8edf2)">YouTube verification needed</strong>
-<p style="margin:0 0 12px;color:var(--muted,#aeb9c4)">YouTube has temporarily stopped this download request. Open the video on YouTube and complete any verification it asks for. Then return here and select <strong>Get WAV</strong> again. This may not unblock the Railway downloader, because browser verification is not automatically shared with the server.</p>
+<p style="margin:0 0 12px;color:var(--muted,#aeb9c4)">YouTube has temporarily stopped this request. Complete any verification on YouTube, then retry. Browser verification is not automatically shared with the WaveForge server.</p>
 <a class="btn" id="youtubeVerifyLink" href="#" target="_blank" rel="noopener noreferrer">Open video on YouTube ↗</a>
 </div>
-<div class="file-meta" id="wavFileMeta">No WAV ready yet.</div>
-<audio id="downloadedWavPlayer" controls preload="metadata" hidden></audio>
-<p class="hint">Current service limits: one video, maximum 10 minutes, output up to 1 GiB, and up to 4 attempts per hour. Playlists, live streams, private and age-restricted videos are not supported.</p>
+<div class="file-meta" id="audioFileMeta">No audio ready yet.</div>
+<audio id="downloadedAudioPlayer" controls preload="metadata" hidden></audio>
+<p class="hint">Limits: one public YouTube video, maximum 10 minutes, up to 1 GiB output, and 4 conversion attempts per hour. Playlists, live streams, private and age-restricted videos are not supported. Audio quality cannot exceed the source recording.</p>
 </section>
 <section class="panel">
 <h2>Local audio preview</h2>
@@ -67,19 +75,39 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 let activeUrl='';
-let readyWav=null;
-let readyWavUrl='';
+let readyAudio=null;
+let readyAudioUrl='';
+let mediaInfoRequest=0;
 function parseId(value){try{const u=new URL(value);if(u.protocol!=='https:')return null;let id='';if(u.hostname==='youtu.be'||u.hostname==='www.youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\.)youtube\.com$/i.test(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(embed|shorts|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null}catch(e){return null}}
 function status(id,msg,type=''){$(id).textContent=msg;$(id).className='status'+(type?' '+type:'')}
-function load(){const value=$('youtubeUrl').value.trim(),id=parseId(value);if(!id){$('player').hidden=true;$('player').src='';$('placeholder').hidden=false;$('sendBtn').disabled=true;activeUrl='';status('ytStatus','Enter a valid HTTPS YouTube video link.','error');return}activeUrl=value;$('player').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1';$('player').hidden=false;$('placeholder').hidden=true;$('sendBtn').disabled=false;status('ytStatus','Preview loaded. YouTube controls playback.','ok')}
+function load(){const value=$('youtubeUrl').value.trim(),id=parseId(value);if(!id){$('player').hidden=true;$('player').src='';$('placeholder').hidden=false;$('sendBtn').disabled=true;activeUrl='';$('mediaPreview').hidden=true;status('ytStatus','Enter a valid HTTPS YouTube video link.','error');updateMediaConvertButton();return}activeUrl=value;$('player').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1';$('player').hidden=false;$('placeholder').hidden=true;$('sendBtn').disabled=false;status('ytStatus','Preview loaded. Loading video details…','ok');updateMediaConvertButton();loadMediaInfo(value)}
 $('loadBtn').addEventListener('click',()=>{load();updateMediaConvertButton()});
 $('youtubeUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();load();updateMediaConvertButton()}});
-$('clearBtn').addEventListener('click',()=>{$('youtubeUrl').value='';$('player').src='';$('player').hidden=true;$('placeholder').hidden=false;$('sendBtn').disabled=true;activeUrl='';status('ytStatus','Preview cleared.');updateMediaConvertButton()});
+$('clearBtn').addEventListener('click',()=>{$('youtubeUrl').value='';$('player').src='';$('player').hidden=true;$('placeholder').hidden=false;$('sendBtn').disabled=true;activeUrl='';$('mediaPreview').hidden=true;status('ytStatus','Preview cleared.');updateMediaConvertButton()});
 $('sendBtn').addEventListener('click',()=>{if(!activeUrl)return;location.href='wave.html?youtube='+encodeURIComponent(activeUrl)});
 $('audioFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const old=$('localAudio').dataset.objectUrl;if(old)URL.revokeObjectURL(old);const url=URL.createObjectURL(file);$('localAudio').src=url;$('localAudio').dataset.objectUrl=url;$('fileMeta').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB';status('audioStatus','Local file ready. Press Play to listen.','ok')});
 $('clearAudio').addEventListener('click',()=>{const old=$('localAudio').dataset.objectUrl;if(old)URL.revokeObjectURL(old);$('localAudio').pause();$('localAudio').removeAttribute('src');$('localAudio').load();delete $('localAudio').dataset.objectUrl;$('audioFile').value='';$('fileMeta').textContent='No file selected.';status('audioStatus','Local audio cleared.')});
 let mediaApiReady=false;
 function updateMediaConvertButton(){$('mediaConvertBtn').disabled=!mediaApiReady||!$('mediaRights').checked||!activeUrl}
+function formatDuration(seconds){const value=Math.max(0,Number(seconds)||0);return Math.floor(value/60)+':'+String(Math.floor(value%60)).padStart(2,'0')}
+async function loadMediaInfo(url){
+  const request=++mediaInfoRequest;
+  $('mediaPreview').hidden=true;
+  if(!window.WaveForgeAPI||!WaveForgeAPI.isConfigured())return;
+  try{
+    const info=await WaveForgeAPI.info(url);
+    if(request!==mediaInfoRequest||url!==activeUrl)return;
+    $('mediaTitle').textContent=info.title||'Untitled audio';
+    $('mediaUploader').textContent=info.uploader||'YouTube';
+    $('mediaDuration').textContent='Duration · '+formatDuration(info.durationSeconds);
+    const image=$('mediaThumbnail');image.src=info.thumbnail||'';image.alt=info.title?('Thumbnail for '+info.title):'Video thumbnail';
+    image.hidden=!info.thumbnail;
+    $('mediaPreview').hidden=false;
+    status('ytStatus','Video details loaded. Choose an audio format below.','ok');
+  }catch(err){
+    if(request===mediaInfoRequest)status('ytStatus',err.message||'Video preview details are unavailable.','error');
+  }
+}
 async function checkMediaApi(){
   if(!window.WaveForgeAPI||!WaveForgeAPI.isConfigured()){
     status('mediaApiStatus','Railway API URL is not configured. Deploy wave-api and add its public HTTPS domain to wave-api-config.js.','error');
@@ -87,41 +115,46 @@ async function checkMediaApi(){
   }
   try{
     const info=await WaveForgeAPI.status();mediaApiReady=!!info.available;
-    status('mediaApiStatus',mediaApiReady?'WAV download service online · '+(info.maxDurationSeconds/60)+' minute limit · up to '+Math.round((info.maxOutputBytes||0)/1048576)+' MB per WAV':'Media service unavailable.',mediaApiReady?'ok':'error');
+    status('mediaApiStatus',mediaApiReady?'yt-dlp service online · '+(info.maxDurationSeconds/60)+' minute limit · up to '+Math.round((info.maxOutputBytes||0)/1048576)+' MB per file':'Media service unavailable.',mediaApiReady?'ok':'error');
   }catch(err){mediaApiReady=false;status('mediaApiStatus',err.message||'Could not connect to media service.','error')}
   updateMediaConvertButton();
 }
 $('mediaRights').addEventListener('change',updateMediaConvertButton);
-$('downloadWavBtn').addEventListener('click',()=>{if(readyWav)WaveForgeAPI.download(readyWav)});
+$('mediaFormat').addEventListener('change',()=>{$('qualityField').style.opacity=$('mediaFormat').value==='wav'?'.45':'1';$('mediaQuality').disabled=$('mediaFormat').value==='wav'});
+$('downloadAudioBtn').addEventListener('click',()=>{if(readyAudio)WaveForgeAPI.download(readyAudio)});
 $('mediaConvertBtn').addEventListener('click',async()=>{
   if(!activeUrl){status('mediaConvertStatus','Load a YouTube preview first.','error');return}
   if(!$('mediaRights').checked){status('mediaConvertStatus','Confirm that you have permission to download this content.','error');return}
-  const btn=$('mediaConvertBtn');btn.disabled=true;btn.textContent='Preparing WAV…';
+  const format=$('mediaFormat').value;
+  const quality=$('mediaQuality').value;
+  const btn=$('mediaConvertBtn');btn.disabled=true;btn.textContent='Preparing audio…';
   $('youtubeVerifyNotice').hidden=true;
-  status('mediaConvertStatus','Preparing the WAV audio. Keep this page open…');
+  $('downloadAudioBtn').disabled=true;
+  status('mediaConvertStatus','yt-dlp is preparing your '+format.toUpperCase()+' file. Keep this page open…');
   try{
-    const result=await WaveForgeAPI.convert({url:activeUrl,format:'wav',rightsConfirmed:true});
-    if(!result.filename.toLowerCase().endsWith('.wav'))throw new Error('The server did not return a WAV audio file.');
-    if(readyWavUrl)URL.revokeObjectURL(readyWavUrl);
-    readyWav=result;readyWavUrl=URL.createObjectURL(result.blob);
-    $('downloadedWavPlayer').src=readyWavUrl;$('downloadedWavPlayer').hidden=false;$('downloadedWavPlayer').load();
-    $('wavFileMeta').textContent=result.filename+' · '+(result.blob.size/1048576).toFixed(2)+' MB';
-    $('downloadWavBtn').disabled=false;
-    status('mediaConvertStatus','WAV is ready. Play it here or select Download WAV.','ok');
+    const result=await WaveForgeAPI.convert({url:activeUrl,format,audioQuality:quality,rightsConfirmed:true});
+    if(!result.filename.toLowerCase().endsWith('.'+format))throw new Error('The server did not return the selected audio format.');
+    if(readyAudioUrl)URL.revokeObjectURL(readyAudioUrl);
+    readyAudio=result;readyAudioUrl=URL.createObjectURL(result.blob);
+    $('downloadedAudioPlayer').src=readyAudioUrl;$('downloadedAudioPlayer').hidden=false;$('downloadedAudioPlayer').load();
+    $('audioFileMeta').textContent=result.filename+' · '+(result.blob.size/1048576).toFixed(2)+' MB';
+    $('downloadAudioBtn').disabled=false;
+    status('mediaConvertStatus',format.toUpperCase()+' is ready. Preview it here or download the file.','ok');
   }catch(err){
-    const message=err&&err.message?err.message:'Conversion failed.';
+    const message=err&&err.message?err.message:'Audio download failed.';
     if(/confirm.{0,20}(you.?re )?not a bot|not a bot|automated quer|temporarily blocked automated access/i.test(message)){
       const verify=$('youtubeVerifyLink');verify.href=activeUrl;
       $('youtubeVerifyNotice').hidden=false;
       status('mediaConvertStatus','The download could not be completed. See the guidance below.');
     }else{status('mediaConvertStatus',message,'error')}
   }
-  finally{btn.textContent='Get WAV';updateMediaConvertButton()}
+  finally{btn.textContent='Get audio';updateMediaConvertButton()}
 });
 const shared=new URLSearchParams(location.search).get('youtube');
 if(shared){$('youtubeUrl').value=shared;load()}
+$('mediaFormat').dispatchEvent(new Event('change'));
 checkMediaApi();
-window.addEventListener('pagehide',()=>{const old=$('localAudio').dataset.objectUrl;if(old)URL.revokeObjectURL(old);if(readyWavUrl)URL.revokeObjectURL(readyWavUrl)});
+window.addEventListener('pagehide',()=>{const old=$('localAudio').dataset.objectUrl;if(old)URL.revokeObjectURL(old);if(readyAudioUrl)URL.revokeObjectURL(readyAudioUrl)});
 })();
 </script>
 </body>
