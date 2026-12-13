@@ -40,6 +40,7 @@ CORS(
 
 RATE_LOCK = threading.Lock()
 RATE_BUCKETS = {}
+INFO_RATE_BUCKETS = {}
 MAX_DURATION = int(os.getenv("MAX_DURATION_SECONDS", "600"))
 MAX_OUTPUT_BYTES = int(os.getenv("MAX_OUTPUT_BYTES", str(1024 * 1024 * 1024)))
 MAX_UPLOAD_BYTES = app.config["MAX_CONTENT_LENGTH"]
@@ -50,6 +51,7 @@ FFPROBE = os.getenv("FFPROBE_LOCATION", "ffprobe")
 FORMATS = {
     "wav": {"mime": "audio/wav", "extension": "wav"},
     "mp3": {"mime": "audio/mpeg", "extension": "mp3"},
+    "m4a": {"mime": "audio/mp4", "extension": "m4a"},
     "mp4": {"mime": "video/mp4", "extension": "mp4"},
 }
 
@@ -69,15 +71,16 @@ def valid_youtube_url(raw):
         return False
 
 
-def rate_allowed(ip):
+def rate_allowed(ip, limit=4, bucket=None):
     now = time.time()
+    target = RATE_BUCKETS if bucket is None else bucket
     with RATE_LOCK:
-        hits = [stamp for stamp in RATE_BUCKETS.get(ip, []) if now - stamp < 3600]
-        if len(hits) >= 4:
-            RATE_BUCKETS[ip] = hits
+        hits = [stamp for stamp in target.get(ip, []) if now - stamp < 3600]
+        if len(hits) >= limit:
+            target[ip] = hits
             return False
         hits.append(now)
-        RATE_BUCKETS[ip] = hits
+        target[ip] = hits
         return True
 
 
@@ -112,7 +115,9 @@ def status():
         "maxUploadBytes": MAX_UPLOAD_BYTES,
         "maxOutputMegabytes": round(MAX_OUTPUT_BYTES / (1024 * 1024)),
         "formats": list(FORMATS.keys()),
-        "service": "WaveForge Media Converter",
+        "audioFormats": ["mp3", "m4a", "wav"],
+        "audioQualities": [128, 192, 256, 320],
+        "service": "WaveForge Media Downloader",
         "enhancementAvailable": bool(shutil.which(FFMPEG) and shutil.which(FFPROBE)),
         "enhancementEngine": "ffmpeg",
     })
@@ -159,11 +164,52 @@ def explain_ytdlp_error(error):
     return "yt-dlp could not extract this video. It may be unavailable, restricted, or temporarily unsupported."
 
 
+@app.post("/api/info")
+def media_info():
+    """Return safe, limited metadata for a single public YouTube video."""
+    payload = request.get_json(silent=True) or {}
+    url = str(payload.get("url", "")).strip()
+    if not valid_youtube_url(url):
+        return jsonify({"error": "Enter a valid HTTPS YouTube video URL."}), 400
+
+    client_ip = request.remote_addr or "unknown"
+    if not rate_allowed(client_ip, limit=20, bucket=INFO_RATE_BUCKETS):
+        return jsonify({"error": "Too many preview requests. Please wait and try again."}), 429
+
+    try:
+        with yt_dlp.YoutubeDL(ytdlp_options()) as ydl:
+            metadata = ydl.extract_info(url, download=False)
+        if not isinstance(metadata, dict):
+            return jsonify({"error": "YouTube returned incomplete video information."}), 422
+
+        duration = metadata.get("duration")
+        if metadata.get("is_live") or not isinstance(duration, (int, float)):
+            return jsonify({"error": "Live streams and videos without a known duration are not supported."}), 422
+        if duration > MAX_DURATION:
+            return jsonify({"error": f"Video is too long. Maximum supported duration is {MAX_DURATION // 60} minutes."}), 413
+
+        return jsonify({
+            "id": str(metadata.get("id") or ""),
+            "title": str(metadata.get("title") or "Untitled audio")[:200],
+            "uploader": str(metadata.get("uploader") or metadata.get("channel") or "YouTube")[:120],
+            "thumbnail": str(metadata.get("thumbnail") or ""),
+            "durationSeconds": int(duration),
+            "webpageUrl": str(metadata.get("webpage_url") or url),
+        })
+    except (yt_dlp.utils.DownloadError, yt_dlp.utils.ExtractorError) as error:
+        app.logger.warning("yt-dlp metadata lookup failed: %s", str(error)[-1200:])
+        return jsonify({"error": explain_ytdlp_error(error)}), 422
+    except Exception:
+        app.logger.exception("WaveForge metadata lookup error")
+        return jsonify({"error": "Could not load this video's information. Please try again."}), 500
+
+
 @app.post("/api/convert")
 def convert():
     payload = request.get_json(silent=True) or {}
     url = str(payload.get("url", "")).strip()
-    output_format = str(payload.get("format", "wav")).lower().strip()
+    output_format = str(payload.get("format", "mp3")).lower().strip()
+    audio_quality = str(payload.get("audioQuality", "192")).strip()
     rights_confirmed = payload.get("rightsConfirmed") is True
 
     if not rights_confirmed:
@@ -175,7 +221,9 @@ def convert():
             "error": "Enter a valid HTTPS YouTube video URL. Playlists and other sites are not supported."
         }), 400
     if output_format not in FORMATS:
-        return jsonify({"error": "Choose MP4, MP3, or WAV output."}), 400
+        return jsonify({"error": "Choose MP3, M4A, WAV, or MP4 output."}), 400
+    if output_format in ("mp3", "m4a") and audio_quality not in {"128", "192", "256", "320"}:
+        return jsonify({"error": "Choose a supported audio quality: 128, 192, 256, or 320 kbps."}), 400
 
     client_ip = request.remote_addr or "unknown"
     if not rate_allowed(client_ip):
@@ -216,13 +264,13 @@ def convert():
                 "format": "bestvideo[height<=720]+bestaudio/best[height<=720]",
                 "merge_output_format": "mp4",
             })
-        elif output_format == "mp3":
+        elif output_format in ("mp3", "m4a"):
             download_options.update({
                 "format": "bestaudio/best",
                 "postprocessors": [{
                     "key": "FFmpegExtractAudio",
-                    "preferredcodec": "mp3",
-                    "preferredquality": "192",
+                    "preferredcodec": output_format,
+                    "preferredquality": audio_quality,
                 }],
             })
         else:
