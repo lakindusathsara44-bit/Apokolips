@@ -45,8 +45,8 @@ MAX_DURATION = int(os.getenv("MAX_DURATION_SECONDS", "600"))
 MAX_OUTPUT_BYTES = int(os.getenv("MAX_OUTPUT_BYTES", str(1024 * 1024 * 1024)))
 MAX_UPLOAD_BYTES = app.config["MAX_CONTENT_LENGTH"]
 YTDLP = os.getenv("YTDLP_BIN", "yt-dlp")
-FFMPEG = os.getenv("FFMPEG_LOCATION", "ffmpeg")
-FFPROBE = os.getenv("FFPROBE_LOCATION", "ffprobe")
+FFMPEG = os.getenv("FFMPEG_LOCATION", shutil.which("ffmpeg") or "/usr/bin/ffmpeg")
+FFPROBE = os.getenv("FFPROBE_LOCATION", shutil.which("ffprobe") or "/usr/bin/ffprobe")
 
 FORMATS = {
     "wav": {"mime": "audio/wav", "extension": "wav"},
