@@ -1,6 +1,5 @@
 import io
 import os
-import shutil
 import subprocess
 import tarfile
 from flask import Flask, jsonify, request
@@ -42,6 +41,17 @@ def add_cors_headers(response):
 
 @app.get("/health")
 def health():
+    try:
+        image_check = subprocess.run(
+            ["docker", "image", "inspect", RUNNER_IMAGE],
+            capture_output=True,
+            timeout=3,
+            check=False,
+        )
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return jsonify(status="not_ready", error="Docker or the C# runner image is unavailable."), 503
+    if image_check.returncode != 0:
+        return jsonify(status="not_ready", error="Build the Mono runner image before accepting jobs."), 503
     return jsonify(status="ok", compiler="Mono mcs · C# 4.0 language mode")
 
 def make_job_archive(source, stdin_text):
@@ -124,7 +134,7 @@ def run_program():
         "--ulimit", "cpu=6:6",
         "--ulimit", "nofile=128:128",
         RUNNER_IMAGE,
-        "sh", "-lc", shell_script,
+        "sh", "-c", shell_script,
     ]
 
     try:
@@ -140,7 +150,7 @@ def run_program():
     except subprocess.TimeoutExpired:
         return jsonify(error="Compilation service timed out."), 408
 
-    raw = result.stdout.decode("utf-8", errors="replace")[:MAX_OUTPUT + 4096]
+    raw = result.stdout.decode("utf-8", errors="replace")[:(MAX_OUTPUT * 3) + 4096]
     docker_error = result.stderr.decode("utf-8", errors="replace")[:MAX_OUTPUT]
 
     if "@@COMPILER@@" not in raw:
