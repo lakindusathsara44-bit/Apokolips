@@ -17,7 +17,7 @@ RUNNER_IMAGE = os.environ.get("RUNNER_IMAGE", "apokolips-csharp-runner:latest")
 MAX_SOURCE = 256 * 1024
 MAX_STDIN = 8 * 1024
 MAX_OUTPUT = 64 * 1024
-HOST_TIMEOUT = 12
+HOST_TIMEOUT = 20
 
 limiter = Limiter(
     get_remote_address,
@@ -52,13 +52,30 @@ def health():
         return jsonify(status="not_ready", error="Docker or the C# runner image is unavailable."), 503
     if image_check.returncode != 0:
         return jsonify(status="not_ready", error="Build the Mono runner image before accepting jobs."), 503
-    return jsonify(status="ok", compiler="Mono mcs · C# 4.0 language mode")
+    return jsonify(status="ok", compiler="Microsoft Roslyn · C# 4.0 language mode on .NET 10")
+
+PROJECT_FILE = """<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>4</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>"""
 
 def make_job_archive(source, stdin_text):
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w") as archive:
         for name, content in (
             ("Program.cs", source),
+            ("Program.csproj", PROJECT_FILE),
             ("stdin.txt", stdin_text),
         ):
             data = content.encode("utf-8")
@@ -103,15 +120,19 @@ def run_program():
     archive = make_job_archive(source, stdin_text)
     shell_script = (
         "set +e; "
-        "mkdir -p /tmp/job; "
+        "mkdir -p /tmp/job /tmp/dotnet-home /tmp/nuget; "
         "tar -xf - -C /tmp/job; "
-        "mcs -langversion:4 -out:/tmp/job/Program.exe "
-        "/tmp/job/Program.cs > /tmp/job/compile.txt 2>&1; "
+        "export HOME=/tmp/dotnet-home DOTNET_CLI_HOME=/tmp/dotnet-home "
+        "DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_NOLOGO=1 "
+        "DOTNET_CLI_TELEMETRY_OPTOUT=1 NUGET_PACKAGES=/tmp/nuget; "
+        "dotnet build /tmp/job/Program.csproj --configuration Release "
+        "--output /tmp/job/out --nologo --verbosity minimal "
+        "> /tmp/job/compile.txt 2>&1; "
         "compile_status=$?; "
         "printf '\\n@@COMPILER@@\\n'; "
         "head -c 65536 /tmp/job/compile.txt; "
         "if [ \"$compile_status\" -ne 0 ]; then exit 42; fi; "
-        "timeout 5s mono /tmp/job/Program.exe "
+        "timeout 5s dotnet /tmp/job/out/Program.dll "
         "< /tmp/job/stdin.txt > /tmp/job/stdout.txt 2> /tmp/job/stderr.txt; "
         "run_status=$?; "
         "printf '\\n@@STDOUT@@\\n'; "
@@ -123,15 +144,15 @@ def run_program():
     command = [
         "docker", "run", "--rm", "-i",
         "--network", "none",
-        "--memory", "192m",
-        "--cpus", "0.5",
+        "--memory", "512m",
+        "--cpus", "1.0",
         "--pids-limit", "64",
         "--read-only",
-        "--tmpfs", "/tmp:rw,nosuid,nodev,size=64m,uid=65534,gid=65534,mode=1777",
+        "--tmpfs", "/tmp:rw,nosuid,nodev,size=96m,uid=65534,gid=65534,mode=1777",
         "--cap-drop", "ALL",
         "--security-opt", "no-new-privileges",
         "--user", "65534:65534",
-        "--ulimit", "cpu=6:6",
+        "--ulimit", "cpu=12:12",
         "--ulimit", "nofile=128:128",
         RUNNER_IMAGE,
         "sh", "-c", shell_script,
