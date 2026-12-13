@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050609">
+<meta name="description" content="Upload and run real C# console programs in Apokolips C# Lab, with a Visual Studio 2010-oriented C# 4 language mode.">
+<title>APOKOLIPS C# LAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050609;--panel:#0d1421;--panel2:#101b2b;--line:#1d2b40;--ink:#e8f1ff;--muted:#8798b0;--blue:#38b6ff;--cyan:#8fe3ff;--green:#75e6b0;--red:#ff8585;--mono:"JetBrains Mono",Consolas,monospace;--sans:Geist,Arial,sans-serif}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,rgba(27,111,163,.18),transparent 48%),var(--bg);color:var(--ink);font-family:var(--sans)}
+a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}
+.top{height:68px;border-bottom:1px solid rgba(143,227,255,.09);display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 1120px)/2));position:sticky;top:0;background:rgba(5,6,9,.82);backdrop-filter:blur(18px);z-index:5}
+.brand{font-size:13px;font-weight:700;letter-spacing:.16em}.brand span{color:var(--blue)}.back{font-size:12px;color:var(--muted);padding:9px 12px;border:1px solid var(--line);border-radius:7px}.back:hover{color:var(--cyan);border-color:#376487}
+main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:52px 0 70px}
+.hero{text-align:center;margin-bottom:34px}.eyebrow{font-size:10px;letter-spacing:.24em;color:var(--cyan);text-transform:uppercase}.hero h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.055em;margin:13px 0 10px}.hero h1 span{color:var(--blue)}.hero p{font-size:14px;line-height:1.7;color:var(--muted);max-width:620px;margin:0 auto}
+.pills{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:18px}.pill{font-size:10px;color:#a8c7df;border:1px solid #223a52;background:rgba(15,30,47,.6);padding:6px 9px;border-radius:20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:16px;align-items:start}
+.card{background:linear-gradient(145deg,rgba(17,28,45,.96),rgba(9,15,25,.98));border:1px solid var(--line);border-radius:13px;padding:20px;box-shadow:0 18px 60px rgba(0,0,0,.18)}
+.card h2{font-size:14px;margin:0 0 16px;letter-spacing:.02em}.step{font:11px var(--mono);color:var(--blue);margin-right:8px}
+.drop{border:1px dashed #3a6381;border-radius:10px;padding:25px 16px;text-align:center;background:rgba(7,17,29,.72);transition:border-color .2s,background .2s}.drop.drag{border-color:var(--cyan);background:rgba(25,80,112,.2)}
+.dropIcon{font-size:25px;color:var(--cyan);margin-bottom:10px}.drop strong{display:block;font-size:13px}.drop p{font-size:11px;color:var(--muted);margin:8px 0 14px}
+.pick{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:#03111b;font-size:12px;font-weight:700;border-radius:7px;padding:10px 15px;cursor:pointer}.pick:hover,.run:hover{filter:brightness(1.12);box-shadow:0 0 22px rgba(56,182,255,.18)}#file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fileInfo{display:none;margin-top:12px;border:1px solid var(--line);background:#080f1b;padding:11px 12px;border-radius:8px;align-items:center;gap:10px}.fileInfo.show{display:flex}.fileIcon{color:var(--cyan);font:12px var(--mono)}.fileName{font-size:12px;overflow-wrap:anywhere;flex:1}.fileSize{font-size:10px;color:var(--muted);white-space:nowrap}.remove{color:var(--muted);font-size:17px;padding:2px 6px}
+.field{display:block;font-size:11px;color:#b6c7dc;margin:18px 0 7px}.field small{color:var(--muted);font-weight:400}.input{width:100%;border:1px solid #263b54;border-radius:8px;background:#070d17;color:var(--ink);padding:11px 12px;outline:none;font:12px var(--mono);resize:vertical;min-height:80px}.input:focus{border-color:#3989b6;box-shadow:0 0 0 3px rgba(56,182,255,.08)}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:17px}.run{background:var(--blue);color:#04111c;border:0;border-radius:7px;padding:12px 17px;font-size:12px;font-weight:700;cursor:pointer}.run:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}.clear{background:#1b293b;color:#c8d8ea;border:1px solid #2a4058;border-radius:7px;padding:11px 14px;font-size:11px;cursor:pointer}
+.status{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--muted);margin-top:15px;line-height:1.5}.dot{width:7px;height:7px;border-radius:50%;background:#7a8797;flex:none}.dot.online{background:var(--green);box-shadow:0 0 9px rgba(117,230,176,.55)}.dot.offline{background:var(--red)}.dot.busy{background:#ffce75}
+.termHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}.termHead h2{margin:0}.termLabel{font:10px var(--mono);color:var(--muted)}.terminal{background:#03070d;border:1px solid #1b2a3e;border-radius:9px;overflow:hidden;margin-bottom:14px}.termBar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #182438;color:#8da1bb;font:10px var(--mono)}.termBar i{width:7px;height:7px;border-radius:50%;background:#34465c}.termBar span{margin-left:5px}.terminal pre{margin:0;min-height:125px;max-height:270px;overflow:auto;padding:13px;color:#9be5bd;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.7 var(--mono)}.terminal.errors pre{color:#ffaaaa}.terminal.compile pre{color:#c3d8ef}
+.note{font-size:11px;color:var(--muted);line-height:1.65;margin:13px 0 0}.compat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.compat div{padding:10px;background:#0a1220;border:1px solid #1c3047;border-radius:8px}.compat b{display:block;font-size:11px;margin-bottom:4px}.compat span{font-size:10px;color:var(--muted)}
+.footer{text-align:center;color:#60738d;font-size:10px;margin-top:30px;letter-spacing:.08em}
+@media(max-width:760px){main{padding-top:35px}.layout{grid-template-columns:1fr}.top{height:60px}.card{padding:16px}.hero{margin-bottom:25px}}
+</style>
+</head>
+<body>
+<nav class="top"><a class="brand" href="https://www.apokolips.xyz/">APO<span>KOLIPS</span></a><a class="back" href="https://www.apokolips.xyz/My-project.html">← My Project</a></nav>
+<main>
+<header class="hero">
+<div class="eyebrow">APOKOLIPS DEVELOPER TOOLS</div>
+<h1>C# <span>LAB</span></h1>
+<p>Upload a C# console program, compile it with a real C# compiler, and inspect the program output and compiler diagnostics.</p>
+<div class="pills"><span class="pill">C# 4.0 language mode</span><span class="pill">VS 2010-oriented</span><span class="pill">.cs upload</span><span class="pill">.NET 10 SDK · Roslyn</span></div>
+</header>
+<div class="layout">
+<section class="card">
+<h2><span class="step">01</span>UPLOAD SOURCE FILE</h2>
+<div class="drop" id="drop">
+<div class="dropIcon">↥</div><strong>Drop your C# file here</strong>
+<p>One .cs source file · UTF-8 · Maximum 256 KB</p>
+<label class="pick" for="file">Choose .cs file</label>
+<input id="file" type="file" accept=".cs,text/plain">
+</div>
+<div class="fileInfo" id="fileInfo"><span class="fileIcon">CS</span><span class="fileName" id="fileName"></span><span class="fileSize" id="fileSize"></span><button class="remove" id="remove" type="button" aria-label="Remove file">×</button></div>
+<label class="field" for="stdin">STANDARD INPUT <small>— optional text for Console.ReadLine()</small></label>
+<textarea class="input" id="stdin" maxlength="8192" placeholder="Example:&#10;5&#10;Hello"></textarea>
+<div class="actions"><button class="run" id="run" disabled>▶ COMPILE &amp; RUN</button><button class="clear" id="clear" type="button">RESET</button></div>
+<div class="status"><span class="dot" id="apiDot"></span><span id="apiStatus">Checking compiler service…</span></div>
+<p class="note">The compiler runs on the Apokolips server, not in this browser. Uploading a source file will not run it until the secure compiler service has been deployed and connected.</p>
+</section>
+<section class="card">
+<div class="termHead"><h2><span class="step">02</span>EXECUTION RESULT</h2><span class="termLabel" id="runState">IDLE</span></div>
+<div class="terminal"><div class="termBar"><i></i><i></i><i></i><span>stdout / program output</span></div><pre id="stdout">Waiting for a C# program…</pre></div>
+<div class="terminal errors"><div class="termBar"><i></i><i></i><i></i><span>stderr / runtime errors</span></div><pre id="stderr">No runtime errors reported.</pre></div>
+<div class="terminal compile"><div class="termBar"><i></i><i></i><i></i><span>compiler diagnostics</span></div><pre id="compile">Compiler diagnostics will appear here.</pre></div>
+<div class="compat"><div><b>Compiler</b><span>Roslyn C# compiler</span></div><div><b>Language version</b><span>C# 4.0</span></div><div><b>Runtime</b><span>.NET 10</span></div><div><b>Execution</b><span>Isolated container</span></div></div>
+</section>
+</div>
+<p class="footer">APOKOLIPS C# LAB · IDEAS BECOME SOMETHING REAL</p>
+</main>
+<script>
+(function(){
+"use strict";
+var API_BASE="https://csharp-api.apokolips.xyz";
+var fileInput=document.getElementById("file"),drop=document.getElementById("drop");
+var runButton=document.getElementById("run"),apiStatus=document.getElementById("apiStatus");
+var apiDot=document.getElementById("apiDot"),selectedFile=null,apiOnline=false;
+var stdout=document.getElementById("stdout"),stderr=document.getElementById("stderr"),compile=document.getElementById("compile");
+var runState=document.getElementById("runState");
+function setApi(ok,message){apiOnline=ok;apiDot.className="dot "+(ok?"online":"offline");apiStatus.textContent=message;runButton.disabled=!ok||!selectedFile;}
+function sizeText(n){return n<1024?n+" B":(n/1024).toFixed(1)+" KB";}
+function choose(file){
+ if(!file)return;
+ if(!/\.cs$/i.test(file.name)){setApi(apiOnline,"Only .cs source files are accepted.");return;}
+ if(file.size===0||file.size>262144){setApi(apiOnline,"File must be between 1 byte and 256 KB.");return;}
+ selectedFile=file;document.getElementById("fileName").textContent=file.name;
+ document.getElementById("fileSize").textContent=sizeText(file.size);
+ document.getElementById("fileInfo").classList.add("show");
+ runButton.disabled=!apiOnline;
+}
+fileInput.addEventListener("change",function(){choose(fileInput.files&&fileInput.files[0]);});
+document.getElementById("remove").addEventListener("click",function(){selectedFile=null;fileInput.value="";document.getElementById("fileInfo").classList.remove("show");runButton.disabled=true;});
+["dragenter","dragover"].forEach(function(name){drop.addEventListener(name,function(e){e.preventDefault();drop.classList.add("drag");});});
+["dragleave","drop"].forEach(function(name){drop.addEventListener(name,function(e){e.preventDefault();drop.classList.remove("drag");});});
+drop.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];choose(f);});
+document.getElementById("clear").addEventListener("click",function(){selectedFile=null;fileInput.value="";document.getElementById("fileInfo").classList.remove("show");document.getElementById("stdin").value="";stdout.textContent="Waiting for a C# program…";stderr.textContent="No runtime errors reported.";compile.textContent="Compiler diagnostics will appear here.";runState.textContent="IDLE";runButton.disabled=!apiOnline;});
+async function checkApi(){
+ try{
+  var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},5000);
+  var response=await fetch(API_BASE+"/health",{method:"GET",signal:controller.signal,cache:"no-store"});
+  clearTimeout(timer);
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  var data=await response.json();
+  if(data.status!=="ok")throw new Error("Compiler unavailable");
+  setApi(true,"Compiler service online · "+(data.compiler||"C# compiler ready"));
+ }catch(e){setApi(false,"Compiler service is not connected yet. Backend deployment is required.");}
+}
+runButton.addEventListener("click",async function(){
+ if(!selectedFile||!apiOnline)return;
+ var form=new FormData();form.append("file",selectedFile);form.append("stdin",document.getElementById("stdin").value);
+ runButton.disabled=true;apiDot.className="dot busy";apiStatus.textContent="Compiling and executing…";runState.textContent="RUNNING";
+ stdout.textContent="Running…";stderr.textContent="";compile.textContent="Compiling with Roslyn · C# 4.0 language mode…";
+ var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},25000);
+ try{
+  var response=await fetch(API_BASE+"/run",{method:"POST",body:form,signal:controller.signal});
+  var data=await response.json();
+  stdout.textContent=data.stdout||"(No standard output.)";
+  stderr.textContent=data.stderr||"(No runtime errors.)";
+  compile.textContent=data.compile_output||"(No compiler diagnostics.)";
+  runState.textContent=data.status==="success"?"SUCCESS":"FAILED";
+  if(!response.ok||data.status!=="success"){apiStatus.textContent=data.error||"Compilation or execution failed.";}
+  else{apiStatus.textContent="Execution completed · exit code "+data.exit_code;}
+ }catch(e){
+  stdout.textContent="The compiler request could not be completed.";
+  stderr.textContent=e.name==="AbortError"?"Request timed out.":"Check the compiler service connection and try again.";
+  runState.textContent="ERROR";apiStatus.textContent="Compiler request failed.";
+ }finally{clearTimeout(timer);runButton.disabled=!apiOnline||!selectedFile;apiDot.className="dot "+(apiOnline?"online":"offline");}
+});
+checkApi();
+})();
+</script>
+</body>
+</html>
