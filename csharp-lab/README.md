@@ -1,34 +1,27 @@
-# Apokolips C# Compiler Lab
+# Apokolips C# Code Analyzer
 
-A compact upload-only C# compiler interface styled with Visual Studio 2010-era blue UI colours. It previews the uploaded .cs file, accepts optional standard input, and displays real compiler/runtime output.
+A lightweight browser-based educational simulator for uploaded C# console source files.
 
-## Frontend
-GitHub Pages serves this directory at:
-https://www.apokolips.xyz/csharp-lab/
+## How it works
+1. Select one UTF-8 `.cs` source file.
+2. The browser reads the source and locates `Main()`.
+3. A small parser interprets the supported C# statements.
+4. The simulator displays the generated console output and analysis notes.
 
-The frontend currently expects the API at https://csharp-api.apokolips.xyz. That DNS/API endpoint is a deployment target only; it will not work until a compiler host is provisioned and the DNS record is connected.
+No Python server, Docker daemon, external compiler API, or backend deployment is required. GitHub Pages can host this frontend as a static page.
 
-## Backend
-- Flask API in backend/app.py
-- Mono mcs in C# 4 language mode (VS 2010-era syntax compatibility)
-- One uploaded .cs file per run
-- Optional stdin support for Console.ReadLine()
-- 256 KB source limit, 16 KB stdin limit, rate limit, 7-second server timeout
-- Docker runner: no network, read-only root, 128 MB memory, 0.5 CPU, PID limit, dropped capabilities
+## Supported C# subset
+- Primitive local variables: `int`, `long`, `double`, `float`, `string`, `bool`, and `var`
+- Numeric and string expressions, arithmetic, comparisons, and logical operators
+- `if / else`, `for`, and `while`
+- Increment/decrement and compound assignment
+- `Console.Write()` and `Console.WriteLine()`
+- `Console.ReadLine()` with input entered in the input box
+- Common numeric conversions: `int.Parse`, `long.Parse`, `double.Parse`, `Convert.ToInt32`, `Convert.ToInt64`, `Convert.ToDouble`
 
-### Build runner image on a dedicated Linux VM with Docker Engine
-```bash
-cd csharp-lab/backend
-docker build -f Dockerfile.runner -t apokolips-csharp-runner:vs2010 .
-pip install -r requirements.txt
-```
+## Important limitations
+This is **not a full C# compiler** and does not execute arbitrary .NET assemblies. It simulates a deliberately limited subset of C# commonly used in beginner console exercises. It does not currently support arrays, methods other than Main, classes/objects, LINQ, exception handling, switch, do/while, file/network APIs, or the complete C# language. Unsupported constructs are reported rather than silently guessed. It is designed for learning and tracing program logic; verify important results with Visual Studio 2010 or a real compiler.
 
-Run the Flask API behind a reverse proxy with TLS:
-```bash
-gunicorn --bind 127.0.0.1:8080 --workers 2 --threads 2 --timeout 10 app:app
-```
-
-The API process must be able to access the host Docker daemon. Treat Docker daemon access as root-equivalent. Use a dedicated VM, firewall the service, add monitoring and review the isolation before accepting public submissions. Do not run untrusted C# code directly in the Flask process. The Docker runner is a starter isolation layer, not a guarantee against all container escapes.
-
-## Compatibility
-C# 4 language mode is suitable for many VS 2010-era console exercises, but Mono is not Microsoft's original Visual Studio 2010 compiler or the .NET Framework 4.0 runtime. Windows Forms, WPF, .NET Framework-specific APIs, project/solution files and multi-file builds are not supported in this first version.
+## Hosting
+The `csharp-lab/` directory can be served as a static GitHub Pages path:
+`https://www.apokolips.xyz/csharp-lab/`

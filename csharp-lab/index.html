@@ -1,114 +1,83 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b4f83">
-<title>C# Compiler Lab — Apokolips</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b4f83">
+<title>C# Code Analyzer — Apokolips</title>
 <style>
-:root{--navy:#123b5d;--blue:#0b67a5;--blue2:#1687ca;--line:#c7d3df;--panel:#fff;--work:#edf2f7;--ink:#182b3b;--muted:#647789;--green:#16834b;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--work);color:var(--ink);font:14px "Segoe UI",Tahoma,Arial,sans-serif}
-.topbar{height:48px;background:linear-gradient(#286d9e,#12466f);color:#fff;display:flex;align-items:center;padding:0 18px;gap:12px;box-shadow:0 1px 3px #0003}
-.brand{font-size:16px;font-weight:600;letter-spacing:.2px}.crumb{font-size:12px;color:#d5e7f5;margin-left:auto}
-main{max-width:1080px;margin:26px auto;padding:0 16px}
-.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#e3eaf1;border:1px solid #c4d0dc;border-bottom:0;padding:10px 12px;border-radius:6px 6px 0 0}
-button{font:600 13px "Segoe UI",Arial;border:1px solid #0d5d95;border-radius:3px;padding:9px 15px;background:linear-gradient(#48a4db,#1475b6);color:#fff;cursor:pointer;box-shadow:inset 0 1px #ffffff55}
-button:hover{filter:brightness(1.06)}button:disabled{opacity:.55;cursor:wait}
-button.secondary{background:linear-gradient(#fff,#e6edf3);color:#24445f;border-color:#aebdca;box-shadow:inset 0 1px #fff}
-.filelabel{font-size:12px;color:#506579;margin-left:auto;max-width:55%;overflow-wrap:anywhere}
-.workspace{background:var(--panel);border:1px solid #c4d0dc;border-radius:0 0 6px 6px;box-shadow:0 3px 12px #1a385014}
-.section-head{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#f7f9fb,#e9eff5);border-bottom:1px solid #d2dce5;padding:10px 14px;font-weight:600;color:#294a65}
-.section-head small{font-weight:400;color:#718396}
-.source{padding:0;max-height:300px;overflow:auto;background:#fbfcfe}
-pre{margin:0;padding:15px 17px;white-space:pre;overflow:auto;font:13px/1.6 Consolas,"Courier New",monospace;color:#243b50;tab-size:4}
-.empty{padding:24px;color:#8292a1;text-align:center}
-.stdin{padding:12px 14px;border-top:1px solid #dce4eb}
-label{display:block;font-size:12px;font-weight:600;color:#496176;margin-bottom:6px}
-textarea{width:100%;min-height:64px;resize:vertical;border:1px solid #bccbd8;border-radius:3px;padding:9px;font:13px Consolas,monospace;color:#263d52;background:#fff}
-.results{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
-.resultbox{border:1px solid #cbd6e0;border-radius:4px;overflow:hidden;min-width:0}
-.resultbox .section-head{font-size:12px}
-.resultbox pre{min-height:125px;max-height:260px;background:#fbfcfd;color:#17623c;white-space:pre-wrap;overflow-wrap:anywhere}
-.resultbox.errors pre{color:#a12b2b}
-.status{font-size:12px;color:var(--muted);padding:0 14px 13px;min-height:30px}
-.status.ok{color:var(--green)}.status.bad{color:var(--red)}
-.note{font-size:12px;line-height:1.55;color:#687b8d;margin:14px 2px}
-@media(max-width:650px){main{margin:14px auto;padding:0 10px}.topbar{padding:0 12px}.crumb{display:none}.results{grid-template-columns:1fr}.filelabel{max-width:100%;width:100%;margin-left:0}.toolbar{gap:7px}button{flex:1}}
-</style>
-</head>
-<body>
-<div class="topbar"><div class="brand">C# Compiler Lab</div><div class="crumb">APOKOLIPS / MY PROJECT / DEVELOPER TOOLS</div></div>
+:root{--blue:#0b5d91;--blue2:#1685c4;--pale:#eaf1f7;--line:#c5d2de;--ink:#1b3042;--muted:#63788b;--green:#167447;--red:#a52b2b}
+*{box-sizing:border-box}body{margin:0;background:#e9eff5;color:var(--ink);font:14px "Segoe UI",Tahoma,Arial,sans-serif}
+.topbar{height:48px;background:linear-gradient(#286d9e,#12466f);color:white;display:flex;align-items:center;padding:0 18px}.brand{font-size:16px;font-weight:600}.crumb{margin-left:auto;font-size:12px;color:#d5e7f5}
+main{max-width:1080px;margin:25px auto;padding:0 15px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#e1e9f1;border:1px solid #c4d0dc;border-bottom:0;border-radius:6px 6px 0 0}
+button{border:1px solid #0d5d95;border-radius:3px;padding:9px 15px;background:linear-gradient(#48a4db,#1475b6);color:#fff;font:600 13px "Segoe UI";cursor:pointer}button.secondary{background:linear-gradient(#fff,#e6edf3);color:#24445f;border-color:#aebdca}button:disabled{opacity:.5;cursor:wait}
+.filelabel{margin-left:auto;color:#506579;font-size:12px;overflow-wrap:anywhere}.workspace{background:white;border:1px solid #c4d0dc;border-radius:0 0 6px 6px;box-shadow:0 3px 12px #1a385014}
+.head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(#f8fafc,#e9eff5);border-bottom:1px solid #d2dce5;color:#294a65;font-weight:600}.head small{font-weight:400;color:#718396}
+pre{margin:0;padding:14px 16px;white-space:pre;overflow:auto;font:13px/1.6 Consolas,monospace;color:#243b50;tab-size:4}.source{max-height:280px;overflow:auto;background:#fbfcfe}.empty{padding:25px;color:#8494a3;text-align:center}
+.inputarea{padding:11px 14px;border-top:1px solid #dce4eb}label{display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:#496176}
+textarea{width:100%;min-height:62px;resize:vertical;border:1px solid #bccbd8;border-radius:3px;padding:9px;font:13px Consolas,monospace;color:#263d52;background:#fff}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}.result{border:1px solid #cbd6e0;border-radius:4px;overflow:hidden;min-width:0}.result pre{min-height:125px;max-height:260px;background:#fbfcfd;color:#17623c;white-space:pre-wrap;overflow-wrap:anywhere}.result.errors pre{color:#a12b2b}
+.status{font-size:12px;color:var(--muted);padding:0 14px 13px;min-height:30px}.status.ok{color:var(--green)}.status.bad{color:var(--red)}
+.note{font-size:12px;line-height:1.55;color:#687b8d;margin:13px 2px}.mode{font-size:12px;color:#55718a}
+@media(max-width:650px){main{margin:13px auto;padding:0 9px}.crumb{display:none}.results{grid-template-columns:1fr}.filelabel{width:100%;margin:0}.toolbar button{flex:1}}
+</style></head><body>
+<div class="topbar"><div class="brand">C# Code Analyzer</div><div class="crumb">APOKOLIPS / MY PROJECT / DEVELOPER TOOLS</div></div>
 <main>
- <div class="toolbar">
-  <input id="file" type="file" accept=".cs,text/plain" hidden>
-  <button id="choose" type="button">Open .cs File</button>
-  <button id="run" type="button" disabled>▶ Compile &amp; Run</button>
-  <button id="clear" class="secondary" type="button">Clear</button>
-  <span class="filelabel" id="filename">No source file selected</span>
- </div>
- <section class="workspace">
-  <div class="section-head"><span>Source Preview</span><small id="source-meta">C# source · read only</small></div>
-  <div class="source"><pre id="source" class="empty">Choose a .cs file to preview its source code.</pre></div>
-  <div class="stdin">
-   <label for="stdin">Standard Input (optional)</label>
-   <textarea id="stdin" placeholder="Enter input lines for Console.ReadLine(), if required."></textarea>
-  </div>
-  <div class="results">
-   <div class="resultbox"><div class="section-head"><span>Program Output</span><small>stdout</small></div><pre id="output">Ready.</pre></div>
-   <div class="resultbox errors"><div class="section-head"><span>Compiler / Runtime Messages</span><small>stderr</small></div><pre id="errors">No messages.</pre></div>
-  </div>
-  <div id="status" class="status">Select a C# source file to begin.</div>
- </section>
- <p class="note">C# 4 language mode for Visual Studio 2010-era console programs. This is a real server-side compile/run service; source is executed in an isolated, network-disabled container with resource limits. Windows Forms, WPF and multi-file projects are not supported in this version.</p>
+<div class="toolbar">
+<input id="file" type="file" accept=".cs,text/plain" hidden>
+<button id="choose" type="button">Open .cs File</button>
+<button id="analyze" type="button" disabled>▶ Analyze &amp; Generate Output</button>
+<button id="clear" class="secondary" type="button">Clear</button>
+<span id="filename" class="filelabel">No source file selected</span>
+</div>
+<section class="workspace">
+<div class="head"><span>Source Code</span><small id="meta">C# · read only</small></div>
+<div class="source"><pre id="source" class="empty">Choose a .cs file. The analyzer will read its Main method and simulate supported C# statements.</pre></div>
+<div class="inputarea"><label for="stdin">Program Input (for Console.ReadLine)</label><textarea id="stdin" placeholder="Enter input values, one per line. Example:&#10;5"></textarea></div>
+<div class="results">
+<div class="result"><div class="head"><span>Generated Output</span><small>simulated console</small></div><pre id="output">Waiting for C# source…</pre></div>
+<div class="result errors"><div class="head"><span>Analysis</span><small>logic / syntax notes</small></div><pre id="analysis">No analysis yet.</pre></div>
+</div>
+<div id="status" class="status">Upload a .cs file to begin.</div>
+</section>
+<p class="note"><b>Supported subset:</b> Console applications using variables, arithmetic, if/else, for/while loops, increment/decrement, Console.Write/WriteLine and Console.ReadLine with common integer conversions. This is a browser-based educational simulator, not a full C# compiler. Unsupported syntax is reported instead of being presented as a verified result.</p>
 </main>
 <script>
-const API_BASE = window.CSHARP_COMPILER_API || "https://csharp-api.apokolips.xyz";
-const $ = id => document.getElementById(id);
-let selectedFile = null;
-$("choose").addEventListener("click", () => $("file").click());
-$("file").addEventListener("change", async e => {
- selectedFile = e.target.files && e.target.files[0] || null;
- $("output").textContent = "Ready.";
- $("errors").textContent = "No messages.";
- if (!selectedFile) { $("filename").textContent = "No source file selected"; $("run").disabled = true; return; }
- if (!selectedFile.name.toLowerCase().endsWith(".cs")) { setStatus("Only .cs source files are supported.", true); selectedFile = null; $("run").disabled = true; return; }
- if (selectedFile.size > 256 * 1024) { setStatus("File exceeds the 256 KB limit.", true); selectedFile = null; $("run").disabled = true; return; }
- $("filename").textContent = selectedFile.name + " · " + selectedFile.size.toLocaleString() + " bytes";
- $("source-meta").textContent = "C# source · " + selectedFile.name;
- $("source").className = "";
- $("source").textContent = await selectedFile.text();
- $("run").disabled = false;
- setStatus("Source loaded. Ready to compile.");
-});
-function setStatus(message, bad) { $("status").textContent = message; $("status").className = "status " + (bad ? "bad" : "ok"); }
-$("run").addEventListener("click", async () => {
- if (!selectedFile) return;
- const data = new FormData();
- data.append("file", selectedFile, selectedFile.name);
- data.append("stdin", $("stdin").value);
- $("run").disabled = true; $("choose").disabled = true;
- $("output").textContent = "Compiling and running…"; $("errors").textContent = "Waiting for compiler…";
- setStatus("Sending source to the compiler service…");
- try {
-  const response = await fetch(API_BASE.replace(/\/$/, "") + "/run", {method:"POST", body:data});
-  const result = await response.json();
-  $("output").textContent = result.output || "(No standard output.)";
-  $("errors").textContent = result.errors || result.error || "No compiler or runtime errors.";
-  if (response.ok && result.status === "success") setStatus("Build succeeded · program completed.", false);
-  else setStatus(result.error || "Compilation or execution failed.", true);
- } catch (err) {
-  $("output").textContent = "(No output received.)";
-  $("errors").textContent = "Compiler service is not reachable. The API has not been connected yet, or the service is offline.\n\nExpected API: " + API_BASE;
-  setStatus("Compiler API unavailable. Backend deployment and DNS connection are still required.", true);
- } finally { $("run").disabled = !selectedFile; $("choose").disabled = false; }
-});
-$("clear").addEventListener("click", () => {
- $("file").value = ""; selectedFile = null; $("filename").textContent = "No source file selected";
- $("source").className = "empty"; $("source").textContent = "Choose a .cs file to preview its source code.";
- $("source-meta").textContent = "C# source · read only"; $("stdin").value = "";
- $("output").textContent = "Ready."; $("errors").textContent = "No messages.";
- $("run").disabled = true; setStatus("Select a C# source file to begin.");
-});
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);let sourceText="",fileName="";
+$("choose").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!f.name.toLowerCase().endsWith(".cs")){setStatus("Please select a .cs file.",true);return;}if(f.size>256*1024){setStatus("File exceeds 256 KB.",true);return;}fileName=f.name;sourceText=await f.text();$("filename").textContent=fileName+" · "+f.size.toLocaleString()+" bytes";$("meta").textContent="C# source · "+fileName;$("source").className="";$("source").textContent=sourceText;$("analyze").disabled=false;$("output").textContent="Ready to analyze.";$("analysis").textContent="Source loaded. Click Analyze & Generate Output.";setStatus("Source loaded.");};
+function setStatus(s,bad){$("status").textContent=s;$("status").className="status "+(bad?"bad":"ok");}
+$("clear").onclick=()=>{$("file").value="";sourceText="";fileName="";$("filename").textContent="No source file selected";$("meta").textContent="C# · read only";$("source").className="empty";$("source").textContent="Choose a .cs file to begin.";$("stdin").value="";$("output").textContent="Waiting for C# source…";$("analysis").textContent="No analysis yet.";$("analyze").disabled=true;setStatus("Upload a .cs file to begin.");};
+$("analyze").onclick=()=>{if(!sourceText)return;$("analyze").disabled=true;try{const result=simulateCSharp(sourceText,$("stdin").value);$("output").textContent=result.output||"(No console output.)";$("analysis").textContent=result.notes.join("\n")||"Code analysis completed.";setStatus("Analysis completed · "+result.steps+" statement steps simulated.",false);}catch(e){$("output").textContent="Output not generated."; $("analysis").textContent=(e.name||"AnalysisError")+": "+e.message;setStatus("Could not safely simulate this program.",true);}finally{$("analyze").disabled=false;}};
+
+function simulateCSharp(src,inputText){
+ const clean=src.replace(/\/\*[\s\S]*?\*\//g," ").replace(/\/\/[^\n]*/g," ");
+ const tokens=[];const re=/\s+|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|\+\+|--|\+=|-=|\*=|\/=|==|!=|<=|>=|&&|\|\||[{}();,.+\-*\/%=!<>]/gy;
+ let pos=0,line=1,m;
+ while(pos<clean.length){re.lastIndex=pos;m=re.exec(clean);if(!m)throw new Error("Unsupported character near line "+line+".");const v=m[0];pos=re.lastIndex;if(/^\s+$/.test(v)){line+=(v.match(/\n/g)||[]).length;continue;}tokens.push({v,line});}
+ let main=tokens.findIndex((t,i)=>t.v==="Main"&&tokens[i+1]&&tokens[i+1].v==="(");
+ if(main<0)throw new Error("Could not find static void Main() entry point.");
+ let open=main+1;while(open<tokens.length&&tokens[open].v!=="{")open++;if(open>=tokens.length)throw new Error("Main method body was not found.");
+ const T=tokens.slice(open);let p=0,steps=0;const notes=["Entry point: Main()","Parser: C# console-program subset","Execution: browser-side logic simulation"];const vars={};const input=inputText.split(/\r?\n/);let inputIndex=0,out="";
+ const peek=()=>T[p]&&T[p].v;const take=()=>T[p++]||{v:"<end>",line:T[T.length-1]?.line||1};
+ const need=v=>{const t=take();if(t.v!==v)throw new Error("Expected '"+v+"' at line "+t.line+", found '"+t.v+"'.");return t;};
+ const precedence={"||":1,"&&":2,"==":3,"!=":3,"<":4,">":4,"<=":4,">=":4,"+":5,"-":5,"*":6,"/":6,"%":6};
+ function expr(min=0){let left=primary();while(precedence[peek()]!==undefined&&precedence[peek()]>=min){const op=take().v,pr=precedence[op],right=expr(pr+1);left={k:"bin",op,a:left,b:right};}return left;}
+ function primary(){let t=take(),v=t.v;if(v==="("){const x=expr();need(")");return x;}if(v==="!"||v==="-"||v==="+")return{k:"un",op:v,x:primary()};if(/^\d/.test(v))return{k:"lit",v:Number(v)};if(v[0]==='"')return{k:"lit",v:JSON.parse(v)};if(v==="true"||v==="false")return{k:"lit",v:v==="true"};if(v==="null")return{k:"lit",v:null};
+  if(v==="Console"&&peek()==="."){take();const method=take().v;need("(");if(method==="ReadLine"){need(")");return{k:"read"};}throw new Error("Unsupported Console method "+method+" at line "+t.line);}
+  if((v==="int"||v==="long"||v==="double"||v==="float"||v==="Convert")&&peek()==="."){take();const method=take().v;need("(");const a=expr();need(")");if(method==="Parse"||method==="ToInt32"||method==="ToInt64"||method==="ToDouble")return{k:"convert",x:a};throw new Error("Unsupported conversion "+v+"."+method);}
+  if(/^[A-Za-z_]/.test(v))return{k:"var",n:v};throw new Error("Unsupported expression token '"+v+"' at line "+t.line);}
+ function statement(){if(peek()==="{"){take();const a=[];while(peek()!=="}"&&peek()!==undefined)a.push(statement());need("}");return{k:"block",a};}
+  if(peek()===";"){take();return{k:"empty"};}\n  if(peek()==="return"){take();if(peek()===";")take();return{k:"empty"};}
+  if(peek()==="if"){take();need("(");const c=expr();need(")");const yes=statement();let no=null;if(peek()==="else"){take();no=statement();}return{k:"if",c,yes,no};}
+  if(peek()==="while"){take();need("(");const c=expr();need(")");return{k:"while",c,b:statement()};}
+  if(peek()==="for"){take();need("(");const init=forInit();need(";");const c=expr();need(";");const inc=forIncrement();need(")");return{k:"for",init,c,inc,b:statement()};}
+  if(["int","long","double","float","string","bool","var"].includes(peek())){const type=take().v,n=take().v;let value={k:"lit",v: type==="string"?"":type==="bool"?false:0};if(peek()==="="){take();value=expr();}need(";");return{k:"decl",n,value};}
+  if(peek()==="Console"){const t=take();need(".");const method=take().v;if(method==="ReadLine"){need("(");need(")");need(";");return{k:"readDiscard"};}if(method!=="Write"&&method!=="WriteLine")throw new Error("Only Console.Write, Console.WriteLine and Console.ReadLine are supported (line "+t.line+").");need("(");let x=null;if(peek()!==")")x=expr();need(")");need(";");return{k:"print",x,nl:method==="WriteLine"};}
+  const n=take().v;if(!/^[A-Za-z_]/.test(n))throw new Error("Unsupported statement at line "+T[p-1].line+".");if(peek()==="++"||peek()==="--"){const op=take().v;need(";");return{k:"inc",n,d:op==="++"?1:-1};}const op=take().v;if(!["=","+=","-=","*=","/="].includes(op))throw new Error("Unsupported statement operator '"+op+"' at line "+T[p-1].line+".");const x=expr();need(";");return{k:"assign",n,op,x};}
+ function forInit(){if(["int","long","double","float","var"].includes(peek())){take();const n=take().v;need("=");return{k:"decl",n,value:expr()};}const n=take().v;const op=take().v;if(op==="++"||op==="--")return{k:"inc",n,d:op==="++"?1:-1};if(!["=","+=","-="].includes(op))throw new Error("Unsupported for-loop initializer.");return{k:"assign",n,op,x:expr()};}
+ function forIncrement(){const n=take().v;if(peek()==="++"||peek()==="--"){const op=take().v;return{k:"inc",n,d:op==="++"?1:-1};}const op=take().v;if(!["=","+=","-="].includes(op))throw new Error("Unsupported for-loop increment.");return{k:"assign",n,op,x:expr()};}
+ need("{");const program=[];while(peek()!=="}"&&peek()!==undefined)program.push(statement());need("}");
+ function value(x){if(!x)return null;switch(x.k){case"lit":return x.v;case"var":if(!(x.n in vars))throw new Error("Variable '"+x.n+"' is not defined.");return vars[x.n];case"read":if(inputIndex>=input.length)throw new Error("Console.ReadLine() needs another input line.");return input[inputIndex++];case"convert":{const v=value(x.x),n=Number(v);if(!Number.isFinite(n))throw new Error("Cannot convert '"+v+"' to a number.");return n;}case"un":{const v=value(x.x);return x.op==="!"?!v:x.op==="-"?-Number(v):Number(v);}case"bin":{const a=value(x.a),b=value(x.b);switch(x.op){case"+":return typeof a==="string"||typeof b==="string"?String(a)+String(b):Number(a)+Number(b);case"-":return Number(a)-Number(b);case"*":return Number(a)*Number(b);case"/":return Number(a)/Number(b);case"%":return Number(a)%Number(b);case"==":return a==b;case"!=":return a!=b;case"<":return a<b;case">":return a>b;case"<=":return a<=b;case">=":return a>=b;case"&&":return Boolean(a)&&Boolean(b);case"||":return Boolean(a)||Boolean(b);}}} }
+ function fmt(v){return v===true?"True":v===false?"False":v===null?"":String(v);}
+ function run(s){if(++steps>100000)throw new Error("Execution stopped: more than 100,000 statement steps (possible infinite loop).");switch(s.k){case"empty":break;case"block":s.a.forEach(run);break;case"decl":vars[s.n]=value(s.value);break;case"assign":{const v=value(s.x),old=vars[s.n]??0;vars[s.n]=s.op==="="?v:s.op==="+="?Number(old)+Number(v):s.op==="-="?Number(old)-Number(v):s.op==="*="?Number(old)*Number(v):Number(old)/Number(v);break;}case"inc":vars[s.n]=Number(vars[s.n])+s.d;break;case"print":{const v=s.x?fmt(value(s.x)):"";out+=v+(s.nl?"\n":"");break;}case"readDiscard":{if(inputIndex<input.length)inputIndex++;break;}case"if":run(value(s.c)?s.yes:(s.no||{k:"empty"}));break;case"while":{let count=0;while(value(s.c)){if(++count>10000)throw new Error("Loop limit reached (10,000 iterations).");run(s.b);}break;}case"for":{run(s.init);let count=0;while(value(s.c)){if(++count>10000)throw new Error("Loop limit reached (10,000 iterations).");run(s.b);run(s.inc);}break;}}}
+ program.forEach(run);if(inputIndex<input.length)notes.push((input.length-inputIndex)+" unused input line(s).");notes.push("Variables tracked: "+Object.keys(vars).join(", "));return{output:out.replace(/\n$/,""),notes,steps};
+}
+</script></body></html>
