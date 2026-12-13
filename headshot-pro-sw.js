@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "headshot-pro-pwa-v2";
+const CACHE_NAME = "headshot-pro-pwa-v3";
 const APP_SHELL = [
   new URL("./headshot-pro.html", self.registration.scope).href,
   new URL("./headshot-pro.webmanifest", self.registration.scope).href,
