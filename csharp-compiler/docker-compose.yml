@@ -1,0 +1,13 @@
+services:
+  csharp-api:
+    build: .
+    container_name: apokolips-csharp-api
+    restart: unless-stopped
+    environment:
+      PORT: "8000"
+      RUNNER_IMAGE: "apokolips-csharp-runner:latest"
+      RATELIMIT_STORAGE_URI: "memory://"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
