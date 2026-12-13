@@ -1,20 +1,42 @@
 {
   "id": "./headshot-pro.html",
-  "name": "HEADSHOT PRO — Free Fire Training Lab",
+  "name": "HEADSHOT PRO — Free Fire Gameplay Companion",
   "short_name": "HEADSHOT PRO",
-  "description": "Mobile-friendly aim practice, reaction-time drills and personal sensitivity profiles.",
+  "description": "A lightweight Android companion for gameplay screenshot review, sensitivity coaching, HUD guidance and performance checks.",
   "start_url": "./headshot-pro.html?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
-  "background_color": "#09090c",
-  "theme_color": "#09090c",
+  "background_color": "#080b12",
+  "theme_color": "#080b12",
   "prefer_related_applications": false,
-  "categories": ["games", "sports", "utilities"],
+  "categories": [
+    "games",
+    "sports",
+    "utilities"
+  ],
   "icons": [
-    {"src":"./headshot-pro-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},
-    {"src":"./headshot-pro-icon.svg","sizes":"192x192","type":"image/svg+xml","purpose":"any maskable"},
-    {"src":"./headshot-pro-icon.svg","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}
+    {
+      "src": "./headshot-pro-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./headshot-pro-icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./headshot-pro-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
