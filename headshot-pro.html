@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09090c">
+<meta name="description" content="HEADSHOT PRO is a Free Fire practice lab for headshot drills, reaction-time tracking and personal sensitivity profiles.">
+<title>HEADSHOT PRO — Apokolips</title>
+<link rel="icon" href="https://apokolips.xyz/file_00000000a7ec820890154ca6ed49b608.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#09090c;--panel:#111116;--panel2:#17171e;--line:#292932;--muted:#92929e;--text:#f4f4f6;--red:#ff3b4e;--red2:#a9142a;--lime:#b7ff62;--mono:"DM Mono",monospace;--display:"Barlow Condensed",Impact,sans-serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 82% -12%,rgba(255,45,68,.13),transparent 34%),var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.shell{width:min(1180px,calc(100% - 36px));margin:auto}
+.topbar{height:72px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.07em}.mark{width:34px;height:34px;border:1px solid rgba(255,59,78,.65);border-radius:10px;display:grid;place-items:center;color:var(--red);font:800 18px var(--display);box-shadow:0 0 22px #ff3b4e20}.brand small{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.16em;margin-top:2px}.toplinks{display:flex;align-items:center;gap:18px;color:#b7b7c1;font-size:12px}.toplinks a:hover{color:white}.back{border:1px solid var(--line);padding:9px 12px;border-radius:8px}
+.hero{padding:58px 0 34px;display:grid;grid-template-columns:1.35fr .65fr;gap:30px;align-items:end}.eyebrow{font:11px var(--mono);letter-spacing:.2em;color:var(--red);text-transform:uppercase}.hero h1{font:900 clamp(58px,9vw,112px)/.82 var(--display);letter-spacing:-.035em;margin:16px 0 18px;text-transform:uppercase}.hero h1 span{color:var(--red);text-shadow:0 0 34px #ff3b4e35}.hero p{max-width:620px;color:#aaaab5;line-height:1.7;font-size:14px;margin:0}.hero-side{border:1px solid #3a2228;background:linear-gradient(145deg,#1b1116,#111116 70%);border-radius:14px;padding:18px;position:relative;overflow:hidden}.hero-side:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ff3b4e24;border-radius:50%;right:-70px;top:-90px;box-shadow:0 0 0 20px #ff3b4e08,0 0 0 40px #ff3b4e05}.status{display:flex;gap:8px;align-items:center;font:10px var(--mono);color:var(--lime);letter-spacing:.12em}.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}.hero-side strong{display:block;font:700 28px var(--display);margin:15px 0 4px}.hero-side p{font-size:11px;color:var(--muted);line-height:1.6;max-width:270px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 30px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px}.metric span{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase}.metric b{display:block;font:700 30px var(--display);margin-top:5px}.metric em{font:10px var(--mono);font-style:normal;color:#777783}
+.tabs{display:flex;gap:6px;overflow:auto;padding:5px;background:#101015;border:1px solid var(--line);border-radius:11px;margin-bottom:18px}.tab{white-space:nowrap;border:0;background:transparent;color:#9696a1;padding:11px 15px;border-radius:7px;font-size:12px;font-weight:700}.tab.active{background:#292027;color:#fff;box-shadow:inset 0 0 0 1px #62303a}.tab.active:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin:0 8px 1px 0}
+.panel{display:none}.panel.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:24px 0 14px}.section-head h2{font:700 32px var(--display);margin:0;text-transform:uppercase;letter-spacing:.02em}.section-head p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.6}.kicker{font:10px var(--mono);color:var(--red);letter-spacing:.14em}
+.card{background:linear-gradient(145deg,#15151b,#101015);border:1px solid var(--line);border-radius:13px;padding:18px}.trainer-grid{display:grid;grid-template-columns:1.5fr .7fr;gap:14px}.range-row{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c5c5ce;font-size:12px;margin:12px 0}.range-row output{font:12px var(--mono);color:var(--lime)}input[type=range]{width:100%;accent-color:var(--red)}.field{display:grid;gap:7px;margin:13px 0}.field label{font:10px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}.field select,.field input[type=number]{width:100%;background:#0b0b10;color:white;border:1px solid var(--line);border-radius:8px;padding:11px;outline:none}.field select:focus,.field input:focus{border-color:#a83a49}
+.arena{height:350px;position:relative;overflow:hidden;border:1px solid #35313a;border-radius:11px;background:radial-gradient(ellipse at 50% 46%,#282027 0,#14141a 45%,#0b0b10 100%);touch-action:manipulation;user-select:none}.arena:before,.arena:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff0b;border-radius:8px;pointer-events:none}.arena:after{inset:50% 12px auto;border:0;border-top:1px dashed #ffffff12}.arena-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse,#000,transparent 80%)}.arena-label{position:absolute;left:15px;top:14px;color:#777782;font:9px var(--mono);letter-spacing:.15em}.target{position:absolute;width:76px;height:76px;border-radius:50%;transform:translate(-50%,-50%);display:none;place-items:center;background:radial-gradient(circle,#f4d9d9 0 12%,#a9a9ad 13% 30%,#4d4d55 31% 48%,#24242b 49% 68%,#ff3b4e 69% 73%,#17171d 74%);border:2px solid #e9e9ed;box-shadow:0 0 0 5px #ff3b4e18,0 0 28px #ff3b4e40;cursor:crosshair}.target:before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:27px;height:27px;border-radius:50%;border:2px solid var(--red);background:#ff3b4e26}.target:after{content:"";position:absolute;inset:31px 22px 9px;border-radius:9px 9px 18px 18px;background:#c6c6cc}.target .head-zone{position:absolute;z-index:2;top:6px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:#ff3b4e12;border:1px dashed #ffb1b8}.arena-hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#777782;font:11px var(--mono);letter-spacing:.12em;pointer-events:none;padding:25px}.arena-hint strong{display:block;color:#eee;font:700 24px var(--display);letter-spacing:.05em;margin-bottom:8px}.arena-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btn{border:1px solid var(--line);background:#202027;color:#f4f4f6;padding:11px 15px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.04em}.btn:hover{border-color:#79404a}.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn.primary:hover{background:#ff5364}.btn:disabled{opacity:.4;cursor:not-allowed}.side-stat{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #ffffff0c;font:11px var(--mono);color:var(--muted)}.side-stat b{color:#fff;font-weight:500}.note{color:#898994;font-size:11px;line-height:1.7;margin-top:12px}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.drag-pad{height:220px;border:1px dashed #69404a;border-radius:10px;background:radial-gradient(ellipse,#21161b,#101015);display:grid;place-items:center;touch-action:none;user-select:none;position:relative;overflow:hidden}.drag-pad:after{content:"DRAG INSIDE THIS AREA";font:10px var(--mono);letter-spacing:.16em;color:#aaa0a5;pointer-events:none}.drag-dot{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--red);box-shadow:0 0 22px #ff3b4e;transform:translate(-50%,-50%);left:50%;top:50%;pointer-events:none}.readout{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.readout div{background:#0d0d12;border:1px solid #25252d;border-radius:8px;padding:12px}.readout span{display:block;color:var(--muted);font:9px var(--mono);letter-spacing:.1em}.readout b{font:600 22px var(--display);display:block;margin-top:5px}
+.profiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.profile{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px}.profile h3{font:700 23px var(--display);margin:0 0 4px}.profile p{font-size:11px;color:var(--muted);line-height:1.6;min-height:35px}.profile .btn{width:100%;margin-top:10px}.profile.selected{border-color:#a83a49;box-shadow:0 0 0 1px #a83a4933}.saved-list{margin-top:15px;border-top:1px solid var(--line)}.saved-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff0b;font:11px var(--mono);color:#bdbdc5}.saved-row b{color:#fff}
+.footer{border-top:1px solid var(--line);margin-top:46px;padding:22px 0 34px;display:flex;justify-content:space-between;gap:15px;color:#777782;font:10px var(--mono);letter-spacing:.08em}.disclaimer{border:1px solid #4b3438;background:#1a1114;border-radius:10px;padding:13px 15px;color:#c4aeb2;font-size:11px;line-height:1.65;margin:22px 0}.disclaimer strong{color:#ff9aa4}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#f4f4f6;color:#111;padding:11px 15px;border-radius:8px;font-size:11px;font-weight:700;transition:.25s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:40px}.hero-side{display:none}.metrics{grid-template-columns:repeat(2,1fr)}.trainer-grid,.lab-grid{grid-template-columns:1fr}.arena{height:310px}.profiles{grid-template-columns:1fr}.toplinks{gap:9px}.toplinks a:not(.back){display:none}.section-head{align-items:start;flex-direction:column}.shell{width:min(100% - 24px,1180px)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="shell topbar">
+  <a class="brand" href="https://apokolips.xyz/My-project.html"><span class="mark">H+</span><span>APOKOLIPS<small>EXPERIMENTAL PROJECT 013</small></span></a>
+  <nav class="toplinks"><a href="#trainer">TRAINER</a><a href="#sensitivity">SENSITIVITY</a><a class="back" href="https://apokolips.xyz/My-project.html">← MY PROJECTS</a></nav>
+</header>
+<main class="shell">
+  <section class="hero">
+    <div><div class="eyebrow">FREE FIRE · PRACTICE &amp; PERSONAL SETTINGS</div><h1>HEADSHOT <span>PRO</span></h1><p>A focused practice lab for sharper aim habits. Train target recognition, measure reaction time, test your pointer movement and keep your own sensitivity notes in one place.</p></div>
+    <aside class="hero-side"><div class="status"><i class="dot"></i> LOCAL TRAINING SESSION</div><strong>TRAIN SMARTER.</strong><p>Your drills and saved profiles stay in this browser. No game account or login required.</p></aside>
+  </section>
+  <section class="metrics" aria-label="Training statistics">
+    <div class="metric"><span>Best score</span><b id="bestScore">0</b><em>PERSONAL BEST</em></div>
+    <div class="metric"><span>Headshot accuracy</span><b id="accuracy">0%</b><em>ALL-TIME DRILLS</em></div>
+    <div class="metric"><span>Avg. reaction</span><b id="reaction">—</b><em>MILLISECONDS</em></div>
+    <div class="metric"><span>Sessions</span><b id="sessions">0</b><em>COMPLETED DRILLS</em></div>
+  </section>
+  <nav class="tabs" aria-label="Panel sections">
+    <button class="tab active" data-panel="trainer">HEADSHOT TRAINER</button>
+    <button class="tab" data-panel="sensitivity">SENSITIVITY LAB</button>
+    <button class="tab" data-panel="profiles">WEAPON PROFILES</button>
+  </nav>
+
+  <section class="panel active" id="trainer">
+    <div class="section-head"><div><div class="kicker">01 / REFLEX &amp; PRECISION</div><h2>Headshot training</h2><p>Hit the small head zone on the moving practice target. Body hits count as misses.</p></div><span class="kicker">30 SECOND DRILL</span></div>
+    <div class="trainer-grid">
+      <div class="card">
+        <div class="arena" id="arena"><div class="arena-grid"></div><span class="arena-label">PRACTICE RANGE // SIMULATION</span><div class="arena-hint" id="arenaHint"><div><strong>READY WHEN YOU ARE</strong>Press start, then tap the target's head zone.</div></div><button class="target" id="target" aria-label="Practice target"><span class="head-zone"></span></button></div>
+        <div class="arena-actions"><button class="btn primary" id="startBtn">START 30S DRILL</button><button class="btn" id="resetBtn">RESET</button></div>
+      </div>
+      <aside class="card"><div class="kicker">LIVE SESSION</div><div class="side-stat"><span>TIME LEFT</span><b id="timeLeft">30.0s</b></div><div class="side-stat"><span>SCORE</span><b id="score">0</b></div><div class="side-stat"><span>HEADSHOTS</span><b id="hits">0</b></div><div class="side-stat"><span>BODY / MISSES</span><b id="misses">0</b></div><div class="side-stat"><span>REACTION</span><b id="liveReaction">—</b></div><p class="note">A head-zone hit earns 100 points. A body hit or missed target earns no points. Each target appears in a new position.</p></aside>
+    </div>
+  </section>
+
+  <section class="panel" id="sensitivity">
+    <div class="section-head"><div><div class="kicker">02 / HAND CONTROL</div><h2>Sensitivity lab</h2><p>Measure your drag movement and compare your own pointer-control settings.</p></div><span class="kicker">DEVICE-LOCAL TEST</span></div>
+    <div class="lab-grid">
+      <div class="card"><div class="kicker">DRAG TRACKING PAD</div><div class="drag-pad" id="dragPad"><span class="drag-dot" id="dragDot"></span></div><div class="readout"><div><span>DRAG DISTANCE</span><b id="distance">0 px</b></div><div><span>DRAG TIME</span><b id="dragTime">0.00 s</b></div><div><span>AVERAGE SPEED</span><b id="speed">0 px/s</b></div><div><span>PATH LENGTH</span><b id="pathLength">0 px</b></div></div></div>
+      <div class="card"><div class="kicker">PERSONAL CONTROL NOTES</div>
+        <div class="field"><label for="deviceType">Device type</label><select id="deviceType"><option>Touchscreen</option><option>Mouse</option><option>Trackpad</option></select></div>
+        <div class="field"><label for="controlStyle">Control style</label><select id="controlStyle"><option>Balanced</option><option>Precision</option><option>Fast swipe</option></select></div>
+        <div class="range-row"><label for="testSensitivity">Test sensitivity</label><output id="testSensitivityOut">50</output></div><input id="testSensitivity" type="range" min="1" max="100" value="50">
+        <p class="note">This is a browser-based pointer test. It does not read or change Free Fire's in-game sensitivity. Use the results to make your own notes and adjust settings manually in the game.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="profiles">
+    <div class="section-head"><div><div class="kicker">03 / PERSONAL PRESETS</div><h2>Weapon profiles</h2><p>Keep separate sensitivity notes for different weapon styles. These are editable personal profiles, not game injections.</p></div><span class="kicker">SAVED ON THIS DEVICE</span></div>
+    <div class="profiles">
+      <article class="profile selected" data-profile="AR"><h3>ASSAULT RIFLE</h3><p>Balanced tracking and controlled upward swipes.</p><button class="btn" data-load="AR">LOAD PROFILE</button></article>
+      <article class="profile" data-profile="SMG"><h3>SMG</h3><p>Quick target transitions and close-range control.</p><button class="btn" data-load="SMG">LOAD PROFILE</button></article>
+      <article class="profile" data-profile="SNIPER"><h3>SNIPER</h3><p>Slower movement with emphasis on precise placement.</p><button class="btn" data-load="SNIPER">LOAD PROFILE</button></article>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="kicker">EDIT SELECTED PROFILE · <span id="selectedName">AR</span></div>
+      <div class="range-row"><label for="general">General</label><output id="generalOut">90</output></div><input id="general" type="range" min="0" max="200" value="90">
+      <div class="range-row"><label for="redDot">Red Dot</label><output id="redDotOut">85</output></div><input id="redDot" type="range" min="0" max="200" value="85">
+      <div class="range-row"><label for="scope2">2x Scope</label><output id="scope2Out">80</output></div><input id="scope2" type="range" min="0" max="200" value="80">
+      <div class="range-row"><label for="scope4">4x Scope</label><output id="scope4Out">75</output></div><input id="scope4" type="range" min="0" max="200" value="75">
+      <div class="range-row"><label for="sniper">Sniper Scope</label><output id="sniperOut">45</output></div><input id="sniper" type="range" min="0" max="200" value="45">
+      <div class="arena-actions"><button class="btn primary" id="saveProfile">SAVE PROFILE</button><button class="btn" id="exportProfiles">EXPORT SETTINGS JSON</button><button class="btn" id="resetProfiles">RESTORE DEFAULTS</button></div>
+      <div class="saved-list" id="savedList"></div>
+    </div>
+  </section>
+
+  <div class="disclaimer"><strong>IMPORTANT:</strong> HEADSHOT PRO is an independent browser-based practice and settings journal. It does not connect to, modify, inject into, automate, or bypass protections in Free Fire. It cannot guarantee in-game headshots. Saved data is stored locally in this browser.</div>
+</main>
+<footer class="shell footer"><span>APOKOLIPS · IDEAS BECOME SOMETHING REAL</span><span>HEADSHOT PRO / V1.0</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const KEY="apokolips.headshotpro.v1";
+const defaults={AR:{general:90,redDot:85,scope2:80,scope4:75,sniper:45},SMG:{general:100,redDot:95,scope2:85,scope4:70,sniper:35},SNIPER:{general:70,redDot:65,scope2:60,scope4:55,sniper:35}};
+let store=loadStore(),selected="AR",running=false,remaining=30,timer=null,spawnAt=0,score=0,hits=0,misses=0,reactions=[],attempts=0;
+function loadStore(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");return{profiles:Object.assign({},defaults,x.profiles||{}),best:Number(x.best)||0,totalHits:Number(x.totalHits)||0,totalShots:Number(x.totalShots)||0,totalReaction:Number(x.totalReaction)||0,reactionCount:Number(x.reactionCount)||0,sessions:Number(x.sessions)||0}}catch(e){return{profiles:Object.assign({},defaults),best:0,totalHits:0,totalShots:0,totalReaction:0,reactionCount:0,sessions:0}}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){toast("Could not save: browser storage is unavailable.")}renderStats()}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2200)}
+function renderStats(){$("#bestScore").textContent=store.best;$("#accuracy").textContent=(store.totalShots?Math.round(store.totalHits/store.totalShots*100):0)+"%";$("#reaction").textContent=store.reactionCount?Math.round(store.totalReaction/store.reactionCount)+"":"—";$("#sessions").textContent=store.sessions}
+function showPanel(name){$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));$$(".panel").forEach(p=>p.classList.toggle("active",p.id===name))}
+$$(".tab").forEach(b=>b.addEventListener("click",()=>showPanel(b.dataset.panel)));
+function updateSession(){$("#score").textContent=score;$("#hits").textContent=hits;$("#misses").textContent=misses;$("#timeLeft").textContent=remaining.toFixed(1)+"s";$("#liveReaction").textContent=reactions.length?Math.round(reactions.reduce((a,b)=>a+b,0)/reactions.length)+" ms":"—"}
+function placeTarget(){const a=$("#arena"),t=$("#target"),r=a.getBoundingClientRect(),pad=52;const x=pad+Math.random()*Math.max(1,r.width-pad*2),y=pad+Math.random()*Math.max(1,r.height-pad*2);t.style.left=x+"px";t.style.top=y+"px";t.style.display="grid";spawnAt=performance.now()}
+function endDrill(){if(!running)return;running=false;clearInterval(timer);timer=null;$("#target").style.display="none";$("#arenaHint").style.display="grid";$("#arenaHint").innerHTML="<div><strong>DRILL COMPLETE</strong>"+score+" points · "+hits+" headshots · "+(hits+misses)+" attempts</div>";store.best=Math.max(store.best,score);store.totalHits+=hits;store.totalShots+=hits+misses;store.totalReaction+=reactions.reduce((a,b)=>a+b,0);store.reactionCount+=reactions.length;store.sessions++;persist();$("#startBtn").textContent="RUN ANOTHER DRILL"}
+function startDrill(){if(running)return;running=true;remaining=30;score=0;hits=0;misses=0;reactions=[];attempts=0;$("#arenaHint").style.display="none";$("#startBtn").textContent="DRILL RUNNING";placeTarget();updateSession();let last=performance.now();timer=setInterval(()=>{const now=performance.now();remaining=Math.max(0,remaining-(now-last)/1000);last=now;updateSession();if(remaining<=0)endDrill()},100)}
+function resetDrill(){if(timer)clearInterval(timer);running=false;remaining=30;score=hits=misses=attempts=0;reactions=[];$("#target").style.display="none";$("#arenaHint").style.display="grid";$("#arenaHint").innerHTML="<div><strong>READY WHEN YOU ARE</strong>Press start, then tap the target's head zone.</div>";$("#startBtn").textContent="START 30S DRILL";updateSession()}
+$("#startBtn").addEventListener("click",startDrill);$("#resetBtn").addEventListener("click",resetDrill);
+$("#target").addEventListener("click",e=>{if(!running)return;e.stopPropagation();const r=$("#target").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const isHead=Math.hypot(e.clientX-cx,e.clientY-(r.top+20))<19;attempts++;if(isHead){hits++;score+=100;reactions.push(performance.now()-spawnAt);store.totalReaction+=0}else{misses++}updateSession();placeTarget()});
+$("#arena").addEventListener("click",e=>{if(!running||e.target===$("#target")||$("#target").contains(e.target))return;misses++;attempts++;updateSession();placeTarget()});
+const pad=$("#dragPad");let drag=null,dist=0,path=0,started=0;
+pad.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY};dist=0;path=0;started=performance.now();pad.setPointerCapture(e.pointerId);$("#dragDot").style.left=(e.clientX-pad.getBoundingClientRect().left)+"px";$("#dragDot").style.top=(e.clientY-pad.getBoundingClientRect().top)+"px"});
+pad.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;path+=Math.hypot(dx,dy);dist=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);drag.lastX=e.clientX;drag.lastY=e.clientY;const r=pad.getBoundingClientRect();$("#dragDot").style.left=(e.clientX-r.left)+"px";$("#dragDot").style.top=(e.clientY-r.top)+"px";const elapsed=(performance.now()-started)/1000;$("#distance").textContent=Math.round(dist)+" px";$("#dragTime").textContent=elapsed.toFixed(2)+" s";$("#speed").textContent=Math.round(path/Math.max(.01,elapsed))+" px/s";$("#pathLength").textContent=Math.round(path)+" px"});
+function stopDrag(){if(!drag)return;drag=null}
+pad.addEventListener("pointerup",stopDrag);pad.addEventListener("pointercancel",stopDrag);
+$("#testSensitivity").addEventListener("input",e=>$("#testSensitivityOut").textContent=e.target.value);
+const ids=["general","redDot","scope2","scope4","sniper"];
+function renderProfile(){const p=store.profiles[selected]||defaults[selected];$("#selectedName").textContent=selected;$$(".profile").forEach(c=>c.classList.toggle("selected",c.dataset.profile===selected));ids.forEach(id=>{$("#"+id).value=p[id];$("#"+id+"Out").textContent=p[id]});renderSaved()}
+$$(".profile [data-load]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.load;renderProfile();toast(selected+" profile loaded")}));
+ids.forEach(id=>$("#"+id).addEventListener("input",e=>$("#"+id+"Out").textContent=e.target.value));
+$("#saveProfile").addEventListener("click",()=>{const p={};ids.forEach(id=>p[id]=Number($("#"+id).value));store.profiles[selected]=p;persist();renderSaved();toast(selected+" profile saved on this device")});
+function renderSaved(){$("#savedList").innerHTML=Object.keys(store.profiles).map(k=>{const p=store.profiles[k];return '<div class="saved-row"><b>'+k+'</b><span>GEN '+p.general+' · RED '+p.redDot+' · 2X '+p.scope2+' · 4X '+p.scope4+' · SNI '+p.sniper+'</span></div>'}).join("")}
+$("#exportProfiles").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({app:"HEADSHOT PRO",version:1,profiles:store.profiles},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="headshot-pro-settings.json";a.click();URL.revokeObjectURL(a.href);toast("Settings JSON exported")});
+$("#resetProfiles").addEventListener("click",()=>{if(!confirm("Restore the built-in profile values? Your drill statistics will remain."))return;store.profiles=JSON.parse(JSON.stringify(defaults));persist();renderProfile();toast("Default profiles restored")});
+renderStats();renderProfile();updateSession();
+})();
+</script>
+</body>
+</html>
