@@ -10,7 +10,7 @@ main{max-width:1080px;margin:25px auto;padding:0 15px}.toolbar{display:flex;gap:
 button{border:1px solid #0d5d95;border-radius:3px;padding:9px 15px;background:linear-gradient(#48a4db,#1475b6);color:#fff;font:600 13px "Segoe UI";cursor:pointer}button.secondary{background:linear-gradient(#fff,#e6edf3);color:#24445f;border-color:#aebdca}button:disabled{opacity:.5;cursor:wait}
 .filelabel{margin-left:auto;color:#506579;font-size:12px;overflow-wrap:anywhere}.workspace{background:white;border:1px solid #c4d0dc;border-radius:0 0 6px 6px;box-shadow:0 3px 12px #1a385014}
 .head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(#f8fafc,#e9eff5);border-bottom:1px solid #d2dce5;color:#294a65;font-weight:600}.head small{font-weight:400;color:#718396}
-pre{margin:0;padding:14px 16px;white-space:pre;overflow:auto;font:13px/1.6 Consolas,monospace;color:#243b50;tab-size:4}.source{max-height:280px;overflow:auto;background:#fbfcfe}.empty{padding:25px;color:#8494a3;text-align:center}
+pre{margin:0;padding:14px 16px;white-space:pre;overflow:auto;font:13px/1.6 Consolas,monospace;color:#243b50;tab-size:4}.source{background:#fbfcfe}.empty{padding:25px;color:#8494a3;text-align:center}textarea#codeEditor{display:block;width:100%;min-height:360px;max-height:65vh;resize:vertical;border:0;border-radius:0;padding:16px;background:#fbfcfe;color:#243b50;font:13px/1.65 Consolas,monospace;tab-size:4;white-space:pre;overflow:auto;outline:none}textarea#codeEditor:focus{box-shadow:inset 0 0 0 2px #7bb6dc}
 .inputarea{padding:11px 14px;border-top:1px solid #dce4eb}label{display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:#496176}
 textarea{width:100%;min-height:62px;resize:vertical;border:1px solid #bccbd8;border-radius:3px;padding:9px;font:13px Consolas,monospace;color:#263d52;background:#fff}
 .results{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}.result{border:1px solid #cbd6e0;border-radius:4px;overflow:hidden;min-width:0}.result pre{min-height:125px;max-height:260px;background:#fbfcfd;color:#17623c;white-space:pre-wrap;overflow-wrap:anywhere}.result.errors pre{color:#a12b2b}
@@ -23,29 +23,32 @@ textarea{width:100%;min-height:62px;resize:vertical;border:1px solid #bccbd8;bor
 <div class="toolbar">
 <input id="file" type="file" accept=".cs,text/plain" hidden>
 <button id="choose" type="button">Open .cs File</button>
-<button id="analyze" type="button" disabled>▶ Analyze &amp; Generate Output</button>
+<button id="analyze" type="button">▶ Analyze &amp; Generate Output</button>
+<button id="example" class="secondary" type="button">Load Example</button>
 <button id="clear" class="secondary" type="button">Clear</button>
-<span id="filename" class="filelabel">No source file selected</span>
+<span id="filename" class="filelabel">Editor ready · type or paste C# code</span>
 </div>
 <section class="workspace">
-<div class="head"><span>Source Code</span><small id="meta">C# · read only</small></div>
-<div class="source"><pre id="source" class="empty">Choose a .cs file. The analyzer will read its Main method and simulate supported C# statements.</pre></div>
+<div class="head"><span>C# Source Editor</span><small id="meta">C# · editable</small></div>
+<div class="source"><textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="C# source code editor" placeholder="// Type or paste your C# code here\nusing System;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.WriteLine(\"Hello, World!\");\n    }\n}"></textarea></div>
 <div class="inputarea"><label for="stdin">Program Input (for Console.ReadLine)</label><textarea id="stdin" placeholder="Enter input values, one per line. Example:&#10;5"></textarea></div>
 <div class="results">
 <div class="result"><div class="head"><span>Generated Output</span><small>simulated console</small></div><pre id="output">Waiting for C# source…</pre></div>
 <div class="result errors"><div class="head"><span>Analysis</span><small>logic / syntax notes</small></div><pre id="analysis">No analysis yet.</pre></div>
 </div>
-<div id="status" class="status">Upload a .cs file to begin.</div>
+<div id="status" class="status">Type code in the editor or open a .cs file to begin.</div>
 </section>
-<p class="note"><b>Supported subset:</b> Console applications using variables, arithmetic, if/else, for/while loops, increment/decrement, Console.Write/WriteLine and Console.ReadLine with common integer conversions. This is a browser-based educational simulator, not a full C# compiler. Unsupported syntax is reported instead of being presented as a verified result.</p>
+<p class="note"><b>How to use:</b> Type or paste code directly into the editor, or open a .cs file and edit it there. Enter Console.ReadLine values in Program Input, one per line. Then choose Analyze &amp; Generate Output. <b>Supported subset:</b> Console applications using variables, arithmetic, if/else, for/while loops, increment/decrement, Console.Write/WriteLine and Console.ReadLine with common integer conversions. This is a browser-based educational simulator, not a full C# compiler. Unsupported syntax is reported instead of being presented as a verified result.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);let sourceText="",fileName="";
 $("choose").onclick=()=>$("file").click();
-$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!f.name.toLowerCase().endsWith(".cs")){setStatus("Please select a .cs file.",true);return;}if(f.size>256*1024){setStatus("File exceeds 256 KB.",true);return;}fileName=f.name;sourceText=await f.text();$("filename").textContent=fileName+" · "+f.size.toLocaleString()+" bytes";$("meta").textContent="C# source · "+fileName;$("source").className="";$("source").textContent=sourceText;$("analyze").disabled=false;$("output").textContent="Ready to analyze.";$("analysis").textContent="Source loaded. Click Analyze & Generate Output.";setStatus("Source loaded.");};
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!f.name.toLowerCase().endsWith(".cs")){setStatus("Please select a .cs file.",true);return;}if(f.size>256*1024){setStatus("File exceeds 256 KB.",true);return;}fileName=f.name;sourceText=await f.text();$("codeEditor").value=sourceText;$("filename").textContent=fileName+" · "+f.size.toLocaleString()+" bytes";$("meta").textContent="C# source · editable";$("output").textContent="Ready to analyze.";$("analysis").textContent="Source loaded into editor. You can edit it before analyzing.";setStatus("Source loaded into editor.");};
+$("codeEditor").addEventListener("input",()=>{sourceText=$("codeEditor").value;fileName="";$("filename").textContent="Unsaved editor code";$("meta").textContent="C# · editable";});
+$("example").onclick=()=>{$("codeEditor").value='using System;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.Write("Enter a number: ");\n        int number = int.Parse(Console.ReadLine());\n\n        if (number > 0)\n            Console.WriteLine("Positive number");\n        else\n            Console.WriteLine("Zero or negative");\n\n        for (int i = 1; i <= 3; i++)\n            Console.WriteLine(i);\n    }\n}';sourceText=$("codeEditor").value;fileName="Example.cs";$("filename").textContent="Example.cs · built-in example";$("meta").textContent="C# · editable example";setStatus("Example loaded. Edit it or analyze it now.");};
 function setStatus(s,bad){$("status").textContent=s;$("status").className="status "+(bad?"bad":"ok");}
-$("clear").onclick=()=>{$("file").value="";sourceText="";fileName="";$("filename").textContent="No source file selected";$("meta").textContent="C# · read only";$("source").className="empty";$("source").textContent="Choose a .cs file to begin.";$("stdin").value="";$("output").textContent="Waiting for C# source…";$("analysis").textContent="No analysis yet.";$("analyze").disabled=true;setStatus("Upload a .cs file to begin.");};
-$("analyze").onclick=()=>{if(!sourceText)return;$("analyze").disabled=true;try{const result=simulateCSharp(sourceText,$("stdin").value);$("output").textContent=result.output||"(No console output.)";$("analysis").textContent=result.notes.join("\n")||"Code analysis completed.";setStatus("Analysis completed · "+result.steps+" statement steps simulated.",false);}catch(e){$("output").textContent="Output not generated."; $("analysis").textContent=(e.name||"AnalysisError")+": "+e.message;setStatus("Could not safely simulate this program.",true);}finally{$("analyze").disabled=false;}};
+$("clear").onclick=()=>{$("file").value="";$("codeEditor").value="";sourceText="";fileName="";$("filename").textContent="Editor ready · type or paste C# code";$("meta").textContent="C# · editable";$("stdin").value="";$("output").textContent="Waiting for C# source…";$("analysis").textContent="No analysis yet.";setStatus("Editor cleared. Type or paste C# code.");};
+$("analyze").onclick=()=>{sourceText=$("codeEditor").value;if(!sourceText.trim()){setStatus("Type or paste C# code, or open a .cs file first.",true);$("codeEditor").focus();return;}$("analyze").disabled=true;try{const result=simulateCSharp(sourceText,$("stdin").value);$("output").textContent=result.output||"(No console output.)";$("analysis").textContent=result.notes.join("\n")||"Code analysis completed.";setStatus("Analysis completed · "+result.steps+" statement steps simulated.",false);}catch(e){$("output").textContent="Output not generated."; $("analysis").textContent=(e.name||"AnalysisError")+": "+e.message;setStatus("Could not safely simulate this program.",true);}finally{$("analyze").disabled=false;}};
 
 function simulateCSharp(src,inputText){
  const clean=src.replace(/\/\*[\s\S]*?\*\//g," ").replace(/\/\/[^\n]*/g," ");
