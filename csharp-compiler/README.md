@@ -1,16 +1,16 @@
 # Apokolips C# Lab — compiler service
 
-This folder contains the Python API and isolated Mono runner for the upload-only C# Lab page.
+This folder contains the Python API and isolated .NET SDK runner for the upload-only C# Lab page.
 
 ## What it does
 
 - Accepts one UTF-8 .cs file (256 KB maximum).
 - Accepts optional standard input for Console.ReadLine() (8 KB maximum).
-- Compiles with Mono mcs in C# 4 language mode, aimed at Visual Studio 2010-era console exercises.
+- Compiles with Microsoft Roslyn in C# 4 language mode, aimed at Visual Studio 2010-era console exercises.
 - Runs the executable in a disposable Docker container with no network, read-only root filesystem, non-root user, dropped Linux capabilities, memory/CPU/process limits and a five-second program timeout.
 - Returns compiler diagnostics, stdout, stderr and exit code separately.
 
-This is a Mono C# 4 language-mode environment, not Microsoft's original Visual Studio 2010 compiler or the exact .NET Framework 4.0 runtime. Windows Forms, WPF, Windows-only APIs, multi-file projects and NuGet project restores are not supported.
+This uses Microsoft's current Roslyn compiler with <LangVersion>4</LangVersion> and targets the .NET 10 runtime. It accepts C# 4.0-era language syntax, but it is not the original Visual Studio 2010 compiler or the .NET Framework 4.0 runtime. Framework-specific APIs, Windows Forms, WPF, Windows-only APIs, multi-file projects and NuGet package restores are not supported.
 
 ## Host requirements
 
@@ -21,7 +21,7 @@ Use a dedicated Linux VM or server where you control Docker Engine. The web appl
 From the repository root on the Linux server:
 
 1. Install Docker Engine and Docker Compose.
-2. Build the isolated C# runner image:
+2. Build the isolated .NET SDK runner image:
 
    docker build -f csharp-compiler/Dockerfile.runner -t apokolips-csharp-runner:latest csharp-compiler
 
@@ -42,4 +42,4 @@ Docker isolation is stronger than executing uploaded code directly in the Flask 
 
 ## Local test
 
-Build the runner image, then start the API using Docker Compose. Upload examples/HelloWorld.cs from the C# Lab page. For programs that call Console.ReadLine(), put the input lines into the Standard Input field before running.
+Build the .NET SDK runner image, then start the API using Docker Compose. Upload examples/HelloWorld.cs from the C# Lab page. For programs that call Console.ReadLine(), put the input lines into the Standard Input field before running.
