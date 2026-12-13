@@ -41,7 +41,7 @@ main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:52px 0 70px}
 <div class="eyebrow">APOKOLIPS DEVELOPER TOOLS</div>
 <h1>C# <span>LAB</span></h1>
 <p>Upload a C# console program, compile it with a real C# compiler, and inspect the program output and compiler diagnostics.</p>
-<div class="pills"><span class="pill">C# 4.0 language mode</span><span class="pill">VS 2010-oriented</span><span class="pill">.cs upload</span><span class="pill">Mono compiler</span></div>
+<div class="pills"><span class="pill">C# 4.0 language mode</span><span class="pill">VS 2010-oriented</span><span class="pill">.cs upload</span><span class="pill">.NET 10 SDK · Roslyn</span></div>
 </header>
 <div class="layout">
 <section class="card">
@@ -64,7 +64,7 @@ main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:52px 0 70px}
 <div class="terminal"><div class="termBar"><i></i><i></i><i></i><span>stdout / program output</span></div><pre id="stdout">Waiting for a C# program…</pre></div>
 <div class="terminal errors"><div class="termBar"><i></i><i></i><i></i><span>stderr / runtime errors</span></div><pre id="stderr">No runtime errors reported.</pre></div>
 <div class="terminal compile"><div class="termBar"><i></i><i></i><i></i><span>compiler diagnostics</span></div><pre id="compile">Compiler diagnostics will appear here.</pre></div>
-<div class="compat"><div><b>Compiler</b><span>Mono mcs</span></div><div><b>Language version</b><span>C# 4.0</span></div><div><b>Runtime</b><span>Mono</span></div><div><b>Execution</b><span>Isolated container</span></div></div>
+<div class="compat"><div><b>Compiler</b><span>Roslyn C# compiler</span></div><div><b>Language version</b><span>C# 4.0</span></div><div><b>Runtime</b><span>.NET 10</span></div><div><b>Execution</b><span>Isolated container</span></div></div>
 </section>
 </div>
 <p class="footer">APOKOLIPS C# LAB · IDEAS BECOME SOMETHING REAL</p>
@@ -110,8 +110,8 @@ runButton.addEventListener("click",async function(){
  if(!selectedFile||!apiOnline)return;
  var form=new FormData();form.append("file",selectedFile);form.append("stdin",document.getElementById("stdin").value);
  runButton.disabled=true;apiDot.className="dot busy";apiStatus.textContent="Compiling and executing…";runState.textContent="RUNNING";
- stdout.textContent="Running…";stderr.textContent="";compile.textContent="Compiling with C# 4.0 language mode…";
- var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},15000);
+ stdout.textContent="Running…";stderr.textContent="";compile.textContent="Compiling with Roslyn · C# 4.0 language mode…";
+ var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},25000);
  try{
   var response=await fetch(API_BASE+"/run",{method:"POST",body:form,signal:controller.signal});
   var data=await response.json();
