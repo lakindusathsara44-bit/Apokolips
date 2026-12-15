@@ -132,7 +132,7 @@
       const cx=canvas.getContext('2d'),img=cx.createImageData(w,h);
       const rgba=config.colors.map(hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]);
       for(let py=0;py<h;py++)for(let px=0;px<w;px++){
-        const gx=px/(w-1)*(cols-1),gy=py/(h-1)*(rows-1),x0=Math.min(cols-2,Math.floor(gx)),y0=Math.min(rows-2,Math.floor(gy)),fx=gx-x0,fy=gy-y0;
+        const gx=px/(w-1)*(cols-1),gy=(1-py/(h-1))*(rows-1),x0=Math.min(cols-2,Math.floor(gx)),y0=Math.min(rows-2,Math.floor(gy)),fx=gx-x0,fy=gy-y0;
         const a=samples[y0*cols+x0]?.value??samples[0].value,b=samples[y0*cols+x0+1]?.value??a,c=samples[(y0+1)*cols+x0]?.value??a,d=samples[(y0+1)*cols+x0+1]?.value??a;
         const value=(a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;
         const t=Math.max(0,Math.min(1,(value-config.min)/(config.max-config.min)))*(rgba.length-1),idx=Math.min(rgba.length-2,Math.floor(t)),f=t-idx;
