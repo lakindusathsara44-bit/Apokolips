@@ -52,7 +52,7 @@
 .preview-controls .preview-close{width:34px;height:34px;padding:0;font-size:22px;line-height:1}
 .preview-stage{position:relative;background:#000;aspect-ratio:16/9;min-height:250px;max-height:calc(96vh - 120px)}
 .preview-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.preview-loading{position:absolute;z-index:0;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#e7f1ff;text-align:center}
+.preview-loading{position:absolute;z-index:2;pointer-events:none;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#e7f1ff;text-align:center}
 .preview-loading small{color:#8e9bad;font-size:10px}
 .loading-ring{width:28px;height:28px;border:2px solid rgba(112,169,255,.2);border-top-color:#8bd8ed;border-radius:50%;animation:gameSpin .8s linear infinite}
 .preview-hint{margin:0;padding:10px 15px;color:#7f8da0;font-size:10px;text-align:center}
@@ -61,3 +61,5 @@ body.preview-open{overflow:hidden}
 @media(max-width:760px){.games-shell{padding-top:52px}.game-art{aspect-ratio:16/10;min-height:230px}.game-info{grid-template-columns:1fr;gap:20px}.game-facts{grid-template-columns:1fr 1fr}.game-source-link{margin-left:0;width:100%}.games-note{padding:17px}.preview-modal{padding:0}.preview-window{width:100%;height:100%;max-height:100vh;border-radius:0;display:flex;flex-direction:column}.preview-header{align-items:flex-start;padding:12px}.preview-controls{gap:5px}.preview-controls a,.preview-controls button{padding:8px 7px;font-size:9px}.preview-stage{flex:1;min-height:0;max-height:none;aspect-ratio:auto}.preview-hint{padding:9px 12px}}
 @media(max-width:430px){.art-topline{top:12px;left:12px;right:12px}.game-platform{display:none}.art-caption h2{font-size:34px}.game-actions{align-items:stretch}.game-button{flex:1}.preview-header h2{font-size:13px}.preview-controls a{display:none}}
 @media(prefers-reduced-motion:reduce){.game-art img,.game-button{transition:none}.loading-ring{animation:none}}
+
+.preview-loading[hidden]{display:none}
