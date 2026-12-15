@@ -1,5 +1,7 @@
 # Apokolips Global Weather Intelligence — Data Sources
 
+<!-- CI validation snapshot for the weather-map overlay rebuild. -->
+
 This page is a static frontend. It does not claim that all twelve requested layers are global live raster feeds.
 
 ## Integrated in the first release
