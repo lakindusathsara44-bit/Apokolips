@@ -1,5 +1,7 @@
 # Global Weather Map — Data Sources
 
+<!-- CI smoke-test snapshot for public Himawari-9 and global wind tile integration. -->
+
 This page uses public weather and Earth-observation services. Each layer is labelled as an observation, radar composite, or numerical forecast; these are not interchangeable.
 
 ## Integrated map layers
