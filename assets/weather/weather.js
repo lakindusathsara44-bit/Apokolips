@@ -19,6 +19,21 @@
     ocean:{label:'OCEAN',type:'marine',title:'Ocean model sample at selected coordinates'}
   };
   function setStatus(id,text){const el=$(id);if(el)el.textContent=text;}
+  const layerPages={
+    visible:{title:'Satellite Visible',description:'Global daily NASA VIIRS true-colour imagery with higher-frequency Himawari-9 scenes across Asia-Pacific.'},
+    infrared:{title:'Infrared Satellite',description:'Himawari-9 infrared channel 13 imagery for cloud-top and atmospheric temperature patterns.'},
+    'water-vapor':{title:'Water Vapour',description:'Himawari-9 water-vapour imagery for upper-atmosphere moisture patterns.'},
+    'cloud-top':{title:'Cloud Top',description:'Satellite-derived cloud-top temperature view. Coverage depends on the source imagery.'},
+    'cloud-motion':{title:'Cloud Motion',description:'Cloud-motion analysis is not yet connected to a live processing feed; no motion data is fabricated.'},
+    rainfall:{title:'Rainfall Radar',description:'Recent RainViewer radar frames where participating radar networks provide coverage.'},
+    wind:{title:'Global Wind',description:'NOAA GFS or ECMWF global 10-metre wind forecast tiles with a time slider.'},
+    temperature:{title:'Temperature',description:'Open-Meteo 2-metre temperature model samples interpolated over the visible map extent.'},
+    pressure:{title:'Atmospheric Pressure',description:'Open-Meteo mean sea-level pressure model samples interpolated over the visible map extent.'},
+    cyclones:{title:'Tropical Cyclones',description:'GDACS tropical cyclone event locations and event details.'},
+    lightning:{title:'Lightning',description:'Lightning observations have regional satellite coverage; a uniform global live feed is not available here.'},
+    alerts:{title:'Weather Alerts',description:'Hazard information and official alert guidance. Confirm warnings with the national meteorological authority.'},
+    ocean:{title:'Ocean Conditions',description:'Select a point over water to request sea-surface temperature and wave model values.'}
+  };
   function clock(){const d=new Date();$('utc-clock').textContent=d.toISOString().slice(11,19);$('utc-date').textContent=d.toISOString().slice(0,10)+' UTC';}
   clock();setInterval(clock,1000);
   function initMap(){
@@ -144,8 +159,14 @@
     $('map-footnote').textContent='10 m wind speed forecast · '+model.toUpperCase()+' · valid '+stamp+' · 0.25° model grid · forecast, not live observation. Source: '+(model==='gfs'?'NOAA GFS':'ECMWF Open Data')+', tiles by ExpTech.';
   }
   $('wind-model-select').addEventListener('change',e=>{if(state.active==='wind')loadExpTechWind(e.target.value);});
-  function setActive(key){
+  function setActive(key,syncRoute=true){
+    if(!layerInfo[key])key='visible';
     state.active=key;const info=layerInfo[key];$('active-layer-label').textContent=info.label;
+    const page=layerPages[key]||{title:info.label,description:info.title};
+    $('layer-page-title').textContent=page.title;$('layer-page-description').textContent=page.description;
+    $('layer-page-route').textContent='/weather/#'+key;
+    document.title=page.title+' | Global Weather Intelligence';
+    if(syncRoute&&location.hash!=='#'+key)history.pushState({layer:key},'', '#'+key);
     document.querySelectorAll('.metric').forEach(el=>el.classList.remove('focused'));
     const focusMap={wind:'metric-wind',temperature:'metric-temp',pressure:'metric-pressure',ocean:'metric-sea'};
     if(focusMap[key])$(focusMap[key]).closest('.metric,.ocean-row')?.classList.add('focused');
@@ -166,7 +187,11 @@
     if(key==='lightning'){stopWindParticles();$('wind-model-select').style.display='none';$('map-footnote').textContent='Lightning observations are regional: GOES GLM covers the Americas and MTG LI covers Europe/Africa. No single free feed provides uniform real-time global coverage.';return;}
     if(key==='cloud-motion'){stopWindParticles();$('wind-model-select').style.display='none';$('map-footnote').textContent='Cloud-motion vectors require sequential satellite images and optical-flow processing. This layer is identified but not presented as live until that processing service is deployed.';}
   }
-  document.querySelectorAll('.layer').forEach(b=>b.addEventListener('click',()=>setActive(b.dataset.layer)));
+  document.querySelectorAll('.layer').forEach(b=>b.addEventListener('click',()=>setActive(b.dataset.layer,true)));
+  function syncLayerRoute(){const key=location.hash.replace(/^#/, '').replace(/^layer=/,'');setActive(layerInfo[key]?key:'visible',false);}
+  window.addEventListener('hashchange',syncLayerRoute);
+  window.addEventListener('popstate',syncLayerRoute);
+  syncLayerRoute();
   $('radar-play').onclick=()=>{};
   let fieldCanvas=null, fieldParticles=[], fieldAnimation=0, fieldGrid=[], windResizeHandler=null;
   function stopWindParticles(){
