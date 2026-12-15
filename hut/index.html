@@ -68,7 +68,8 @@ h1{font-size:19px;margin:0 0 16px;font-weight:800}.catalog-tools{display:flex;ga
  $('ageYes').onclick=()=>{$('ageGate').classList.add('hidden');if(sessionStorage.getItem(AUTH)==='1')unlock();else showLogin()};
  $('ageNo').onclick=()=>{document.body.innerHTML='<main style="margin:15vh auto;text-align:center"><h2>Access not continued</h2></main>'};
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(Date.now()<lockUntil){$('loginError').textContent='Please wait before trying again.';return}const btn=e.submitter;btn.disabled=true;try{if(await checkCode($('passcode').value)){failures=0;unlock()}else{failures++;$('loginError').textContent='Incorrect access code.';if(failures>=5){lockUntil=Date.now()+60000;failures=0;$('loginError').textContent='Too many attempts. Wait 60 seconds.'}}}catch{$('loginError').textContent='Verification unavailable in this browser.'}finally{btn.disabled=false}});
- $('searchForm').addEventListener('submit',e=>{e.preventDefault();$('gallery').querySelectorAll('.api-card').forEach(el=>el.remove());loadCatalogue(true)});$('loadMore').onclick=()=>loadCatalogue(false);\n $('lockBtn').onclick=lock;$('playerClose').onclick=closePlayer;$('playerOverlay').addEventListener('click',e=>{if(e.target===$('playerOverlay'))closePlayer()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
+ $('searchForm').addEventListener('submit',e=>{e.preventDefault();$('gallery').querySelectorAll('.api-card').forEach(el=>el.remove());loadCatalogue(true)});$('loadMore').onclick=()=>loadCatalogue(false);
+ $('lockBtn').onclick=lock;$('playerClose').onclick=closePlayer;$('playerOverlay').addEventListener('click',e=>{if(e.target===$('playerOverlay'))closePlayer()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 })();
 </script>
 </body>
