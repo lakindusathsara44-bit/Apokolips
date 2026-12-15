@@ -10,9 +10,9 @@ This page is a static frontend. It does not claim that all twelve requested laye
 | Infrared | NASA GIBS / MODIS Terra Band 31 daytime brightness temperature | WMTS raster tiles | Day product and polar-orbiting coverage; not continuous geostationary imagery |
 | Water Vapor | NASA GIBS / MODIS Terra 5 km daytime water vapour | WMTS raster tiles | Day product; observation gaps and latency apply |
 | Rainfall | RainViewer Weather Maps API | Global composite radar raster tiles, latest past frame | Radar coverage varies; transparent regions are not proof of dry weather. Free tier is for personal/educational use and attribution is required. Open-Meteo point rainfall remains available in the inspector. |
-| Wind | Open-Meteo weather models | Point sample on map click | Model estimate, not direct satellite observation |
-| Temperature | Open-Meteo weather models | Point sample on map click | 2 m air temperature |
-| Pressure | Open-Meteo weather models | Point sample on map click | Mean sea-level pressure |
+| Wind | Open-Meteo weather models | Adaptive grid of model samples over visible map plus point sample | Model estimate, not direct satellite observation; grid is sampled, not a continuous analysis field. |
+| Temperature | Open-Meteo weather models | Adaptive grid of 2 m temperature samples over visible map plus point sample | Sampled model values, not a continuous analysis field. |
+| Pressure | Open-Meteo weather models | Adaptive grid of mean sea-level pressure samples over visible map plus point sample | Sampled model values, not a continuous analysis field. |
 | Ocean | Open-Meteo Marine | Point sample on map click | Marine model coverage/variables depend on location |
 | Cyclones | GDACS RSS | RSS parsing and coordinate markers when supplied | Feed may be unavailable cross-origin; confirm official advisories |
 
