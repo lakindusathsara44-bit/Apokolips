@@ -2,15 +2,15 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const day = (offset=1) => { const d=new Date(); d.setUTCDate(d.getUTCDate()-offset); return d.toISOString().slice(0,10); };
-  const state = { map:null, active:'visible', marker:null, stormMarkers:[], selected:null, lastWeather:null, gibsDate:day(1) };
+  const state = { map:null, active:'visible', marker:null, stormMarkers:[], selected:null, lastWeather:null, gibsDate:day(1), radarFrame:null };
   const layerInfo = {
     visible:{label:'SATELLITE VISIBLE',type:'gibs',id:'MODIS_Terra_CorrectedReflectance_TrueColor',format:'jpg',title:'NASA MODIS true colour'},
     infrared:{label:'INFRARED',type:'gibs',id:'MODIS_Terra_Brightness_Temp_Band31_Day',format:'png',title:'MODIS thermal brightness temperature'},
     'water-vapor':{label:'WATER VAPOR',type:'gibs',id:'MODIS_Terra_Water_Vapor_5km_Day',format:'png',title:'MODIS water vapour (day)'},
-    rainfall:{label:'RAINFALL',type:'point',title:'Precipitation at selected coordinates'},
-    wind:{label:'WIND',type:'point',title:'Wind at selected coordinates'},
-    temperature:{label:'TEMPERATURE',type:'point',title:'2 m air temperature at selected coordinates'},
-    pressure:{label:'PRESSURE',type:'point',title:'Mean sea-level pressure at selected coordinates'},
+    rainfall:{label:'RAINFALL RADAR',type:'radar',title:'RainViewer global composite radar · past observations'},
+    wind:{label:'WIND FIELD',type:'grid',title:'Open-Meteo wind speed model grid'},
+    temperature:{label:'TEMPERATURE FIELD',type:'grid',title:'Open-Meteo 2 m air temperature model grid'},
+    pressure:{label:'PRESSURE FIELD',type:'grid',title:'Open-Meteo mean sea-level pressure model grid'},
     cyclones:{label:'CYCLONES',type:'feed',title:'GDACS tropical cyclone events'},
     'cloud-motion':{label:'CLOUD MOTION',type:'info',title:'Derived satellite motion vectors'},
     lightning:{label:'LIGHTNING',type:'info',title:'Regional lightning satellite observations'},
@@ -28,8 +28,9 @@
     state.map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
     state.map.on('load',()=>{ $('map-loading').classList.add('hidden'); addGibsLayer('visible'); setStatus('gibs-status','READY'); updateZoom(); });
     state.map.on('zoom',updateZoom);
+    state.map.on('moveend',()=>{if(['wind','temperature','pressure'].includes(state.active))loadGridLayer(state.active);});
     state.map.on('click',e=>selectPoint(e.lngLat.lat,e.lngLat.lng));
-    state.map.on('error',e=>{if(e?.sourceId==='gibs-overlay')setStatus('gibs-status','CHECK FEED');});
+    state.map.on('error',e=>{if(e?.sourceId==='gibs-overlay')setStatus('gibs-status','CHECK FEED');if(e?.sourceId==='rainfall-radar')setStatus('radar-status','CHECK FEED');});
   }
   function updateZoom(){if(state.map)$('zoom-readout').textContent='ZOOM '+state.map.getZoom().toFixed(1);}
   function addGibsLayer(key){
@@ -44,16 +45,99 @@
   }
   function setActive(key){
     state.active=key;const info=layerInfo[key];$('active-layer-label').textContent=info.label;
+    document.querySelectorAll('.metric').forEach(el=>el.classList.remove('focused'));
+    const focusMap={wind:'metric-wind',temperature:'metric-temp',pressure:'metric-pressure',ocean:'metric-sea'};
+    if(focusMap[key])$(focusMap[key]).closest('.metric,.ocean-row')?.classList.add('focused');
     document.querySelectorAll('.layer').forEach(b=>{const active=b.dataset.layer===key;b.classList.toggle('active',active);const s=b.querySelector('.layer-state');if(s)s.textContent=active?(info.type==='info'?'INFO':'ON'):'OFF';});
+    if(key!=='rainfall'&&state.map?.getLayer('rainfall-radar'))state.map.setLayoutProperty('rainfall-radar','visibility','none');
+    if(!['wind','temperature','pressure'].includes(key)&&state.map?.getLayer('weather-grid-circles'))state.map.setLayoutProperty('weather-grid-circles','visibility','none');
+    if(key==='rainfall'){loadRainRadar();return;}
+    if(info.type==='grid'){loadGridLayer(key);return;}
     if(info.type==='gibs'){addGibsLayer(key);return;}
     if(state.map?.getLayer('gibs-overlay'))state.map.setLayoutProperty('gibs-overlay','visibility','none');
     if(info.type==='feed'){loadCyclones();$('map-footnote').textContent='GDACS event feed. Event availability and update intervals are controlled by the source.';return;}
-    if(info.type==='point'||info.type==='marine'){if(state.selected)loadPointData(state.selected.lat,state.selected.lon);else $('map-footnote').textContent='Select a point on the map to sample '+info.title.toLowerCase()+'.';return;}
-    if(key==='alerts'){$('map-footnote').textContent='Global disaster information is available from GDACS; national warning coverage differs by country. Open official warning sources in the information cards below.';return;}
+    if(info.type==='point'||info.type==='marine'){if(state.selected)loadPointData(state.selected.lat,state.selected.lon);else $('map-footnote').textContent='Tap or click anywhere on the map to load '+info.title.toLowerCase()+'. The selected layer value will be highlighted in the inspector.';return;}
+    if(key==='alerts'){$('map-footnote').textContent='Global hazard bulletins are linked through GDACS. National weather warnings are not yet aggregated in this page; confirm with your official meteorological authority.';return;}
     if(key==='lightning'){$('map-footnote').textContent='Lightning observations are regional: GOES GLM covers the Americas and MTG LI covers Europe/Africa. No single free feed provides uniform real-time global coverage.';return;}
     if(key==='cloud-motion'){$('map-footnote').textContent='Cloud-motion vectors require sequential satellite images and optical-flow processing. This layer is identified but not presented as live until that processing service is deployed.';}
   }
   document.querySelectorAll('.layer').forEach(b=>b.addEventListener('click',()=>setActive(b.dataset.layer)));
+  async function loadGridLayer(key){
+    if(!state.map)return;
+    const config={
+      wind:{variable:'wind_speed_10m',label:'Wind speed',unit:' km/h',min:0,max:80,colors:['#d9f7ff','#65b9ff','#3867d6','#7d42a6','#e24c72']},
+      temperature:{variable:'temperature_2m',label:'Air temperature',unit:' °C',min:-20,max:40,colors:['#5269d9','#52b8e8','#71d6a2','#f1d66b','#e56b45']},
+      pressure:{variable:'pressure_msl',label:'Mean sea-level pressure',unit:' hPa',min:960,max:1040,colors:['#6550a6','#4f9bd6','#68c6a4','#e5ce65','#d66b54']}
+    }[key];
+    if(!config)return;
+    setStatus('weather-status','GRID LOADING');
+    $('map-footnote').textContent='Sampling Open-Meteo '+config.label.toLowerCase()+' model values across the visible map…';
+    try{
+      const b=state.map.getBounds(),z=state.map.getZoom();
+      let step=z<2?22:z<3?14:z<4?9:6;
+      const west=Math.max(-180,b.getWest()),east=Math.min(180,b.getEast());
+      const south=Math.max(-80,b.getSouth()),north=Math.min(80,b.getNorth());
+      const points=[];
+      for(let lat=Math.ceil(south/step)*step;lat<=north;lat+=step){
+        for(let lon=Math.ceil(west/step)*step;lon<=east;lon+=step){
+          points.push({lat,lon});
+          if(points.length>=90)break;
+        }
+        if(points.length>=90)break;
+      }
+      if(!points.length)throw new Error('No model sample points in this map view.');
+      const latitudes=points.map(p=>p.lat).join(',');
+      const longitudes=points.map(p=>p.lon).join(',');
+      const url='https://api.open-meteo.com/v1/forecast?latitude='+latitudes+'&longitude='+longitudes+'&current='+config.variable+'&wind_speed_unit=kmh&timezone=UTC';
+      const response=await fetch(url,{cache:'no-store'});
+      if(!response.ok)throw new Error('Model service returned HTTP '+response.status);
+      const result=await response.json();
+      const rows=Array.isArray(result)?result:[result];
+      const features=rows.map((row,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[points[i].lon,points[i].lat]},properties:{v:Number(row.current?.[config.variable])}}))
+        .filter(f=>Number.isFinite(f.properties.v));
+      const data={type:'FeatureCollection',features};
+      if(state.map.getLayer('weather-grid-circles'))state.map.removeLayer('weather-grid-circles');
+      if(state.map.getSource('weather-grid'))state.map.getSource('weather-grid').setData(data);
+      else state.map.addSource('weather-grid',{type:'geojson',data});
+      const stops=config.colors.map((color,i)=>[config.min+(config.max-config.min)*i/(config.colors.length-1),color]);
+      state.map.addLayer({id:'weather-grid-circles',type:'circle',source:'weather-grid',paint:{
+        'circle-radius':['interpolate',['linear'],['zoom'],1,7,5,13,8,17],
+        'circle-color':['interpolate',['linear'],['get','v'],...stops.flat()],
+        'circle-opacity':0.76,'circle-stroke-color':'#eaf5ff','circle-stroke-width':0.7
+      }});
+      setStatus('weather-status','GRID OK');
+      $('map-footnote').textContent=config.label+' · '+features.length+' model samples · '+config.min+' to '+config.max+config.unit+' colour scale · Open-Meteo model estimates, not station observations. Pan/zoom to refresh.';
+    }catch(error){
+      setStatus('weather-status','GRID ERROR');
+      $('map-footnote').textContent='Could not load '+config.label.toLowerCase()+' grid: '+error.message+'. Tap Refresh to retry or select a map point for a single-location sample.';
+    }
+  }
+  async function loadRainRadar(){
+    if(!state.map)return;
+    setStatus('radar-status','LOADING');
+    $('map-footnote').textContent='Loading latest available global radar mosaic from RainViewer…';
+    try{
+      const response=await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'});
+      if(!response.ok)throw new Error('Radar index returned HTTP '+response.status);
+      const manifest=await response.json();
+      const frames=manifest.radar?.past||[];
+      const frame=frames[frames.length-1];
+      if(!manifest.host||!frame?.path)throw new Error('No recent radar frame is available.');
+      state.radarFrame=frame;
+      const sourceId='rainfall-radar';
+      if(state.map.getLayer(sourceId))state.map.removeLayer(sourceId);
+      if(state.map.getSource(sourceId))state.map.removeSource(sourceId);
+      const tileUrl=manifest.host+frame.path+'/256/{z}/{x}/{y}/2/1_1.png';
+      state.map.addSource(sourceId,{type:'raster',tiles:[tileUrl],tileSize:256,minzoom:0,maxzoom:7,attribution:'Weather data © RainViewer'});
+      state.map.addLayer({id:sourceId,type:'raster',source:sourceId,paint:{'raster-opacity':0.78,'raster-fade-duration':150}});
+      setStatus('radar-status','OK');
+      const stamp=new Date(frame.time*1000).toISOString().replace('T',' ').slice(0,16)+' UTC';
+      $('map-footnote').textContent='RainViewer radar composite · frame '+stamp+' · Radar coverage varies by country; transparent areas mean no radar data, not necessarily no rain.';
+    }catch(error){
+      setStatus('radar-status','UNAVAILABLE');
+      $('map-footnote').textContent='Rain radar is temporarily unavailable: '+error.message+'. Try Refresh or use the point rainfall sample by selecting a map location.';
+    }
+  }
   function selectPoint(lat,lon){
     state.selected={lat,lon};const ll=lon.toFixed(3)+', '+lat.toFixed(3);
     $('coordinates').textContent='LAT '+lat.toFixed(3)+'° · LON '+lon.toFixed(3)+'°';
@@ -111,7 +195,7 @@
     }catch(e){setStatus('gdacs-status','ERROR');}
   }
   $('reset-view').addEventListener('click',()=>state.map?.flyTo({center:[15,12],zoom:2,duration:900}));
-  $('refresh-data').addEventListener('click',()=>{if(layerInfo[state.active].type==='gibs')addGibsLayer(state.active);if(state.selected)loadPointData(state.selected.lat,state.selected.lon);if(state.active==='cyclones')loadCyclones();});
+  $('refresh-data').addEventListener('click',()=>{if(layerInfo[state.active].type==='gibs')addGibsLayer(state.active);if(state.active==='rainfall')loadRainRadar();if(['wind','temperature','pressure'].includes(state.active))loadGridLayer(state.active);if(state.selected)loadPointData(state.selected.lat,state.selected.lon);if(state.active==='cyclones')loadCyclones();});
   $('imagery-date').max=day(1);$('imagery-date').value=state.gibsDate;
   $('imagery-date').addEventListener('change',e=>{if(e.target.value){state.gibsDate=e.target.value;if(layerInfo[state.active].type==='gibs')addGibsLayer(state.active);$('imagery-date-label').textContent='Selected date · '+state.gibsDate;}});
   $('timeline-range').addEventListener('input',e=>{const offset=7-Number(e.target.value);state.gibsDate=day(offset);$('imagery-date').value=state.gibsDate;$('imagery-date-label').textContent='Selected date · '+state.gibsDate;if(layerInfo[state.active].type==='gibs')addGibsLayer(state.active);});
