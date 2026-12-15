@@ -49,12 +49,12 @@
     const focusMap={wind:'metric-wind',temperature:'metric-temp',pressure:'metric-pressure',ocean:'metric-sea'};
     if(focusMap[key])$(focusMap[key]).closest('.metric,.ocean-row')?.classList.add('focused');
     document.querySelectorAll('.layer').forEach(b=>{const active=b.dataset.layer===key;b.classList.toggle('active',active);const s=b.querySelector('.layer-state');if(s)s.textContent=active?(info.type==='info'?'INFO':'ON'):'OFF';});
-    if(key!=='rainfall'&&state.map?.getLayer('rainfall-radar'))state.map.setLayoutProperty('rainfall-radar','visibility','none');
+    if(key!=='rainfall'){stopRadarPlayback();if(state.map?.getLayer('rainfall-radar'))state.map.setLayoutProperty('rainfall-radar','visibility','none');}
     if(key!=='wind'&&state.map?.getLayer('weather-grid-raster'))state.map.setLayoutProperty('weather-grid-raster','visibility','none');
     if(!['wind','temperature','pressure'].includes(key)){stopWindParticles();if(state.map?.getLayer('weather-grid-raster'))state.map.setLayoutProperty('weather-grid-raster','visibility','none');}
-    if(key==='rainfall'){stopWindParticles();loadRainRadar();return;}
+    if(key==='rainfall'){stopWindParticles();$('imagery-date').style.display='none';loadRainRadar();return;}
     if(info.type==='grid'){loadGridLayer(key);return;}
-    if(info.type==='gibs'){stopWindParticles();addGibsLayer(key);return;}
+    if(info.type==='gibs'){stopWindParticles();$('imagery-date').style.display='';$('timeline-top').querySelector('b').textContent='Satellite imagery date';$('timeline-range').oninput=e=>{const offset=7-Number(e.target.value);state.gibsDate=day(offset);$('imagery-date').value=state.gibsDate;$('imagery-date-label').textContent='Selected date · '+state.gibsDate;addGibsLayer(state.active);};addGibsLayer(key);return;}
     if(state.map?.getLayer('gibs-overlay'))state.map.setLayoutProperty('gibs-overlay','visibility','none');
     if(info.type==='feed'){stopWindParticles();loadCyclones();$('map-footnote').textContent='GDACS event feed. Event availability and update intervals are controlled by the source.';return;}
     if(info.type==='point'||info.type==='marine'){if(state.selected)loadPointData(state.selected.lat,state.selected.lon);else $('map-footnote').textContent='Tap or click anywhere on the map to load '+info.title.toLowerCase()+'. The selected layer value will be highlighted in the inspector.';return;}
@@ -152,30 +152,45 @@
       $('map-footnote').textContent='Could not build the '+config.label+' field: '+error.message+'. No synthetic data is displayed.';
     }
   }
+  function stopRadarPlayback(){if(state.radarTimer){clearInterval(state.radarTimer);state.radarTimer=0;}const b=$('radar-play');if(b)b.textContent='▶ Play';}
+  function showRadarFrame(index){
+    if(!state.map||!state.radarFrames.length)return;
+    state.radarIndex=Math.max(0,Math.min(state.radarFrames.length-1,index));
+    const frame=state.radarFrames[state.radarIndex],id='rainfall-radar';
+    if(state.map.getLayer(id))state.map.removeLayer(id);
+    if(state.map.getSource(id))state.map.removeSource(id);
+    const tileUrl=state.radarHost+frame.path+'/256/{z}/{x}/{y}/2/1_1.png';
+    state.map.addSource(id,{type:'raster',tiles:[tileUrl],tileSize:256,minzoom:0,maxzoom:7,attribution:'Weather data © RainViewer'});
+    state.map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':.84,'raster-fade-duration':80}});
+    const slider=$('timeline-range');if(slider){slider.max=String(state.radarFrames.length-1);slider.value=String(state.radarIndex);}
+    const stamp=new Date(frame.time*1000).toISOString().replace('T',' ').slice(0,16)+' UTC';
+    $('imagery-date-label').textContent='Radar frame generated · '+stamp;
+    $('map-footnote').textContent='RainViewer past radar composite · '+stamp+'. Frames are historical observations; transparent areas indicate missing radar coverage, not necessarily no rain.';
+  }
   async function loadRainRadar(){
     if(!state.map)return;
-    setStatus('radar-status','LOADING');
-    $('map-footnote').textContent='Loading latest available global radar mosaic from RainViewer…';
+    stopRadarPlayback();setStatus('radar-status','LOADING');
+    $('map-footnote').textContent='Loading available historical radar frames…';
     try{
       const response=await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'});
       if(!response.ok)throw new Error('Radar index returned HTTP '+response.status);
-      const manifest=await response.json();
-      const frames=manifest.radar?.past||[];
-      const frame=frames[frames.length-1];
-      if(!manifest.host||!frame?.path)throw new Error('No recent radar frame is available.');
-      state.radarFrame=frame;
-      const sourceId='rainfall-radar';
-      if(state.map.getLayer(sourceId))state.map.removeLayer(sourceId);
-      if(state.map.getSource(sourceId))state.map.removeSource(sourceId);
-      const tileUrl=manifest.host+frame.path+'/256/{z}/{x}/{y}/2/1_1.png';
-      state.map.addSource(sourceId,{type:'raster',tiles:[tileUrl],tileSize:256,minzoom:0,maxzoom:7,attribution:'Weather data © RainViewer'});
-      state.map.addLayer({id:sourceId,type:'raster',source:sourceId,paint:{'raster-opacity':0.78,'raster-fade-duration':150}});
-      setStatus('radar-status','OK');
-      const stamp=new Date(frame.time*1000).toISOString().replace('T',' ').slice(0,16)+' UTC';
-      $('map-footnote').textContent='RainViewer radar composite · frame '+stamp+' · Radar coverage varies by country; transparent areas mean no radar data, not necessarily no rain.';
+      const manifest=await response.json(),frames=manifest.radar?.past||[];
+      if(!manifest.host||!frames.length)throw new Error('No recent radar frames are available.');
+      state.radarHost=manifest.host;state.radarFrames=frames;state.radarIndex=frames.length-1;
+      showRadarFrame(state.radarIndex);setStatus('radar-status','PAST FRAMES OK');
+      $('timeline-top').querySelector('b').textContent='Radar timeline';
+      $('timeline-range').min='0';$('timeline-range').max=String(frames.length-1);$('timeline-range').value=String(state.radarIndex);
+      $('timeline-range').oninput=e=>{stopRadarPlayback();showRadarFrame(Number(e.target.value));};
+      $('imagery-date').style.display='none';
+      if($('radar-play'))$('radar-play').onclick=()=>{
+        if(state.radarTimer){stopRadarPlayback();return;}
+        if(state.radarIndex>=frames.length-1)showRadarFrame(0);
+        $('radar-play').textContent='Ⅱ Pause';
+        state.radarTimer=setInterval(()=>{if(state.radarIndex>=frames.length-1){stopRadarPlayback();return;}showRadarFrame(state.radarIndex+1);},650);
+      };
     }catch(error){
       setStatus('radar-status','UNAVAILABLE');
-      $('map-footnote').textContent='Rain radar is temporarily unavailable: '+error.message+'. Try Refresh or use the point rainfall sample by selecting a map location.';
+      $('map-footnote').textContent='Radar frames unavailable: '+error.message+'. No radar overlay is shown.';
     }
   }
   function selectPoint(lat,lon){
