@@ -60,10 +60,25 @@
     setTimelineLabel('Himawari-9 · 10-minute imagery',stamp);
     $('map-footnote').textContent=info.title+' · scene '+stamp+' · JMA/NOAA Open Data, tiles by ExpTech. Satellite observation, not a forecast.';
   }
+  function addNasaSatelliteFallback(key){
+    const fallback={
+      visible:{id:'MODIS_Terra_CorrectedReflectance_TrueColor',format:'jpg'},
+      infrared:{id:'MODIS_Terra_Brightness_Temp_Band31_Day',format:'png'},
+      'water-vapor':{id:'MODIS_Terra_Water_Vapor_5km_Day',format:'png'}
+    }[key];
+    if(!fallback)return false;
+    removeWeatherRaster('exptech-satellite');
+    const date=day(1),url='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'+fallback.id+'/default/'+date+'/GoogleMapsCompatible_Level9/{z}/{y}/{x}.'+fallback.format;
+    state.map.addSource('nasa-satellite-fallback',{type:'raster',tiles:[url],tileSize:256,minzoom:0,maxzoom:9,attribution:'NASA GIBS / NASA EOSDIS'});
+    state.map.addLayer({id:'nasa-satellite-fallback',type:'raster',source:'nasa-satellite-fallback',paint:{'raster-opacity':.78}});
+    setStatus('gibs-status','NASA DAILY FALLBACK');
+    $('map-footnote').textContent='Himawari-9 service unavailable. Showing NASA MODIS daily imagery instead · '+date+' · this is not live geostationary imagery.';
+    return true;
+  }
   async function loadExpTechSatellite(key){
     const info=layerInfo[key];if(!state.map||!info?.channel)return;
     stopRadarPlayback();$('imagery-date').style.display='none';$('wind-model-select').style.display='none';
-    setStatus('gibs-status','LOADING');
+    removeWeatherRaster('nasa-satellite-fallback');setStatus('gibs-status','LOADING');
     $('map-footnote').textContent='Loading latest Himawari-9 satellite scenes…';
     try{
       const list=await fetchExpTech('/api/v2/tiles/satellite/'+info.channel+'/list');
@@ -79,8 +94,7 @@
         state.radarTimer=setInterval(()=>{if(state.satelliteIndex>=frames.length-1){stopRadarPlayback();return;}showSatelliteFrame(state.satelliteIndex+1);},650);
       };
     }catch(error){
-      setStatus('gibs-status','UNAVAILABLE');
-      $('map-footnote').textContent='Himawari-9 tile service unavailable: '+error.message+'. NASA daily imagery remains documented as a separate fallback source; no fake live imagery is displayed.';
+      if(!addNasaSatelliteFallback(key)){setStatus('gibs-status','UNAVAILABLE');$('map-footnote').textContent='Himawari-9 tile service unavailable: '+error.message+'. No live satellite image is available for this layer.';}
     }
   }
   async function loadExpTechWind(model='gfs'){
@@ -129,7 +143,7 @@
     document.querySelectorAll('.layer').forEach(b=>{const active=b.dataset.layer===key;b.classList.toggle('active',active);const s=b.querySelector('.layer-state');if(s)s.textContent=active?(info.type==='info'?'INFO':'ON'):'OFF';});
     if(key!=='rainfall'){stopRadarPlayback();if(state.map?.getLayer('rainfall-radar'))state.map.setLayoutProperty('rainfall-radar','visibility','none');}
     if(key!=='wind'&&state.map?.getLayer('weather-grid-raster'))state.map.setLayoutProperty('weather-grid-raster','visibility','none');
-    if(key!=='wind')removeWeatherRaster('exptech-wind');if(!['visible','infrared','water-vapor','cloud-top'].includes(key))removeWeatherRaster('exptech-satellite');
+    if(key!=='wind')removeWeatherRaster('exptech-wind');if(!['visible','infrared','water-vapor','cloud-top'].includes(key)){removeWeatherRaster('exptech-satellite');removeWeatherRaster('nasa-satellite-fallback');}
     if(!['wind','temperature','pressure'].includes(key)){stopWindParticles();if(state.map?.getLayer('weather-grid-raster'))state.map.setLayoutProperty('weather-grid-raster','visibility','none');}
     if(key==='rainfall'){stopWindParticles();$('imagery-date').style.display='none';$('wind-model-select').style.display='none';loadRainRadar();return;}
     if(info.type==='windtiles'){loadExpTechWind($('wind-model-select').value||'gfs');return;}
