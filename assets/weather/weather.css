@@ -2,3 +2,6 @@
 .metric.focused,.ocean-row.focused{outline:1px solid rgba(101,185,255,.7);background:rgba(65,153,226,.16);border-radius:7px;box-shadow:0 0 16px rgba(65,153,226,.12)}
 
 .wind-particle-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;display:block}.maplibregl-ctrl-top-right{z-index:4}
+
+/* Layer pages share one persistent MapLibre instance; hash routes switch the active map layer. */
+.layer-page-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;border-bottom:1px solid var(--line);background:linear-gradient(110deg,rgba(30,75,112,.22),rgba(7,17,30,.2))}.layer-page-head h2{font-size:19px;letter-spacing:-.4px;margin:5px 0 4px}.layer-page-head p{font-size:10px;line-height:1.6;color:var(--muted);margin:0;max-width:620px}.page-route{font:9px 'DM Mono',monospace;color:#83caff;white-space:nowrap;border:1px solid var(--line);padding:7px 9px;border-radius:7px;background:rgba(9,24,40,.7)}.layer{cursor:pointer}.layer:focus-visible{outline:2px solid var(--blue);outline-offset:2px}@media(max-width:760px){.layer-page-head{padding:12px;align-items:flex-start;flex-direction:column;gap:8px}.layer-page-head h2{font-size:17px}.page-route{font-size:8px}}
