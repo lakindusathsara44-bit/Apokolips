@@ -75,7 +75,8 @@ footer{border-top:1px solid var(--line);padding:22px 12px;text-align:center;colo
  const salt=new TextEncoder().encode('HUT-static-demo-2026');
  const expected='bLfP1I3Q+2KM0FnApjTtSidLR2LGCMGJFyOJI9EIQbM=';
  let items=loadItems(),active=-1,failures=0,lockUntil=0;
- function loadItems(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x.filter(v=>v&&typeof v.url==='string'&&allowed[v.provider]):[]}catch{return[]}}
+ const starterItems=[{provider:'pornhub',url:'https://www.pornhub.com/embed/6b1abf3a0e3ae',title:'Kylei Palvin · Video 01'}];
+ function loadItems(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');const saved=Array.isArray(x)?x.filter(v=>v&&typeof v.url==='string'&&allowed[v.provider]):[];for(const item of starterItems){if(!saved.some(v=>v.url===item.url))saved.unshift(item)}return saved}catch{return starterItems.slice()}}
  function saveItems(){localStorage.setItem(KEY,JSON.stringify(items))}
  function digest(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
  async function checkCode(value){
@@ -99,7 +100,7 @@ footer{border-top:1px solid var(--line);padding:22px 12px;text-align:center;colo
   frame.allowFullscreen=true;
   frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups allow-forms');
   $('player').replaceChildren(frame);
-  $('nowPlaying').textContent=item.provider.toUpperCase()+' · Embedded preview '+(index+1)+' / '+items.length;
+  $('nowPlaying').textContent=(item.title||item.provider.toUpperCase())+' · '+(index+1)+' / '+items.length;
   renderList();
  }
  function renderList(){
@@ -107,7 +108,7 @@ footer{border-top:1px solid var(--line);padding:22px 12px;text-align:center;colo
   if(!items.length){const p=document.createElement('p');p.className='sub';p.textContent='No embed URLs saved yet. Add an official embed URL above.';list.append(p);return}
   items.forEach((item,i)=>{
    const row=document.createElement('div');row.className='item';
-   const label=document.createElement('span');label.textContent=item.provider.toUpperCase()+' · '+item.url;
+   const label=document.createElement('span');label.textContent=(item.title||item.provider.toUpperCase())+' · '+item.provider.toUpperCase();
    const playBtn=document.createElement('button');playBtn.className='btn';playBtn.textContent='Preview';playBtn.onclick=()=>play(item,i);
    const del=document.createElement('button');del.className='btn';del.textContent='Remove';del.onclick=()=>{items.splice(i,1);if(active===i){active=-1;$('player').innerHTML='<div class="placeholder"><strong>HUT PLAYER STANDBY</strong><span>Select another saved preview.</span></div>';$('nowPlaying').textContent='No video selected'}saveItems();renderList()};
    row.append(label,playBtn,del);list.append(row);
