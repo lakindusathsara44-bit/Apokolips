@@ -2,7 +2,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const day = (offset=1) => { const d=new Date(); d.setUTCDate(d.getUTCDate()-offset); return d.toISOString().slice(0,10); };
-  const state = { map:null, active:'visible', marker:null, stormMarkers:[], selected:null, lastWeather:null, gibsDate:day(1), radarFrame:null };
+  const state = { map:null, active:'visible', marker:null, stormMarkers:[], selected:null, lastWeather:null, gibsDate:day(1), radarFrame:null, radarFrames:[], radarIndex:0, radarTimer:0 };
   const layerInfo = {
     visible:{label:'SATELLITE VISIBLE',type:'gibs',id:'MODIS_Terra_CorrectedReflectance_TrueColor',format:'jpg',title:'NASA MODIS true colour'},
     infrared:{label:'INFRARED',type:'gibs',id:'MODIS_Terra_Brightness_Temp_Band31_Day',format:'png',title:'MODIS thermal brightness temperature'},
@@ -50,66 +50,106 @@
     if(focusMap[key])$(focusMap[key]).closest('.metric,.ocean-row')?.classList.add('focused');
     document.querySelectorAll('.layer').forEach(b=>{const active=b.dataset.layer===key;b.classList.toggle('active',active);const s=b.querySelector('.layer-state');if(s)s.textContent=active?(info.type==='info'?'INFO':'ON'):'OFF';});
     if(key!=='rainfall'&&state.map?.getLayer('rainfall-radar'))state.map.setLayoutProperty('rainfall-radar','visibility','none');
-    if(!['wind','temperature','pressure'].includes(key)&&state.map?.getLayer('weather-grid-circles'))state.map.setLayoutProperty('weather-grid-circles','visibility','none');
-    if(key==='rainfall'){loadRainRadar();return;}
+    if(key!=='wind'&&state.map?.getLayer('weather-grid-raster'))state.map.setLayoutProperty('weather-grid-raster','visibility','none');
+    if(!['wind','temperature','pressure'].includes(key)){stopWindParticles();if(state.map?.getLayer('weather-grid-raster'))state.map.setLayoutProperty('weather-grid-raster','visibility','none');}
+    if(key==='rainfall'){stopWindParticles();loadRainRadar();return;}
     if(info.type==='grid'){loadGridLayer(key);return;}
-    if(info.type==='gibs'){addGibsLayer(key);return;}
+    if(info.type==='gibs'){stopWindParticles();addGibsLayer(key);return;}
     if(state.map?.getLayer('gibs-overlay'))state.map.setLayoutProperty('gibs-overlay','visibility','none');
-    if(info.type==='feed'){loadCyclones();$('map-footnote').textContent='GDACS event feed. Event availability and update intervals are controlled by the source.';return;}
+    if(info.type==='feed'){stopWindParticles();loadCyclones();$('map-footnote').textContent='GDACS event feed. Event availability and update intervals are controlled by the source.';return;}
     if(info.type==='point'||info.type==='marine'){if(state.selected)loadPointData(state.selected.lat,state.selected.lon);else $('map-footnote').textContent='Tap or click anywhere on the map to load '+info.title.toLowerCase()+'. The selected layer value will be highlighted in the inspector.';return;}
-    if(key==='alerts'){$('map-footnote').textContent='Global hazard bulletins are linked through GDACS. National weather warnings are not yet aggregated in this page; confirm with your official meteorological authority.';return;}
-    if(key==='lightning'){$('map-footnote').textContent='Lightning observations are regional: GOES GLM covers the Americas and MTG LI covers Europe/Africa. No single free feed provides uniform real-time global coverage.';return;}
-    if(key==='cloud-motion'){$('map-footnote').textContent='Cloud-motion vectors require sequential satellite images and optical-flow processing. This layer is identified but not presented as live until that processing service is deployed.';}
+    if(key==='alerts'){stopWindParticles();$('map-footnote').textContent='Global hazard bulletins are linked through GDACS. National weather warnings are not yet aggregated in this page; confirm with your official meteorological authority.';return;}
+    if(key==='lightning'){stopWindParticles();$('map-footnote').textContent='Lightning observations are regional: GOES GLM covers the Americas and MTG LI covers Europe/Africa. No single free feed provides uniform real-time global coverage.';return;}
+    if(key==='cloud-motion'){stopWindParticles();$('map-footnote').textContent='Cloud-motion vectors require sequential satellite images and optical-flow processing. This layer is identified but not presented as live until that processing service is deployed.';}
   }
   document.querySelectorAll('.layer').forEach(b=>b.addEventListener('click',()=>setActive(b.dataset.layer)));
+  let fieldCanvas=null, fieldParticles=[], fieldAnimation=0, fieldGrid=[];
+  function stopWindParticles(){
+    if(fieldAnimation)cancelAnimationFrame(fieldAnimation);
+    fieldAnimation=0;fieldParticles=[];
+    if(fieldCanvas){fieldCanvas.remove();fieldCanvas=null;}
+  }
+  function startWindParticles(){
+    stopWindParticles();
+    if(!state.map||!fieldGrid.length)return;
+    const host=state.map.getCanvasContainer();
+    fieldCanvas=document.createElement('canvas');
+    fieldCanvas.className='wind-particle-canvas';
+    fieldCanvas.setAttribute('aria-hidden','true');
+    host.appendChild(fieldCanvas);
+    const ctx=fieldCanvas.getContext('2d');
+    const resize=()=>{const r=host.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);fieldCanvas.width=Math.round(r.width*d);fieldCanvas.height=Math.round(r.height*d);fieldCanvas.style.width=r.width+'px';fieldCanvas.style.height=r.height+'px';ctx.setTransform(d,0,0,d,0,0);fieldParticles=Array.from({length:Math.min(520,Math.round(r.width*r.height/1500))},()=>({x:Math.random()*r.width,y:Math.random()*r.height,age:Math.random()*90}));};
+    resize();
+    const nearest=(lng,lat)=>{let best=null,dist=Infinity;for(const p of fieldGrid){const d=(p.lon-lng)**2*Math.cos(lat*Math.PI/180)**2+(p.lat-lat)**2;if(d<dist){dist=d;best=p;}}return best;};
+    const draw=()=>{
+      if(!fieldCanvas||state.active!=='wind')return;
+      const w=fieldCanvas.clientWidth,h=fieldCanvas.clientHeight;
+      ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,.90)';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';
+      for(const p of fieldParticles){
+        const ll=state.map.unproject([p.x,p.y]),v=nearest(ll.lng,ll.lat);
+        if(!v||!Number.isFinite(v.direction)||!Number.isFinite(v.value)){p.age=100;}
+        else{
+          const angle=(v.direction+180)*Math.PI/180,velocity=Math.max(0.7,Math.min(3.2,v.value/22));
+          ctx.beginPath();ctx.moveTo(p.x,p.y);p.x+=Math.sin(angle)*velocity;p.y-=Math.cos(angle)*velocity;ctx.lineTo(p.x,p.y);
+          ctx.strokeStyle='rgba(235,249,255,.62)';ctx.lineWidth=1.15;ctx.stroke();p.age++;
+        }
+        if(p.age>95||p.x<0||p.x>w||p.y<0||p.y>h){p.x=Math.random()*w;p.y=Math.random()*h;p.age=0;}
+      }
+      fieldAnimation=requestAnimationFrame(draw);
+    };
+    state.map.on('resize',resize);
+    fieldCanvas._resize=resize;
+    draw();
+  }
   async function loadGridLayer(key){
     if(!state.map)return;
     const config={
-      wind:{variable:'wind_speed_10m',label:'Wind speed',unit:' km/h',min:0,max:80,colors:['#d9f7ff','#65b9ff','#3867d6','#7d42a6','#e24c72']},
-      temperature:{variable:'temperature_2m',label:'Air temperature',unit:' °C',min:-20,max:40,colors:['#5269d9','#52b8e8','#71d6a2','#f1d66b','#e56b45']},
+      wind:{variable:'wind_speed_10m,wind_direction_10m',label:'10 m wind',unit:' km/h',min:0,max:80,colors:['#d9f7ff','#65b9ff','#3867d6','#7d42a6','#e24c72']},
+      temperature:{variable:'temperature_2m',label:'2 m air temperature',unit:' °C',min:-20,max:40,colors:['#5269d9','#52b8e8','#71d6a2','#f1d66b','#e56b45']},
       pressure:{variable:'pressure_msl',label:'Mean sea-level pressure',unit:' hPa',min:960,max:1040,colors:['#6550a6','#4f9bd6','#68c6a4','#e5ce65','#d66b54']}
     }[key];
     if(!config)return;
+    stopWindParticles();
     setStatus('weather-status','GRID LOADING');
-    $('map-footnote').textContent='Sampling Open-Meteo '+config.label.toLowerCase()+' model values across the visible map…';
+    $('map-footnote').textContent='Loading a model grid for the visible map. The smooth field is interpolated between forecast-model grid samples, not station observations.';
     try{
       const b=state.map.getBounds(),z=state.map.getZoom();
-      let step=z<2?22:z<3?14:z<4?9:6;
-      const west=Math.max(-180,b.getWest()),east=Math.min(180,b.getEast());
-      const south=Math.max(-80,b.getSouth()),north=Math.min(80,b.getNorth());
-      const points=[];
-      for(let lat=Math.ceil(south/step)*step;lat<=north;lat+=step){
-        for(let lon=Math.ceil(west/step)*step;lon<=east;lon+=step){
-          points.push({lat,lon});
-          if(points.length>=90)break;
-        }
-        if(points.length>=90)break;
+      const west=Math.max(-179,b.getWest()),east=Math.min(179,b.getEast());
+      const south=Math.max(-75,b.getSouth()),north=Math.min(75,b.getNorth());
+      const cols=10,rows=9,points=[];
+      for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+        points.push({lat:south+(north-south)*y/(rows-1),lon:west+(east-west)*x/(cols-1)});
       }
-      if(!points.length)throw new Error('No model sample points in this map view.');
-      const latitudes=points.map(p=>p.lat).join(',');
-      const longitudes=points.map(p=>p.lon).join(',');
-      const url='https://api.open-meteo.com/v1/forecast?latitude='+latitudes+'&longitude='+longitudes+'&current='+config.variable+'&wind_speed_unit=kmh&timezone=UTC';
-      const response=await fetch(url,{cache:'no-store'});
-      if(!response.ok)throw new Error('Model service returned HTTP '+response.status);
-      const result=await response.json();
-      const rows=Array.isArray(result)?result:[result];
-      const features=rows.map((row,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[points[i].lon,points[i].lat]},properties:{v:Number(row.current?.[config.variable])}}))
-        .filter(f=>Number.isFinite(f.properties.v));
-      const data={type:'FeatureCollection',features};
-      if(state.map.getLayer('weather-grid-circles'))state.map.removeLayer('weather-grid-circles');
-      if(state.map.getSource('weather-grid'))state.map.getSource('weather-grid').setData(data);
-      else state.map.addSource('weather-grid',{type:'geojson',data});
-      const stops=config.colors.map((color,i)=>[config.min+(config.max-config.min)*i/(config.colors.length-1),color]);
-      state.map.addLayer({id:'weather-grid-circles',type:'circle',source:'weather-grid',paint:{
-        'circle-radius':['interpolate',['linear'],['zoom'],1,7,5,13,8,17],
-        'circle-color':['interpolate',['linear'],['get','v'],...stops.flat()],
-        'circle-opacity':0.76,'circle-stroke-color':'#eaf5ff','circle-stroke-width':0.7
-      }});
-      setStatus('weather-status','GRID OK');
-      $('map-footnote').textContent=config.label+' · '+features.length+' model samples · '+config.min+' to '+config.max+config.unit+' colour scale · Open-Meteo model estimates, not station observations. Pan/zoom to refresh.';
+      const q=new URLSearchParams({latitude:points.map(p=>p.lat.toFixed(3)).join(','),longitude:points.map(p=>p.lon.toFixed(3)).join(','),current:config.variable,wind_speed_unit:'kmh',timezone:'UTC',forecast_days:'1'});
+      const response=await fetch('https://api.open-meteo.com/v1/forecast?'+q.toString(),{cache:'no-store'});
+      if(!response.ok)throw new Error('Open-Meteo returned HTTP '+response.status);
+      const raw=await response.json(),rowsData=Array.isArray(raw)?raw:[raw];
+      if(rowsData.length!==points.length)throw new Error('Incomplete model grid response.');
+      const samples=rowsData.map((r,i)=>({lat:points[i].lat,lon:points[i].lon,value:Number(r.current?.[config.variable.split(',')[0]]),direction:Number(r.current?.wind_direction_10m)})).filter(p=>Number.isFinite(p.value));
+      if(samples.length<Math.floor(points.length*.8))throw new Error('Too many missing model grid values.');
+      fieldGrid=samples;
+      const canvas=document.createElement('canvas'),w=512,h=512;canvas.width=w;canvas.height=h;
+      const cx=canvas.getContext('2d'),img=cx.createImageData(w,h);
+      const rgba=config.colors.map(hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]);
+      for(let py=0;py<h;py++)for(let px=0;px<w;px++){
+        const lon=west+(east-west)*px/(w-1),lat=north-(north-south)*py/(h-1);
+        let near=samples.map(p=>({p,d:(p.lon-lon)**2*Math.cos(lat*Math.PI/180)**2+(p.lat-lat)**2})).sort((a,b)=>a.d-b.d).slice(0,4);
+        let total=0,value=0;for(const n of near){const wt=1/Math.max(n.d,.00001);total+=wt;value+=n.p.value*wt;}value/=total;
+        const t=Math.max(0,Math.min(1,(value-config.min)/(config.max-config.min)))*(rgba.length-1),idx=Math.min(rgba.length-2,Math.floor(t)),f=t-idx;
+        const off=(py*w+px)*4;img.data[off]=rgba[idx][0]*(1-f)+rgba[idx+1][0]*f;img.data[off+1]=rgba[idx][1]*(1-f)+rgba[idx+1][1]*f;img.data[off+2]=rgba[idx][2]*(1-f)+rgba[idx+1][2]*f;img.data[off+3]=Math.round(150*Math.min(1,Math.max(.12,Math.min(1,near[0].d*120+0.35))));
+      }
+      cx.putImageData(img,0,0);
+      if(state.map.getLayer('weather-grid-raster'))state.map.removeLayer('weather-grid-raster');
+      if(state.map.getSource('weather-grid-raster'))state.map.removeSource('weather-grid-raster');
+      state.map.addSource('weather-grid-raster',{type:'image',url:canvas.toDataURL('image/png'),coordinates:[[west,north],[east,north],[east,south],[west,south]]});
+      state.map.addLayer({id:'weather-grid-raster',type:'raster',source:'weather-grid-raster',paint:{'raster-opacity':.82,'raster-resampling':'linear','raster-fade-duration':250}});
+      setStatus('weather-status','MODEL GRID OK');
+      const times=rowsData[0]?.current?.time||'time unavailable';
+      $('map-footnote').textContent=config.label+' · interpolated from '+samples.length+' Open-Meteo model samples · valid '+times+' UTC · colour scale '+config.min+' to '+config.max+config.unit+'. Model analysis, not direct observation.';
+      if(key==='wind')startWindParticles();
     }catch(error){
       setStatus('weather-status','GRID ERROR');
-      $('map-footnote').textContent='Could not load '+config.label.toLowerCase()+' grid: '+error.message+'. Tap Refresh to retry or select a map point for a single-location sample.';
+      $('map-footnote').textContent='Could not build the '+config.label+' field: '+error.message+'. No synthetic data is displayed.';
     }
   }
   async function loadRainRadar(){
