@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="./assets/weather/weather.css?v=3">
+  <link rel="stylesheet" href="./assets/weather/weather.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -59,6 +59,7 @@
       </aside>
 
       <section class="map-column">
+        <div class="layer-page-head"><div><span class="eyebrow">WEATHER LAYER PAGE</span><h2 id="layer-page-title">Satellite Visible</h2><p id="layer-page-description">Global daily satellite imagery with higher-frequency regional Himawari-9 scenes.</p></div><span class="page-route" id="layer-page-route">/weather/#visible</span></div>
         <div class="map-toolbar">
           <div class="map-label"><span class="live-dot"></span><b>GLOBAL MAP</b><span id="active-layer-label">SATELLITE VISIBLE</span></div>
           <div class="toolbar-actions"><button id="locate" class="tool-button">◎ <span>My location</span></button><button id="fullscreen" class="tool-button">⛶ <span>Full screen</span></button></div>
@@ -98,6 +99,6 @@
   </main>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="./assets/weather/weather.js?v=4"></script>
+  <script src="./assets/weather/weather.js?v=5"></script>
 </body>
 </html>
