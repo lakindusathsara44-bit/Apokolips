@@ -24,7 +24,7 @@
   function initMap(){
     if(!window.maplibregl){$('map-loading').innerHTML='<b>Map library could not load</b><small>Check your connection and reload this page.</small>';return;}
     const style={version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors'}},layers:[{id:'osm-base',type:'raster',source:'osm',minzoom:0,maxzoom:19}]};
-    state.map=new maplibregl.Map({container:'weather-map',style,center:[15,12],zoom:2,minZoom:1,maxZoom:9,renderWorldCopies:true,attributionControl:false});
+    state.map=new maplibregl.Map({container:'weather-map',style,center:[82,10],zoom:3,minZoom:1,maxZoom:9,renderWorldCopies:true,attributionControl:false});
     state.map.addControl(new maplibregl.NavigationControl({showCompass:true}), 'top-right');
     state.map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
     state.map.on('load',()=>{ $('map-loading').classList.add('hidden'); loadExpTechSatellite('visible'); updateZoom(); });
