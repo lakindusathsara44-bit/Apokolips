@@ -27,13 +27,22 @@
     state.map=new maplibregl.Map({container:'weather-map',style,center:[82,10],zoom:3,minZoom:1,maxZoom:9,renderWorldCopies:true,attributionControl:false});
     state.map.addControl(new maplibregl.NavigationControl({showCompass:true}), 'top-right');
     state.map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
-    state.map.on('load',()=>{ $('map-loading').classList.add('hidden'); loadExpTechSatellite('visible'); updateZoom(); });
+    state.map.on('load',()=>{ $('map-loading').classList.add('hidden'); addGlobalSatelliteBase(); loadExpTechSatellite('visible'); updateZoom(); });
     state.map.on('zoom',updateZoom);
     state.map.on('moveend',()=>{if(['temperature','pressure'].includes(state.active))loadGridLayer(state.active);});
     state.map.on('click',e=>selectPoint(e.lngLat.lat,e.lngLat.lng));
     state.map.on('error',e=>{if(e?.sourceId==='exptech-satellite')setStatus('gibs-status','TILE ERROR');if(e?.sourceId==='exptech-wind')setStatus('wind-tile-status','TILE ERROR');if(e?.sourceId==='gibs-overlay')setStatus('gibs-status','CHECK FEED');if(e?.sourceId==='rainfall-radar')setStatus('radar-status','CHECK FEED');});
   }
   function updateZoom(){if(state.map)$('zoom-readout').textContent='ZOOM '+state.map.getZoom().toFixed(1);}
+  // Global daily satellite context beneath the higher-frequency regional Himawari scene.
+  function addGlobalSatelliteBase(){
+    if(!state.map||state.map.getSource('nasa-global-satellite'))return;
+    const date=day(1);
+    const url='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/'+date+'/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg';
+    state.map.addSource('nasa-global-satellite',{type:'raster',tiles:[url],tileSize:256,minzoom:0,maxzoom:9,attribution:'NASA VIIRS SNPP · NASA GIBS'});
+    state.map.addLayer({id:'nasa-global-satellite',type:'raster',source:'nasa-global-satellite',paint:{'raster-opacity':1,'raster-fade-duration':200}});
+    setStatus('gibs-status','GLOBAL DAILY + HIMAWARI');
+  }
   function decodeDeltaTimes(list){const out=[];for(let i=0;i<(list||[]).length;i++)out.push(i===0?list[i]:out[i-1]+list[i]);return out;}
   async function fetchExpTech(path){
     const nodes=[
@@ -51,6 +60,7 @@
     state.satelliteIndex=Math.max(0,Math.min(state.satelliteFrames.length-1,index));
     const frame=state.satelliteFrames[state.satelliteIndex],info=layerInfo[state.active];
     removeWeatherRaster('exptech-satellite');
+    if(state.map.getLayer('nasa-global-satellite'))state.map.setLayoutProperty('nasa-global-satellite','visibility',state.active==='visible'?'visible':'none');
     const style=info.style||'normal',url=state.exptechStatic+'/api/v2/tiles/satellite/'+info.channel+'/'+style+'/'+frame+'/{z}/{x}/{y}.webp';
     state.map.addSource('exptech-satellite',{type:'raster',tiles:[url],tileSize:256,minzoom:0,maxzoom:11,attribution:'JMA Himawari-9 via NOAA Open Data · ExpTech Studio'});
     state.map.addLayer({id:'exptech-satellite',type:'raster',source:'exptech-satellite',paint:{'raster-opacity':.88,'raster-fade-duration':150}});
