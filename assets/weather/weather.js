@@ -48,11 +48,11 @@
     document.querySelectorAll('.metric').forEach(el=>el.classList.remove('focused'));
     const focusMap={wind:'metric-wind',temperature:'metric-temp',pressure:'metric-pressure',ocean:'metric-sea'};
     if(focusMap[key])$(focusMap[key]).closest('.metric,.ocean-row')?.classList.add('focused');
+    document.querySelectorAll('.layer').forEach(b=>{const active=b.dataset.layer===key;b.classList.toggle('active',active);const s=b.querySelector('.layer-state');if(s)s.textContent=active?(info.type==='info'?'INFO':'ON'):'OFF';});
+    if(key!=='rainfall'&&state.map?.getLayer('rainfall-radar'))state.map.setLayoutProperty('rainfall-radar','visibility','none');
+    if(!['wind','temperature','pressure'].includes(key)&&state.map?.getLayer('weather-grid-circles'))state.map.setLayoutProperty('weather-grid-circles','visibility','none');
     if(key==='rainfall'){loadRainRadar();return;}
     if(info.type==='grid'){loadGridLayer(key);return;}
-    if(state.map?.getLayer('weather-grid-circles'))state.map.setLayoutProperty('weather-grid-circles','visibility','none');
-    if(state.map?.getLayer('rainfall-radar'))state.map.setLayoutProperty('rainfall-radar','visibility','none');
-    document.querySelectorAll('.layer').forEach(b=>{const active=b.dataset.layer===key;b.classList.toggle('active',active);const s=b.querySelector('.layer-state');if(s)s.textContent=active?(info.type==='info'?'INFO':'ON'):'OFF';});
     if(info.type==='gibs'){addGibsLayer(key);return;}
     if(state.map?.getLayer('gibs-overlay'))state.map.setLayoutProperty('gibs-overlay','visibility','none');
     if(info.type==='feed'){loadCyclones();$('map-footnote').textContent='GDACS event feed. Event availability and update intervals are controlled by the source.';return;}
