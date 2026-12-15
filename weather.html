@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="./assets/weather/weather.css?v=1">
+  <link rel="stylesheet" href="./assets/weather/weather.css?v=2">
 </head>
 <body>
   <header class="topbar">
@@ -65,7 +65,7 @@
         <div class="map-wrap"><div id="weather-map" role="application" aria-label="Interactive global weather map"></div><div class="map-loading" id="map-loading"><span class="loader"></span><b>Loading global map</b><small>Connecting to open map and satellite services…</small></div><div class="map-attribution">Map: © OpenStreetMap contributors · Satellite: NASA GIBS · Radar: RainViewer</div><div class="zoom-readout" id="zoom-readout">ZOOM 2.0</div></div>
         <div class="timeline">
           <div class="timeline-top"><div><b>Satellite imagery date</b><small id="imagery-date-label">Latest available daily image</small></div><input id="imagery-date" type="date" aria-label="Satellite imagery date"></div>
-          <div class="timeline-bottom"><span>OLDER</span><input id="timeline-range" type="range" min="0" max="6" value="6" aria-label="Imagery day offset"><span>LATEST</span><button id="refresh-data" class="refresh-button">↻ Refresh</button></div>
+          <div class="timeline-bottom"><span>OLDER</span><input id="timeline-range" type="range" min="0" max="6" value="6" aria-label="Imagery day offset"><span>LATEST</span><button id="radar-play" class="refresh-button" type="button">▶ Play</button><button id="refresh-data" class="refresh-button">↻ Refresh</button></div>
         </div>
         <div class="map-footnote" id="map-footnote">Satellite imagery is daily near-real-time observation, not a live video feed.</div>
       </section>
@@ -97,6 +97,6 @@
   </main>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="./assets/weather/weather.js?v=2"></script>
+  <script src="./assets/weather/weather.js?v=3"></script>
 </body>
 </html>
