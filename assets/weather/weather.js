@@ -63,10 +63,11 @@
     if(key==='cloud-motion'){stopWindParticles();$('map-footnote').textContent='Cloud-motion vectors require sequential satellite images and optical-flow processing. This layer is identified but not presented as live until that processing service is deployed.';}
   }
   document.querySelectorAll('.layer').forEach(b=>b.addEventListener('click',()=>setActive(b.dataset.layer)));
-  let fieldCanvas=null, fieldParticles=[], fieldAnimation=0, fieldGrid=[];
+  let fieldCanvas=null, fieldParticles=[], fieldAnimation=0, fieldGrid=[], windResizeHandler=null;
   function stopWindParticles(){
     if(fieldAnimation)cancelAnimationFrame(fieldAnimation);
     fieldAnimation=0;fieldParticles=[];
+    if(windResizeHandler&&state.map){state.map.off('resize',windResizeHandler);windResizeHandler=null;}
     if(fieldCanvas){fieldCanvas.remove();fieldCanvas=null;}
   }
   function startWindParticles(){
@@ -97,8 +98,7 @@
       }
       fieldAnimation=requestAnimationFrame(draw);
     };
-    state.map.on('resize',resize);
-    fieldCanvas._resize=resize;
+    windResizeHandler=resize;state.map.on('resize',windResizeHandler);
     draw();
   }
   async function loadGridLayer(key){
@@ -126,7 +126,7 @@
       const raw=await response.json(),rowsData=Array.isArray(raw)?raw:[raw];
       if(rowsData.length!==points.length)throw new Error('Incomplete model grid response.');
       const samples=rowsData.map((r,i)=>({lat:points[i].lat,lon:points[i].lon,value:Number(r.current?.[config.variable.split(',')[0]]),direction:Number(r.current?.wind_direction_10m)})).filter(p=>Number.isFinite(p.value));
-      if(samples.length<Math.floor(points.length*.8))throw new Error('Too many missing model grid values.');
+      if(samples.length!==points.length)throw new Error('The model returned missing grid cells; refusing to interpolate incomplete data.');
       fieldGrid=samples;
       const canvas=document.createElement('canvas'),w=512,h=512;canvas.width=w;canvas.height=h;
       const cx=canvas.getContext('2d'),img=cx.createImageData(w,h);
