@@ -321,72 +321,94 @@
   }
   async function loadCyclones(){
     setStatus('gdacs-status','LOADING');
-    $('map-footnote').textContent='Connecting to the official GDACS events API…';
+    $('map-footnote').textContent='Loading tropical cyclone events from GDACS…';
     state.stormMarkers.forEach(m=>m.remove());state.stormMarkers=[];
-    const apiUrl='https://www.gdacs.org/gdacsapi/api/Events/geteventlist/EVENTS4APP';
-    const rssUrls=['https://www.gdacs.org/xml/rss.xml','https://www.gdacs.org/xml/rss_7days.xml'];
-    let payload=null,source='GDACS API',lastError='';
-    try{
-      const response=await fetch(apiUrl,{cache:'no-store',headers:{Accept:'application/geo+json, application/json'}});
-      if(!response.ok)throw new Error('GDACS API returned HTTP '+response.status);
-      payload=await response.json();
-    }catch(error){
-      lastError=error.message||'API request failed';
-    }
-    if(payload){
+    const since=new Date(Date.now()-7*86400000).toISOString().slice(0,10);
+    const until=new Date().toISOString().slice(0,10);
+    const urls=[
+      'https://www.gdacs.org/gdacsapi/api/Events/geteventlist/MAP?eventtypes=TC',
+      'https://www.gdacs.org/gdacsapi/api/Events/geteventlist/SEARCH?eventlist=TC&fromdate='+since+'&todate='+until
+    ];
+    let payload=null,lastError='';
+    for(const url of urls){
       try{
-        const features=Array.isArray(payload)?payload:(payload.features||payload.data?.features||[]);
-        let count=0;
-        const read=(obj,...keys)=>{for(const key of keys){const found=Object.keys(obj||{}).find(k=>k.toLowerCase()===key.toLowerCase());if(found&&obj[found]!=null)return obj[found];}return null;};
-        for(const feature of features){
-          const p=feature.properties||feature.attributes||feature;
-          const type=String(read(p,'eventtype','eventType','event_type','type')||'').toUpperCase();
-          const title=String(read(p,'name','eventname','eventName','title')||'GDACS tropical cyclone');
-          if(type&&!['TC','TROPICAL CYCLONE'].includes(type))continue;
-          if(!type&&!/tropical cyclone|hurricane|typhoon|cyclone/i.test(title))continue;
-          let coords=feature.geometry?.type==='Point'?feature.geometry.coordinates:null;
-          if(!coords||coords.length<2){
-            const lon=Number(read(p,'longitude','lon','x')),lat=Number(read(p,'latitude','lat','y'));
-            if(Number.isFinite(lon)&&Number.isFinite(lat))coords=[lon,lat];
-          }
-          if(!coords||!Number.isFinite(Number(coords[0]))||!Number.isFinite(Number(coords[1])))continue;
-          const markerEl=document.createElement('div');markerEl.className='storm-marker';
-          const level=read(p,'alertlevel','alertLevel','alert');
-          const marker=new maplibregl.Marker({element:markerEl}).setLngLat([Number(coords[0]),Number(coords[1])]).setPopup(new maplibregl.Popup({offset:12}).setText(title+(level?' · '+level.toString().toUpperCase():''))).addTo(state.map);
-          state.stormMarkers.push(marker);count++;
+        const response=await fetch(url,{cache:'no-store',headers:{Accept:'application/geo+json, application/json'}});
+        if(!response.ok)throw new Error('GDACS HTTP '+response.status);
+        const data=await response.json();
+        if(Array.isArray(data)||Array.isArray(data?.features)||Array.isArray(data?.data?.features)){
+          payload=data;break;
         }
-        setStatus('gdacs-status','API OK');
-        $('map-footnote').textContent=count+' tropical cyclone marker(s) plotted from the official GDACS GeoJSON API. The API returns recent events; verify warnings with the official agency.';
-        if(!count)$('map-footnote').textContent='GDACS API connected successfully; no tropical cyclone events with mappable point coordinates were found in its recent event list.';
-        return;
-      }catch(error){lastError='Could not parse GDACS API response: '+error.message;}
+        throw new Error('GDACS returned an unexpected data format');
+      }catch(error){lastError=error.message||'Request failed';}
     }
-    for(const url of rssUrls){
-      try{
-        const response=await fetch(url,{cache:'no-store'});
-        if(!response.ok)throw new Error('RSS HTTP '+response.status);
-        const xml=await response.text(),doc=new DOMParser().parseFromString(xml,'text/xml');
-        const items=[...doc.querySelectorAll('item')];let count=0;
-        for(const item of items){
-          const title=item.querySelector('title')?.textContent||'GDACS event';
-          const desc=item.querySelector('description')?.textContent||'';
-          if(!/(tropical cyclone|hurricane|typhoon|cyclone)/i.test(title+' '+desc))continue;
-          const point=item.getElementsByTagNameNS('*','point')[0]?.textContent||item.querySelector('point')?.textContent||'';
-          const coords=point.trim().split(/[ ,]+/).map(Number);
-          if(coords.length<2||!coords.every(Number.isFinite))continue;
-          const markerEl=document.createElement('div');markerEl.className='storm-marker';
-          const marker=new maplibregl.Marker({element:markerEl}).setLngLat([coords[1],coords[0]]).setPopup(new maplibregl.Popup({offset:12}).setText(title)).addTo(state.map);
-          state.stormMarkers.push(marker);count++;
-        }
-        source='GDACS RSS fallback';
-        setStatus('gdacs-status','RSS OK');
-        $('map-footnote').textContent=count+' cyclone marker(s) plotted from the GDACS RSS fallback. Verify warnings with the official agency.';
-        if(!count)$('map-footnote').textContent='GDACS RSS connected; no cyclone entries with mappable coordinates were found.';
-        return;
-      }catch(error){lastError=error.message||lastError;}
+    if(!payload){
+      setStatus('gdacs-status','UNAVAILABLE');
+      $('map-footnote').textContent='GDACS cyclone data could not be loaded ('+lastError+'). Check your connection or open gdacs.org.';
+      return;
     }
-    setStatus('gdacs-status','UNAVAILABLE');
-    $('map-footnote').textContent='Unable to reach the GDACS API or RSS from this browser ('+lastError+'). Open gdacs.org to verify active events; the map feed will retry when refreshed.';
+    const features=Array.isArray(payload)?payload:(payload.features||payload.data?.features||[]);
+    const read=(obj,...keys)=>{
+      for(const key of keys){
+        const found=Object.keys(obj||{}).find(k=>k.toLowerCase()===key.toLowerCase());
+        if(found&&obj[found]!=null)return obj[found];
+      }
+      return null;
+    };
+    const validPair=pair=>Array.isArray(pair)&&pair.length>=2&&Number.isFinite(Number(pair[0]))&&Number.isFinite(Number(pair[1]))&&Math.abs(Number(pair[0]))<=180&&Math.abs(Number(pair[1]))<=90;
+    const representativePoint=geometry=>{
+      if(!geometry?.coordinates)return null;
+      const c=geometry.coordinates;
+      if(geometry.type==='Point')return validPair(c)?[Number(c[0]),Number(c[1])]:null;
+      if(geometry.type==='LineString'){
+        const p=[...c].reverse().find(validPair);return p?[Number(p[0]),Number(p[1])]:null;
+      }
+      if(geometry.type==='MultiLineString'){
+        const line=[...c].reverse().find(x=>Array.isArray(x)&&x.some(validPair));
+        const p=line&&[...line].reverse().find(validPair);return p?[Number(p[0]),Number(p[1])]:null;
+      }
+      let ring=null;
+      if(geometry.type==='Polygon')ring=c?.[0];
+      if(geometry.type==='MultiPolygon')ring=c?.[0]?.[0];
+      if(Array.isArray(ring)){
+        const pts=ring.filter(validPair);
+        if(pts.length){return [pts.reduce((s,p)=>s+Number(p[0]),0)/pts.length,pts.reduce((s,p)=>s+Number(p[1]),0)/pts.length];}
+      }
+      if(geometry.type==='MultiPoint'){
+        const p=c.find(validPair);return p?[Number(p[0]),Number(p[1])]:null;
+      }
+      return null;
+    };
+    let count=0;
+    for(const feature of features){
+      const p=feature.properties||feature.attributes||feature;
+      const type=String(read(p,'eventtype','eventType','event_type','type','event')||'').toUpperCase();
+      const title=String(read(p,'name','eventname','eventName','eventname_en','title','description')||'Tropical cyclone');
+      if(type&&!['TC','TROPICAL CYCLONE','TROPICAL_CYCLONE'].includes(type)&&!type.includes('TROPICAL CYCLONE'))continue;
+      if(!type&&!/tropical cyclone|hurricane|typhoon|cyclone/i.test(title))continue;
+      let coords=representativePoint(feature.geometry);
+      if(!coords){
+        const lon=Number(read(p,'longitude','lon','x','lng')),lat=Number(read(p,'latitude','lat','y'));
+        if(Number.isFinite(lon)&&Number.isFinite(lat)&&Math.abs(lon)<=180&&Math.abs(lat)<=90)coords=[lon,lat];
+      }
+      if(!coords)continue;
+      const markerEl=document.createElement('div');
+      markerEl.className='storm-marker';
+      markerEl.setAttribute('role','img');
+      markerEl.setAttribute('aria-label',title);
+      const level=read(p,'alertlevel','alertLevel','alert');
+      const country=read(p,'country','affectedcountries','affectedCountry');
+      const updated=read(p,'datemodified','dateModified','todate','fromdate');
+      const details=[level?'Alert: '+String(level).toUpperCase():'',country?'Area: '+country:'',updated?'Updated: '+String(updated).slice(0,16):''].filter(Boolean).join(' · ');
+      const marker=new maplibregl.Marker({element:markerEl})
+        .setLngLat(coords)
+        .setPopup(new maplibregl.Popup({offset:12}).setText(title+(details?'\n'+details:'')))
+        .addTo(state.map);
+      state.stormMarkers.push(marker);count++;
+    }
+    setStatus('gdacs-status','API OK');
+    $('map-footnote').textContent=count
+      ?count+' tropical cyclone location(s) plotted from GDACS. Select a marker for event details. Official warnings should always be checked with the responsible meteorological authority.'
+      :'GDACS connected, but no recent tropical cyclone locations with usable coordinates were returned.';
   }
   $('reset-view').addEventListener('click',()=>state.map?.flyTo({center:[15,12],zoom:2,duration:900}));
   $('refresh-data').addEventListener('click',()=>{if(layerInfo[state.active].type==='gibs')addGibsLayer(state.active);if(state.active==='rainfall')loadRainRadar();if(['wind','temperature','pressure'].includes(state.active))loadGridLayer(state.active);if(state.selected)loadPointData(state.selected.lat,state.selected.lon);if(state.active==='cyclones')loadCyclones();});
