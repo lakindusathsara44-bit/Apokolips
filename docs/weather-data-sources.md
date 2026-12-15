@@ -6,11 +6,11 @@ This page is a static frontend. It does not claim that all twelve requested laye
 
 | Layer | Provider | Integration | Important limitation |
 |---|---|---|---|
-| Satellite Visible | NASA GIBS / MODIS Terra | WMTS raster tiles | Daily near-real-time observation; not live video |
-| Infrared | NASA GIBS / MODIS Terra Band 31 daytime brightness temperature | WMTS raster tiles | Day product and polar-orbiting coverage; not continuous geostationary imagery |
-| Water Vapor | NASA GIBS / MODIS Terra 5 km daytime water vapour | WMTS raster tiles | Day product; observation gaps and latency apply |
+| Cloud Top | NOAA cloud-top temperature retrieval via Himawari-9 / ExpTech | Dynamic XYZ WebP tiles, hourly derived product | Modelled/retrieved cloud-top product, not a direct thermometer measurement at every cloud pixel. |\n| Satellite Visible | JMA Himawari-9 AHI via NOAA Open Data, delivered by ExpTech | Dynamic XYZ WebP raster tiles, 10-minute scene list and playback | Geostationary Earth-disk coverage; transparent outside the satellite view; observation imagery, not a forecast. Requires attribution to JMA, NOAA and ExpTech. |
+| Infrared | JMA Himawari-9 AHI channel 13 | Dynamic XYZ WebP tiles with selectable scenes | Infrared channel 13, day and night; display style follows ExpTech's JMA colour scale. |
+| Water Vapor | JMA Himawari-9 AHI derived `watervapor` layer | Dynamic XYZ WebP tiles with selectable scenes | Geostationary observation; derived from AHI channel 8. |
 | Rainfall | RainViewer Weather Maps API | Selectable and animated historical radar frames (past 2 hours, 10-minute intervals where available) | Past radar only; coverage varies and transparent regions are not proof of dry weather. The public API is for personal/educational use and requires attribution. No nowcast is supplied by this endpoint. |
-| Wind | Open-Meteo automatic best-match model | 10 × 9 visible-map sample grid, interpolated raster field, plus animated directional particles | Model estimate; raster is spatially interpolated from model samples, not a direct observation or a native provider raster. |
+| Wind | NOAA GFS / ECMWF open data, delivered by ExpTech | Native global XYZ WebP forecast tiles; selectable model and valid-time timeline | 0.25° model grid; forecast, not observation. GFS and ECMWF have different update cycles and forecast time steps. Attribution required. |
 | Temperature | Open-Meteo automatic best-match model | 10 × 9 visible-map sample grid rendered as a smooth interpolated raster, plus point sample | Model estimate; smooth display does not increase the underlying model resolution. |
 | Pressure | Open-Meteo automatic best-match model | 10 × 9 visible-map sample grid rendered as a smooth interpolated raster, plus point sample | Model estimate; smooth display does not increase the underlying model resolution. |
 | Ocean | Open-Meteo Marine | Point sample on map click | Marine model coverage/variables depend on location |
@@ -23,11 +23,13 @@ This page is a static frontend. It does not claim that all twelve requested laye
 - Weather Alerts: ingest GDACS plus official national meteorological CAP/RSS feeds. GDACS is not a substitute for national warnings.
 - Global rainfall forecast raster: NASA GPM IMERG products require a proper raster/NetCDF processing path before browser display. Recent observed radar is integrated through RainViewer, but its radar coverage is uneven.
 - Native global wind, temperature and pressure rasters: current smooth fields are interpolated from Open-Meteo point samples for display. For provider-native high-resolution weather tiles, deploy a backend pipeline that ingests NOAA GFS or ECMWF Open Data GRIB files and publishes georeferenced raster tiles. ECMWF Open Data redistribution must follow its CC BY 4.0 attribution requirements and selected-product availability.
-- Himawari-9 geostationary satellite: JMA HimawariCloud access is registration-restricted to National Meteorological and Hydrological Services in the coverage area. NOAA's open Himawari-9 archive is a separate cloud data product that requires a processing/tiling pipeline; it is not a drop-in browser tile endpoint. Do not label the current daily MODIS layer as live Himawari imagery.
+- Himawari-9 geostationary satellite: integrated via ExpTech's public no-token tile API, using JMA AHI data from NOAA Open Data. The API publishes 10-minute imagery scenes and 20 derived products. Use the listed timestamps only; the service retains about 48 hours on TNN-1 and 24 hours on TYO-1. Attribute JMA Himawari-9 via NOAA Open Data and ExpTech Studio; follow upstream JMA/NOAA terms.
+- Native global wind: integrated via ExpTech public tile API, serving NOAA GFS and ECMWF open-data 10 m wind forecasts on a 0.25° grid. Forecast cycle and valid time must both match the API's time-list entry. These are forecasts, not observations.
 
 ## Free-use and licensing notes
 
-- NASA GIBS is publicly accessible; check the underlying dataset's notices and provide NASA/Earthdata attribution.
+- NASA GIBS remains a public fallback/reference for daily polar-orbiting satellite imagery; check the underlying dataset's notices and provide NASA/Earthdata attribution.
+- ExpTech satellite and wind map tiles are public and require no API token. Attribution: JMA Himawari-9 via NOAA Open Data, NOAA GFS or ECMWF Open Data, and ExpTech Studio (exptech.dev), as applicable.
 - Open-Meteo's free API is for non-commercial use and requires attribution. A commercial Apokolips deployment must not rely on the free endpoint without a suitable license.
 - GDACS feeds should be attributed to GDACS and checked against the provider's current API/feed terms.
 - OpenStreetMap standard tile servers have a usage policy. This site uses the public raster tile endpoint for a lightweight initial map; do not treat it as unlimited free tile hosting. For substantial traffic, use a compliant tile provider or self-hosted tiles.
@@ -43,7 +45,7 @@ All timestamps are UTC. The app labels model estimates as model estimates, disti
 - NASA GIBS visualizations: https://nasa-gibs.github.io/gibs-api-docs/available-visualizations/
 - Open-Meteo terms: https://open-meteo.com/en/terms
 - Open-Meteo marine API: https://open-meteo.com/en/docs/marine-weather-api
-- RainViewer Weather Maps API: https://www.rainviewer.com/api.html
+- ExpTech Map Tiles: https://exptech.dev/en/docs/api/tiles/\n- ExpTech Himawari-9 satellite tiles: https://exptech.dev/en/docs/api/tiles/satellite/\n- ExpTech NOAA GFS / ECMWF wind tiles: https://exptech.dev/en/docs/api/tiles/wind/\n- RainViewer Weather Maps API: https://www.rainviewer.com/api.html
 - GDACS: https://www.gdacs.org/
 - NOAA GFS: https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast
 - ECMWF Open Data: https://www.ecmwf.int/en/forecasts/datasets/open-data
