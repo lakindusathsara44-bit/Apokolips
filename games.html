@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050609">
+  <meta name="description" content="Play selected browser games on Apokolips. Preview Bunker Busters, a free first-person 3D heist game.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://apokolips.xyz/games.html">
+  <link rel="icon" type="image/x-icon" href="./file_00000000a7ec820890154ca6ed49b608.ico">
+  <link rel="stylesheet" href="./assets/home/home.css?v=20261211-new-home">
+  <link rel="stylesheet" href="./assets/games/games.css?v=20261215a">
+  <title>Games | Apokolips</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Home">
+      <span class="brand-mark"><img src="./file_00000000a7ec820890154ca6ed49b608.ico" alt=""></span>
+      <span>APOKOLIPS</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="./">Home</a>
+      <a href="./My-project.html">My Project</a>
+      <a class="active" href="./games.html" aria-current="page">Games</a>
+      <a href="./project.gallery.html">Community Gallery</a>
+      <a href="./info.html">About Me</a>
+    </nav>
+  </header>
+
+  <main class="page-shell games-shell">
+    <div class="games-eyebrow"><span class="games-live-dot"></span> BROWSER ARCADE <span class="eyebrow-divider"></span> FREE TO PLAY</div>
+    <h1 class="page-title">Games<span class="games-title-dot">.</span></h1>
+    <p class="page-lead games-lead">A curated space for playable browser games. Preview a game here, then launch the full experience when you're ready.</p>
+
+    <section class="games-grid" aria-label="Available games">
+      <article class="game-card">
+        <div class="game-art">
+          <img src="https://bunker-busters.netlify.app/og.jpg" alt="Bunker Busters — a desert camp beneath a gas station canopy" loading="lazy">
+          <div class="art-shade"></div>
+          <div class="art-topline">
+            <span class="game-pill"><span class="pill-dot"></span> AVAILABLE NOW</span>
+            <span class="game-platform">HTML5 · 3D</span>
+          </div>
+          <div class="art-caption">
+            <span class="art-kicker">FIRST-PERSON HEIST</span>
+            <h2>Bunker Busters</h2>
+            <p>They built bunkers. You brought lockpicks.</p>
+          </div>
+        </div>
+
+        <div class="game-info">
+          <div class="game-description">
+            <p>Explore a dangerous desert wasteland, infiltrate fortified bunkers, bypass security systems and bring vital water back to your camp. Each bunker offers its own defences and more than one way inside.</p>
+            <div class="game-tags">
+              <span>First-person</span><span>Stealth</span><span>Exploration</span><span>3D action</span>
+            </div>
+          </div>
+          <div class="game-facts">
+            <div><span>ENGINE</span><strong>Three.js r187</strong></div>
+            <div><span>RENDERING</span><strong>WebGPU / WebGL2</strong></div>
+            <div><span>PHYSICS</span><strong>Rapier 3D</strong></div>
+            <div><span>PLAY</span><strong>Browser · Keyboard · Gamepad</strong></div>
+          </div>
+          <div class="game-actions">
+            <button class="game-button game-button-primary" id="open-preview" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7V5Z" fill="currentColor"/></svg>
+              Preview game
+            </button>
+            <a class="game-button game-button-secondary" href="https://bunker-busters.netlify.app/play/" target="_blank" rel="noopener noreferrer">
+              Play in new tab <span aria-hidden="true">↗</span>
+            </a>
+            <a class="game-source-link" href="https://github.com/lakindusathsara44-bit/Bunker-Busters" target="_blank" rel="noopener noreferrer">View free source code ↗</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="games-note panel" aria-label="Game information">
+      <div class="note-icon">ⓘ</div>
+      <div>
+        <strong>Before you play</strong>
+        <p>The browser version may take a little time to load. Best experienced in an up-to-date Chrome or Edge browser. It uses WebGPU when available and falls back to WebGL2. Mobile play is supported; a gamepad can also be used.</p>
+        <p class="license-note">The game code is MIT-licensed. Some character and animal models and voice clips are separately reserved by their creators; check the repository's licence notes before reusing assets.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Lakindu Sathsara</span>
+    <span>PLAY · EXPLORE · BUILD <span class="accent">●</span></span>
+  </footer>
+
+  <div class="preview-modal" id="game-preview" hidden aria-hidden="true">
+    <div class="preview-backdrop" data-close-preview></div>
+    <section class="preview-window" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <header class="preview-header">
+        <div><span class="preview-overline">LIVE BROWSER PREVIEW</span><h2 id="preview-title">Bunker Busters</h2></div>
+        <div class="preview-controls">
+          <a href="https://bunker-busters.netlify.app/play/" target="_blank" rel="noopener noreferrer">Open tab ↗</a>
+          <button type="button" id="fullscreen-preview">Fullscreen</button>
+          <button type="button" class="preview-close" data-close-preview aria-label="Close preview">×</button>
+        </div>
+      </header>
+      <div class="preview-stage">
+        <div class="preview-loading" id="preview-loading"><span class="loading-ring"></span><strong>Loading Bunker Busters</strong><small>The game is loading from its official browser host.</small></div>
+        <iframe id="game-frame" title="Bunker Busters browser game preview" allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write; screen-wake-lock" allowfullscreen loading="lazy"></iframe>
+      </div>
+      <p class="preview-hint">Tip: click inside the game to activate keyboard and mouse controls. Use Esc to release the pointer.</p>
+    </section>
+  </div>
+
+  <script src="./script.js?v=20261211-particles"></script>
+  <script src="./assets/games/games.js?v=20261215a"></script>
+</body>
+</html>
