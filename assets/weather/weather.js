@@ -171,28 +171,72 @@
   }
   async function loadCyclones(){
     setStatus('gdacs-status','LOADING');
-    const urls=['https://www.gdacs.org/xml/rss.xml','https://www.gdacs.org/xml/rss_7days.xml'];
-    let xml=null;
-    for(const url of urls){try{const r=await fetch(url,{cache:'no-store'});if(r.ok){xml=await r.text();break;}}catch(e){}}
-    if(!xml){setStatus('gdacs-status','UNAVAILABLE');$('map-footnote').textContent='GDACS feed could not be reached from this browser. Open gdacs.org to verify active events.';return;}
+    $('map-footnote').textContent='Connecting to the official GDACS events API…';
+    state.stormMarkers.forEach(m=>m.remove());state.stormMarkers=[];
+    const apiUrl='https://www.gdacs.org/gdacsapi/api/Events/geteventlist/EVENTS4APP';
+    const rssUrls=['https://www.gdacs.org/xml/rss.xml','https://www.gdacs.org/xml/rss_7days.xml'];
+    let payload=null,source='GDACS API',lastError='';
     try{
-      const doc=new DOMParser().parseFromString(xml,'text/xml');const items=[...doc.querySelectorAll('item')];let count=0;
-      state.stormMarkers.forEach(m=>m.remove());state.stormMarkers=[];
-      for(const item of items){
-        const title=item.querySelector('title')?.textContent||'GDACS event';
-        const desc=item.querySelector('description')?.textContent||'';
-        const category=(title+' '+desc).toLowerCase();
-        if(!/(tropical cyclone|hurricane|typhoon|cyclone)/.test(category))continue;
-        const point=item.getElementsByTagNameNS('*','point')[0]?.textContent||item.querySelector('point')?.textContent||'';
-        const coords=point.trim().split(/[ ,]+/).map(Number);
-        if(coords.length>=2&&coords.every(Number.isFinite)){
+      const response=await fetch(apiUrl,{cache:'no-store',headers:{Accept:'application/geo+json, application/json'}});
+      if(!response.ok)throw new Error('GDACS API returned HTTP '+response.status);
+      payload=await response.json();
+    }catch(error){
+      lastError=error.message||'API request failed';
+    }
+    if(payload){
+      try{
+        const features=Array.isArray(payload)?payload:(payload.features||payload.data?.features||[]);
+        let count=0;
+        const read=(obj,...keys)=>{for(const key of keys){const found=Object.keys(obj||{}).find(k=>k.toLowerCase()===key.toLowerCase());if(found&&obj[found]!=null)return obj[found];}return null;};
+        for(const feature of features){
+          const p=feature.properties||feature.attributes||feature;
+          const type=String(read(p,'eventtype','eventType','event_type','type')||'').toUpperCase();
+          const title=String(read(p,'name','eventname','eventName','title')||'GDACS tropical cyclone');
+          if(type&&!['TC','TROPICAL CYCLONE'].includes(type))continue;
+          if(!type&&!/tropical cyclone|hurricane|typhoon|cyclone/i.test(title))continue;
+          let coords=feature.geometry?.type==='Point'?feature.geometry.coordinates:null;
+          if(!coords||coords.length<2){
+            const lon=Number(read(p,'longitude','lon','x')),lat=Number(read(p,'latitude','lat','y'));
+            if(Number.isFinite(lon)&&Number.isFinite(lat))coords=[lon,lat];
+          }
+          if(!coords||!Number.isFinite(Number(coords[0]))||!Number.isFinite(Number(coords[1])))continue;
           const markerEl=document.createElement('div');markerEl.className='storm-marker';
-          const marker=new maplibregl.Marker({element:markerEl}).setLngLat([coords[1],coords[0]]).setPopup(new maplibregl.Popup({offset:12}).setText(title)).addTo(state.map);state.stormMarkers.push(marker);count++;
+          const level=read(p,'alertlevel','alertLevel','alert');
+          const marker=new maplibregl.Marker({element:markerEl}).setLngLat([Number(coords[0]),Number(coords[1])]).setPopup(new maplibregl.Popup({offset:12}).setText(title+(level?' · '+level.toString().toUpperCase():''))).addTo(state.map);
+          state.stormMarkers.push(marker);count++;
         }
-      }
-      setStatus('gdacs-status','OK');$('map-footnote').textContent=count+' cyclone marker(s) plotted from GDACS RSS where geographic coordinates were supplied. Verify warnings with the official agency.';
-      if(!count)$('map-footnote').textContent='GDACS feed loaded; no cyclone RSS entries with mappable coordinates were found at this time.';
-    }catch(e){setStatus('gdacs-status','ERROR');}
+        setStatus('gdacs-status','API OK');
+        $('map-footnote').textContent=count+' tropical cyclone marker(s) plotted from the official GDACS GeoJSON API. The API returns recent events; verify warnings with the official agency.';
+        if(!count)$('map-footnote').textContent='GDACS API connected successfully; no tropical cyclone events with mappable point coordinates were found in its recent event list.';
+        return;
+      }catch(error){lastError='Could not parse GDACS API response: '+error.message;}
+    }
+    for(const url of rssUrls){
+      try{
+        const response=await fetch(url,{cache:'no-store'});
+        if(!response.ok)throw new Error('RSS HTTP '+response.status);
+        const xml=await response.text(),doc=new DOMParser().parseFromString(xml,'text/xml');
+        const items=[...doc.querySelectorAll('item')];let count=0;
+        for(const item of items){
+          const title=item.querySelector('title')?.textContent||'GDACS event';
+          const desc=item.querySelector('description')?.textContent||'';
+          if(!/(tropical cyclone|hurricane|typhoon|cyclone)/i.test(title+' '+desc))continue;
+          const point=item.getElementsByTagNameNS('*','point')[0]?.textContent||item.querySelector('point')?.textContent||'';
+          const coords=point.trim().split(/[ ,]+/).map(Number);
+          if(coords.length<2||!coords.every(Number.isFinite))continue;
+          const markerEl=document.createElement('div');markerEl.className='storm-marker';
+          const marker=new maplibregl.Marker({element:markerEl}).setLngLat([coords[1],coords[0]]).setPopup(new maplibregl.Popup({offset:12}).setText(title)).addTo(state.map);
+          state.stormMarkers.push(marker);count++;
+        }
+        source='GDACS RSS fallback';
+        setStatus('gdacs-status','RSS OK');
+        $('map-footnote').textContent=count+' cyclone marker(s) plotted from the GDACS RSS fallback. Verify warnings with the official agency.';
+        if(!count)$('map-footnote').textContent='GDACS RSS connected; no cyclone entries with mappable coordinates were found.';
+        return;
+      }catch(error){lastError=error.message||lastError;}
+    }
+    setStatus('gdacs-status','UNAVAILABLE');
+    $('map-footnote').textContent='Unable to reach the GDACS API or RSS from this browser ('+lastError+'). Open gdacs.org to verify active events; the map feed will retry when refreshed.';
   }
   $('reset-view').addEventListener('click',()=>state.map?.flyTo({center:[15,12],zoom:2,duration:900}));
   $('refresh-data').addEventListener('click',()=>{if(layerInfo[state.active].type==='gibs')addGibsLayer(state.active);if(state.active==='rainfall')loadRainRadar();if(['wind','temperature','pressure'].includes(state.active))loadGridLayer(state.active);if(state.selected)loadPointData(state.selected.lat,state.selected.lon);if(state.active==='cyclones')loadCyclones();});
