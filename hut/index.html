@@ -5,138 +5,52 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080c">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="HUT — private adults-only video lounge.">
-<title>HUT — Private Video Lounge</title>
+<title>HUT</title>
 <style>
-:root{color-scheme:dark;--bg:#08080c;--panel:#121219;--panel2:#191922;--line:#30202a;--text:#f6f3f5;--muted:#a49aa2;--red:#f0445a;--deep:#8f142a;--soft:#35101b;--radius:18px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% -15%,#36101d 0,transparent 38%),var(--bg);color:var(--text)}button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.hidden{display:none!important}
-.wrap{width:min(1180px,calc(100% - 36px));margin:auto}.top{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:#08080ce8;backdrop-filter:blur(18px)}.nav{height:66px;display:flex;align-items:center;gap:18px}.brand{font-size:19px;font-weight:950;letter-spacing:.17em}.brand span{color:var(--red)}.navmeta{margin-left:auto;color:var(--muted);font-size:11px;letter-spacing:.14em}
-main{padding:32px 0 70px}.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:32px;border:1px solid #57202e;border-radius:24px;background:linear-gradient(110deg,#2b1019,#15121a 65%,#101017)}.eyebrow{font-size:10px;letter-spacing:.2em;font-weight:850;color:#ff8492;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,58px);line-height:.98;letter-spacing:-.05em;margin:12px 0}.hero p{color:#c2b8c0;line-height:1.65;max-width:620px;margin:0}.mark{width:106px;height:106px;flex:none;display:grid;place-items:center;border:1px solid #a43b50;border-radius:28px;background:#411422;color:#ff7184;font-size:30px;font-weight:950;transform:rotate(6deg)}
-.panel{margin-top:20px;padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,#15141b,#101016)}.panel h2{margin:0 0 7px;font-size:19px}.sub{color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 17px}.notice{border:1px solid #68402a;background:#21170f;color:#e8c9a7;padding:13px 15px;border-radius:12px;font-size:12px;line-height:1.6;margin-top:16px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.field{flex:1;min-width:220px;padding:12px 14px;border:1px solid #39313b;border-radius:11px;background:#09090e;color:white;outline:none}.field:focus{border-color:var(--red);box-shadow:0 0 0 3px #f0445a20}.btn{border:1px solid #45303a;border-radius:11px;padding:11px 15px;background:var(--panel2);color:var(--text);font-weight:750;font-size:12px}.btn.primary{background:var(--deep);border-color:#e24760}.btn:hover{filter:brightness(1.14)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.player{width:100%;aspect-ratio:16/9;background:#030306;border:1px solid #37232c;border-radius:14px;overflow:hidden;display:grid;place-items:center}.player iframe{width:100%;height:100%;border:0}.placeholder{text-align:center;padding:25px;color:#827982}.placeholder strong{display:block;color:#d7cbd2;font-size:15px;margin-bottom:8px}.placeholder span{font-size:12px;line-height:1.6}
-.playerbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px}.now{font-size:12px;color:var(--muted)}
-.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.source{border:1px solid var(--line);background:#101016;border-radius:14px;padding:16px}.source b{display:block;margin-bottom:7px}.source p{font-size:11px;line-height:1.55;color:var(--muted);min-height:35px}.source a{color:#ff8796;font-size:11px;font-weight:800}
-.list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}.item{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);background:#0e0e14;border-radius:12px;min-width:0}.item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.item small{color:var(--muted);font-size:10px}.item button{padding:7px 9px;font-size:10px}
-.overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:#050509f5;backdrop-filter:blur(18px)}.gate{width:min(100%,450px);padding:30px;border:1px solid #672638;border-radius:22px;background:linear-gradient(145deg,#211019,#111117);box-shadow:0 24px 100px #000c;text-align:center}.lockicon{width:62px;height:62px;border-radius:18px;background:#421522;color:#ff7185;display:grid;place-items:center;margin:0 auto 18px;font-size:27px}.gate h1{font-size:24px;letter-spacing:.08em;margin:0 0 9px}.gate p{font-size:12px;line-height:1.7;color:var(--muted)}.gate .field{width:100%;min-width:0;margin:12px 0;text-align:center;letter-spacing:.55em;font-size:22px}.gate .btn{width:100%}.error{min-height:18px;color:#ff8191;font-size:11px;margin:6px 0}.gatefoot{font-size:10px!important;color:#807782!important;margin-top:18px}
-footer{border-top:1px solid var(--line);padding:22px 12px;text-align:center;color:#77717b;font-size:10px;line-height:1.7}
-@media(max-width:700px){.wrap{width:min(100% - 24px,1180px)}.nav{height:58px}.navmeta{font-size:9px}.hero{padding:23px}.mark{width:68px;height:68px;font-size:21px;border-radius:19px}.sources,.list{grid-template-columns:1fr}.panel{padding:17px}.hero h1{font-size:38px}}
+:root{color-scheme:dark;--bg:#09090d;--panel:#14141c;--line:#30232c;--text:#f5f2f4;--muted:#a49aa2;--red:#ed4058;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text)}button,input{font:inherit}.hidden{display:none!important}
+header{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 max(18px,calc((100% - 1080px)/2));font-weight:900;letter-spacing:.18em}header span{color:var(--red)}header small{margin-left:auto;color:var(--muted);font-size:10px;letter-spacing:.12em}
+main{width:min(1080px,calc(100% - 28px));margin:24px auto 50px}.player{width:100%;aspect-ratio:16/9;background:#030306;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;place-items:center}.player iframe{width:100%;height:100%;border:0}.empty{color:var(--muted);font-size:13px;text-align:center}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 24px}.now{font-size:12px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid #49313b;border-radius:9px;padding:9px 13px;background:#1b1820;color:var(--text);font-size:12px;font-weight:700;cursor:pointer}button.primary{background:#8f142a;border-color:#d43b54}button:hover{filter:brightness(1.15)}
+h2{font-size:16px;margin:0 0 12px}.videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.video{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--panel);min-width:0}.video .name{flex:1;min-width:0;font-size:13px;font-weight:650}.video .num{color:var(--muted);font-size:10px;margin-right:8px}
+.overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:#050509f5;backdrop-filter:blur(14px)}.gate{width:min(100%,410px);padding:27px;border:1px solid #672638;border-radius:18px;background:#171118;text-align:center}.icon{font-size:27px;color:#ff7185;margin-bottom:13px}.gate h1{font-size:21px;letter-spacing:.06em;margin:0 0 10px}.gate p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 18px}.gate button{width:100%}.gate button+button{margin-top:8px}.field{width:100%;padding:12px;border:1px solid #49313b;border-radius:9px;background:#09090d;color:white;text-align:center;font-size:20px;letter-spacing:.45em;margin:4px 0 10px;outline:none}.error{min-height:17px;color:#ff8191;font-size:11px;margin-top:8px}
+@media(max-width:600px){main{margin-top:14px}.videos{grid-template-columns:1fr}.bar{align-items:flex-start}.gate{padding:23px}}
 </style>
 </head>
 <body>
-<div class="overlay" id="ageGate">
- <section class="gate"><div class="lockicon">18+</div><div class="eyebrow">Adults only</div><h1>AGE CONFIRMATION</h1>
- <p>This private area is intended only for adults aged 18 or older, or the higher age of majority where you live. Confirm only if you are legally allowed to access adult-oriented services in your location.</p>
- <button class="btn primary" id="ageYes">I am 18+ and legally permitted</button>
- <button class="btn" id="ageNo" style="margin-top:9px">Leave</button>
- <p class="gatefoot">Age confirmation is not formal identity or age verification.</p></section>
-</div>
-<div class="overlay hidden" id="loginGate">
- <form class="gate" id="loginForm"><div class="lockicon">⌑</div><div class="eyebrow">Restricted project</div><h1>HUT ACCESS</h1>
- <p>Enter the access code to open the private video lounge.</p>
- <input class="field" id="passcode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="current-password" placeholder="••••" aria-label="Access code" required>
- <button class="btn primary" type="submit">UNLOCK HUT ↗</button><div class="error" id="loginError" aria-live="polite"></div>
- <p class="gatefoot">Private access · Do not share this code.</p></form>
-</div>
-<header class="top"><div class="wrap nav"><a class="brand" href="./">H<span>U</span>T</a><div class="navmeta">PRIVATE VIDEO LOUNGE · 18+</div></div></header>
-<main class="wrap hidden" id="app">
- <section class="hero"><div><div class="eyebrow">HUT / Hidden video lounge</div><h1>Private.<br>Personal.<br>On your terms.</h1><p>A private video discovery interface for opening permitted third-party embeds. No third-party videos are copied or hosted here.</p></div><div class="mark">18+</div></section>
- <div class="notice"><b>Content and safety:</b> Adults only. Use only lawful content featuring consenting adults and official embed/player URLs. Do not upload, save, or share content without the necessary rights and consent. This site does not scrape providers or bypass their restrictions.</div>
- <section class="panel">
-  <h2>Video preview</h2><p class="sub">Official provider embed URLs play in this page when the provider permits framing. Some providers block embedded playback or restrict access by region.</p>
-  <div class="player" id="player"><div class="placeholder"><strong>HUT PLAYER STANDBY</strong><span>Add a provider's official embed URL below, then choose Preview.<br>Random preview works from your locally saved embed list.</span></div></div>
-  <div class="playerbar"><span class="now" id="nowPlaying">No video selected</span><div class="row"><button class="btn" id="randomBtn">↻ Random preview</button><button class="btn" id="nextBtn">Next video →</button><button class="btn" id="fullBtn">⛶ Fullscreen</button></div></div>
- </section>
- <section class="panel">
-  <h2>Add an official embed</h2><p class="sub">Paste an embed URL copied from the provider's official Share / Embed option. Ordinary watch-page URLs are not accepted.</p>
-  <div class="row"><select class="field" id="provider" aria-label="Video provider" style="max-width:190px;flex:0 1 190px"><option value="xvideos">xVideos</option><option value="pornhub">Pornhub</option><option value="xhamster">xHamster</option></select><input class="field" id="embedUrl" type="url" placeholder="https://provider.example/embed/..." autocomplete="off"><button class="btn primary" id="addBtn">Add to list</button></div>
-  <div class="sub" id="addMessage" style="margin:10px 0 0" aria-live="polite">Embed URLs are stored only in this browser on this device.</div>
-  <div class="list" id="savedList"></div>
- </section>
- <section class="panel">
-  <h2>Provider websites</h2><p class="sub">Open providers directly. HUT does not fetch or scrape their catalogues.</p>
-  <div class="sources">
-   <article class="source"><b>xVideos</b><p>Official website. Use its own share/embed controls where available.</p><a href="https://www.xvideos.com/" target="_blank" rel="noopener noreferrer">Open xVideos ↗</a></article>
-   <article class="source"><b>Pornhub</b><p>Official website. Embed availability and regional access may vary.</p><a href="https://www.pornhub.com/" target="_blank" rel="noopener noreferrer">Open Pornhub ↗</a></article>
-   <article class="source"><b>xHamster</b><p>Official website. Follow the provider's terms and access restrictions.</p><a href="https://xhamster.com/" target="_blank" rel="noopener noreferrer">Open xHamster ↗</a></article>
-  </div>
- </section>
- <section class="panel"><h2>Session controls</h2><p class="sub">Lock this page again when you finish. Saved embed URLs remain in this browser until cleared.</p><div class="row"><button class="btn" id="lockBtn">Lock HUT</button><button class="btn" id="clearBtn">Clear saved embeds</button></div></section>
+<div class="overlay" id="ageGate"><section class="gate"><div class="icon">18+</div><h1>AGE CONFIRMATION</h1><p>Confirm that you are 18 or older and legally permitted to access this content in your location.</p><button class="primary" id="ageYes">I AM 18+</button><button id="ageNo">Leave</button></section></div>
+<div class="overlay hidden" id="loginGate"><form class="gate" id="loginForm"><div class="icon">⌑</div><h1>HUT ACCESS</h1><p>Enter your access code.</p><input class="field" id="passcode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="current-password" placeholder="••••" required><button class="primary" type="submit">UNLOCK</button><div class="error" id="loginError" aria-live="polite"></div></form></div>
+<header>H<span>U</span>T <small>18+</small></header>
+<main class="hidden" id="app">
+ <div class="player" id="player"><div class="empty">Select a video below</div></div>
+ <div class="bar"><span class="now" id="nowPlaying">No video selected</span><div class="actions"><button id="nextBtn">Next video</button><button id="fullBtn">Fullscreen</button><button id="lockBtn">Lock</button></div></div>
+ <h2>Videos</h2><div class="videos" id="savedList"></div>
 </main>
-<footer>HUT · PRIVATE ADULTS-ONLY PROJECT · 18+ · Respect consent, privacy, copyright and local law.</footer>
 <script>
-(()=> {
- const $=id=>document.getElementById(id), KEY='hut_embed_list_v1', AUTH='hut_session_ok';
- const allowed={
-  xvideos:{hosts:['xvideos.com','www.xvideos.com'],paths:['/embedframe/']},
-  pornhub:{hosts:['pornhub.com','www.pornhub.com'],paths:['/embed/']},
-  xhamster:{hosts:['xhamster.com','www.xhamster.com'],paths:['/embed/','/embedframe/']}
- };
+(()=>{
+ const $=id=>document.getElementById(id),KEY='hut_embed_list_v1',AUTH='hut_session_ok';
  const salt=new TextEncoder().encode('HUT-static-demo-2026');
  const expected='bLfP1I3Q+2KM0FnApjTtSidLR2LGCMGJFyOJI9EIQbM=';
- const starterItems=[{provider:'pornhub',url:'https://www.pornhub.com/embed/661d80df6ccf0',title:'Kylei Palvin · Video 02'},{provider:'pornhub',url:'https://www.pornhub.com/embed/6b1abf3a0e3ae',title:'Kylei Palvin · Video 01'}];
+ const starterItems=[
+  {provider:'pornhub',url:'https://www.pornhub.com/embed/661d80df6ccf0',title:'Kylei Palvin · Video 02'},
+  {provider:'pornhub',url:'https://www.pornhub.com/embed/6b1abf3a0e3ae',title:'Kylei Palvin · Video 01'}
+ ];
  let items=loadItems(),active=-1,failures=0,lockUntil=0;
- function loadItems(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');const saved=Array.isArray(x)?x.filter(v=>v&&typeof v.url==='string'&&allowed[v.provider]):[];for(const item of starterItems){if(!saved.some(v=>v.url===item.url))saved.unshift(item)}return saved}catch{return starterItems.slice()}}
- function saveItems(){localStorage.setItem(KEY,JSON.stringify(items))}
+ function loadItems(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');const saved=Array.isArray(x)?x.filter(v=>v&&typeof v.url==='string'&&typeof v.provider==='string'):[];for(const item of starterItems){if(!saved.some(v=>v.url===item.url))saved.unshift(item)}return saved}catch{return starterItems.slice()}}
  function digest(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
- async function checkCode(value){
-  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(value),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:180000,hash:'SHA-256'},material,256);
-  return digest(bits)===expected;
- }
- function showLogin(){ $('app').classList.add('hidden');$('loginGate').classList.remove('hidden');$('passcode').value='';$('loginError').textContent='';setTimeout(()=>$('passcode').focus(),80)}
- function unlock(){ $('loginGate').classList.add('hidden');$('app').classList.remove('hidden');sessionStorage.setItem(AUTH,'1');renderList() }
- function lock(){sessionStorage.removeItem(AUTH);$('player').innerHTML='<div class="placeholder"><strong>HUT PLAYER LOCKED</strong><span>Unlock HUT to continue.</span></div>';$('nowPlaying').textContent='Session locked';showLogin()}
- function validEmbed(raw,provider){
-  try{const u=new URL(raw);const rule=allowed[provider];if(u.protocol!=='https:'||!rule||!rule.hosts.includes(u.hostname.toLowerCase())||!rule.paths.some(p=>u.pathname.startsWith(p)))return null;return u.href}catch{return null}
- }
- function play(item,index){
-  if(!item)return;
-  active=index;
-  const frame=document.createElement('iframe');
-  frame.src=item.url;frame.title='HUT video preview';frame.loading='eager';
-  frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';
-  frame.allowFullscreen=true;
-  frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups allow-forms');
-  $('player').replaceChildren(frame);
-  $('nowPlaying').textContent=(item.title||item.provider.toUpperCase())+' · '+(index+1)+' / '+items.length;
-  renderList();
- }
- function renderList(){
-  const list=$('savedList');list.replaceChildren();
-  if(!items.length){const p=document.createElement('p');p.className='sub';p.textContent='No embed URLs saved yet. Add an official embed URL above.';list.append(p);return}
-  items.forEach((item,i)=>{
-   const row=document.createElement('div');row.className='item';
-   const label=document.createElement('span');label.textContent=(item.title||item.provider.toUpperCase())+' · '+item.provider.toUpperCase();
-   const playBtn=document.createElement('button');playBtn.className='btn';playBtn.textContent='Preview';playBtn.onclick=()=>play(item,i);
-   const del=document.createElement('button');del.className='btn';del.textContent='Remove';del.onclick=()=>{items.splice(i,1);if(active===i){active=-1;$('player').innerHTML='<div class="placeholder"><strong>HUT PLAYER STANDBY</strong><span>Select another saved preview.</span></div>';$('nowPlaying').textContent='No video selected'}saveItems();renderList()};
-   row.append(label,playBtn,del);list.append(row);
-  });
- }
+ async function checkCode(value){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(value),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:180000,hash:'SHA-256'},key,256);return digest(bits)===expected}
+ function showLogin(){$('app').classList.add('hidden');$('loginGate').classList.remove('hidden');$('passcode').value='';$('loginError').textContent=''}
+ function unlock(){$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');sessionStorage.setItem(AUTH,'1');renderList()}
+ function lock(){sessionStorage.removeItem(AUTH);$('player').innerHTML='<div class="empty">Locked</div>';$('nowPlaying').textContent='';showLogin()}
+ function play(item,index){if(!item)return;active=index;const frame=document.createElement('iframe');frame.src=item.url;frame.title='Video player';frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups allow-forms');$('player').replaceChildren(frame);$('nowPlaying').textContent=item.title||('Video '+(index+1));renderList()}
+ function renderList(){const list=$('savedList');list.replaceChildren();items.forEach((item,i)=>{const row=document.createElement('div');row.className='video';const name=document.createElement('div');name.className='name';name.textContent=item.title||('Video '+(i+1));const number=document.createElement('span');number.className='num';number.textContent=String(i+1).padStart(2,'0');const btn=document.createElement('button');btn.className='primary';btn.textContent='Play';btn.onclick=()=>play(item,i);row.append(number,name,btn);list.append(row)})}
  $('ageYes').onclick=()=>{$('ageGate').classList.add('hidden');if(sessionStorage.getItem(AUTH)==='1')unlock();else showLogin()};
- $('ageNo').onclick=()=>{document.body.innerHTML='<main style="max-width:600px;margin:15vh auto;text-align:center;padding:24px"><h1>Access not continued</h1><p>You can close this tab.</p></main>'};
- $('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();if(Date.now()<lockUntil){$('loginError').textContent='Please wait before trying again.';return}
-  const btn=e.submitter;btn.disabled=true;
-  try{if(await checkCode($('passcode').value)){failures=0;unlock()}else{failures++;$('loginError').textContent='Incorrect access code.';if(failures>=5){lockUntil=Date.now()+60000;failures=0;$('loginError').textContent='Too many attempts. Try again in 60 seconds.'}}}
-  catch{$('loginError').textContent='Secure verification is unavailable in this browser.'}
-  finally{btn.disabled=false}
- });
- $('addBtn').onclick=()=>{
-  const provider=$('provider').value,url=validEmbed($('embedUrl').value.trim(),provider);
-  if(!url){$('addMessage').textContent='Invalid URL. Use a HTTPS official embed URL from the selected provider.';return}
-  if(items.some(x=>x.url===url)){$('addMessage').textContent='This embed is already in your list.';return}
-  items.push({provider,url});saveItems();$('embedUrl').value='';$('addMessage').textContent='Embed saved locally. Select Preview or Random preview.';renderList();
- };
- function random(){if(!items.length){$('addMessage').textContent='Add at least one official embed URL before using Random preview.';return}
-  let i=items.length===1?0:Math.floor(Math.random()*items.length);if(items.length>1&&i===active)i=(i+1)%items.length;play(items[i],i)
- }
- $('randomBtn').onclick=random;$('nextBtn').onclick=random;
- $('fullBtn').onclick=()=>{const f=$('player').querySelector('iframe');if(f?.requestFullscreen)f.requestFullscreen();else $('player').requestFullscreen?.()};
+ $('ageNo').onclick=()=>{document.body.innerHTML='<main style="margin:15vh auto;text-align:center"><h2>Access not continued</h2></main>'};
+ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(Date.now()<lockUntil){$('loginError').textContent='Please wait before trying again.';return}const btn=e.submitter;btn.disabled=true;try{if(await checkCode($('passcode').value)){failures=0;unlock()}else{failures++;$('loginError').textContent='Incorrect access code.';if(failures>=5){lockUntil=Date.now()+60000;failures=0;$('loginError').textContent='Too many attempts. Wait 60 seconds.'}}}catch{$('loginError').textContent='Verification unavailable in this browser.'}finally{btn.disabled=false}});
+ $('nextBtn').onclick=()=>{if(items.length)play(items[(active+1)%items.length],(active+1)%items.length)};
+ $('fullBtn').onclick=()=>{const frame=$('player').querySelector('iframe');if(frame?.requestFullscreen)frame.requestFullscreen();else $('player').requestFullscreen?.()};
  $('lockBtn').onclick=lock;
- $('clearBtn').onclick=()=>{if(confirm('Clear all locally saved HUT embed URLs?')){items=[];active=-1;saveItems();renderList();$('player').innerHTML='<div class="placeholder"><strong>HUT PLAYER STANDBY</strong><span>Saved list cleared.</span></div>';$('nowPlaying').textContent='No video selected'}};
- if($('ageGate').classList.contains('hidden'))showLogin();
 })();
 </script>
 </body>
