@@ -21,7 +21,7 @@ All write operations use the configured GitHub token. The server rejects direct 
 - `GITHUB_REPO` — optional, defaults to `Apokolips`
 - `PORT` — supplied by the host
 
-Never commit secrets to Git.
+Never commit secrets to Git. Add secrets only through the hosting provider's environment-variable settings.
 
 ## Local run
 ```sh
@@ -33,13 +33,20 @@ MCP_ACCESS_TOKEN=replace-me GITHUB_TOKEN=github_pat_xxx npm start
 Health: `/health`  
 MCP endpoint: `/mcp` (Streamable HTTP, bearer authentication)
 
-## Render deployment
-Create a Node web service from this repository:
-- Root directory: repository root
-- Build command: `cd mcp-server && npm install`
-- Start command: `cd mcp-server && npm start`
-- Region: Singapore
-- Plan: Free for initial testing (may spin down when idle)
-- Add `MCP_ACCESS_TOKEN` and `GITHUB_TOKEN` as secret environment variables.
+## Railway deployment
+Create a **separate Railway service** from this GitHub repository. Do not modify or replace the existing WaveForge service.
 
-The MCP service is independent of GitHub Pages and WaveForge. Do not point the main website or existing WaveForge service at this server.
+- Repository: `lakindusathsara44-bit/Apokolips`
+- Branch: `main` (after this change is merged)
+- Root Directory: `/mcp-server`
+- Builder: Dockerfile (Railway should detect `mcp-server/Dockerfile` from the service root)
+- Healthcheck Path: `/health`
+- Generate a public HTTPS domain for the service.
+
+Add these variables in the Railway service's Variables tab:
+- `MCP_ACCESS_TOKEN` — a long, random secret used as the bearer token by Claude
+- `GITHUB_TOKEN` — a fine-grained GitHub token limited to this repository, with only the required Contents, Pull requests, Actions and Metadata permissions
+
+After deployment, the remote MCP URL is `https://YOUR-RAILWAY-DOMAIN/mcp`. Keep the token private and enter it into Claude's connector authentication settings; never paste it into chat or commit it to Git.
+
+The MCP service is independent of GitHub Pages and WaveForge.
