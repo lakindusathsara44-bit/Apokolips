@@ -54,7 +54,7 @@
     if(!['wind','temperature','pressure'].includes(key)){stopWindParticles();if(state.map?.getLayer('weather-grid-raster'))state.map.setLayoutProperty('weather-grid-raster','visibility','none');}
     if(key==='rainfall'){stopWindParticles();$('imagery-date').style.display='none';loadRainRadar();return;}
     if(info.type==='grid'){loadGridLayer(key);return;}
-    if(info.type==='gibs'){stopWindParticles();$('imagery-date').style.display='';$('timeline-top').querySelector('b').textContent='Satellite imagery date';$('timeline-range').oninput=e=>{const offset=7-Number(e.target.value);state.gibsDate=day(offset);$('imagery-date').value=state.gibsDate;$('imagery-date-label').textContent='Selected date · '+state.gibsDate;addGibsLayer(state.active);};addGibsLayer(key);return;}
+    if(info.type==='gibs'){stopWindParticles();$('imagery-date').style.display='';$('.timeline-top').querySelector('b').textContent='Satellite imagery date';$('timeline-range').oninput=e=>{const offset=7-Number(e.target.value);state.gibsDate=day(offset);$('imagery-date').value=state.gibsDate;$('imagery-date-label').textContent='Selected date · '+state.gibsDate;addGibsLayer(state.active);};addGibsLayer(key);return;}
     if(state.map?.getLayer('gibs-overlay'))state.map.setLayoutProperty('gibs-overlay','visibility','none');
     if(info.type==='feed'){stopWindParticles();loadCyclones();$('map-footnote').textContent='GDACS event feed. Event availability and update intervals are controlled by the source.';return;}
     if(info.type==='point'||info.type==='marine'){if(state.selected)loadPointData(state.selected.lat,state.selected.lon);else $('map-footnote').textContent='Tap or click anywhere on the map to load '+info.title.toLowerCase()+'. The selected layer value will be highlighted in the inspector.';return;}
@@ -178,7 +178,7 @@
       if(!manifest.host||!frames.length)throw new Error('No recent radar frames are available.');
       state.radarHost=manifest.host;state.radarFrames=frames;state.radarIndex=frames.length-1;
       showRadarFrame(state.radarIndex);setStatus('radar-status','PAST FRAMES OK');
-      $('timeline-top').querySelector('b').textContent='Radar timeline';
+      $('.timeline-top').querySelector('b').textContent='Radar timeline';
       $('timeline-range').min='0';$('timeline-range').max=String(frames.length-1);$('timeline-range').value=String(state.radarIndex);
       $('timeline-range').oninput=e=>{stopRadarPlayback();showRadarFrame(Number(e.target.value));};
       $('imagery-date').style.display='none';
