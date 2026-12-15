@@ -135,8 +135,8 @@ function makeServer() {
     inputSchema: { workflow_file: z.string().min(1), ref: z.string().min(1), confirm: z.literal("RUN_WORKFLOW") }
   }, async ({ workflow_file, ref }) => {
     const workflow = safePath(workflow_file);
-    if (!workflow.startsWith(".github/workflows/") || !workflow.endsWith((".yml", ".yaml"))) throw new Error("Provide a workflow file under .github/workflows/.");
-    await gh(`${base}/actions/workflows/${encodeURIComponent(workflow).replace(/%2F/g, "%2F")}/dispatches`, { method: "POST", body: JSON.stringify({ ref }) });
+    if (workflow.includes("/") || !workflow.endsWith((".yml", ".yaml"))) throw new Error("Provide a workflow filename such as ci.yml (not a path).");
+    await gh(`${base}/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, { method: "POST", body: JSON.stringify({ ref }) });
     return text({ accepted: true, workflow: workflow_file, ref });
   });
 
