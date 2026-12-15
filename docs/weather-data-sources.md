@@ -9,10 +9,10 @@ This page is a static frontend. It does not claim that all twelve requested laye
 | Satellite Visible | NASA GIBS / MODIS Terra | WMTS raster tiles | Daily near-real-time observation; not live video |
 | Infrared | NASA GIBS / MODIS Terra Band 31 daytime brightness temperature | WMTS raster tiles | Day product and polar-orbiting coverage; not continuous geostationary imagery |
 | Water Vapor | NASA GIBS / MODIS Terra 5 km daytime water vapour | WMTS raster tiles | Day product; observation gaps and latency apply |
-| Rainfall | RainViewer Weather Maps API | Global composite radar raster tiles, latest past frame | Radar coverage varies; transparent regions are not proof of dry weather. Free tier is for personal/educational use and attribution is required. Open-Meteo point rainfall remains available in the inspector. |
-| Wind | Open-Meteo weather models | Adaptive grid of model samples over visible map plus point sample | Model estimate, not direct satellite observation; grid is sampled, not a continuous analysis field. |
-| Temperature | Open-Meteo weather models | Adaptive grid of 2 m temperature samples over visible map plus point sample | Sampled model values, not a continuous analysis field. |
-| Pressure | Open-Meteo weather models | Adaptive grid of mean sea-level pressure samples over visible map plus point sample | Sampled model values, not a continuous analysis field. |
+| Rainfall | RainViewer Weather Maps API | Selectable and animated historical radar frames (past 2 hours, 10-minute intervals where available) | Past radar only; coverage varies and transparent regions are not proof of dry weather. The public API is for personal/educational use and requires attribution. No nowcast is supplied by this endpoint. |
+| Wind | Open-Meteo automatic best-match model | 10 × 9 visible-map sample grid, interpolated raster field, plus animated directional particles | Model estimate; raster is spatially interpolated from model samples, not a direct observation or a native provider raster. |
+| Temperature | Open-Meteo automatic best-match model | 10 × 9 visible-map sample grid rendered as a smooth interpolated raster, plus point sample | Model estimate; smooth display does not increase the underlying model resolution. |
+| Pressure | Open-Meteo automatic best-match model | 10 × 9 visible-map sample grid rendered as a smooth interpolated raster, plus point sample | Model estimate; smooth display does not increase the underlying model resolution. |
 | Ocean | Open-Meteo Marine | Point sample on map click | Marine model coverage/variables depend on location |
 | Cyclones | GDACS RSS | RSS parsing and coordinate markers when supplied | Feed may be unavailable cross-origin; confirm official advisories |
 
@@ -22,7 +22,8 @@ This page is a static frontend. It does not claim that all twelve requested laye
 - Lightning: regional observations from GOES GLM and EUMETSAT MTG LI. There is no single free, uniform, global real-time lightning feed.
 - Weather Alerts: ingest GDACS plus official national meteorological CAP/RSS feeds. GDACS is not a substitute for national warnings.
 - Global rainfall forecast raster: NASA GPM IMERG products require a proper raster/NetCDF processing path before browser display. Recent observed radar is integrated through RainViewer, but its radar coverage is uneven.
-- Global wind, temperature and pressure rasters: process NOAA GFS or ECMWF Open Data GRIB files into tiles. ECMWF Open Data redistribution must follow its CC BY 4.0 attribution requirements and selected-product availability.
+- Native global wind, temperature and pressure rasters: current smooth fields are interpolated from Open-Meteo point samples for display. For provider-native high-resolution weather tiles, deploy a backend pipeline that ingests NOAA GFS or ECMWF Open Data GRIB files and publishes georeferenced raster tiles. ECMWF Open Data redistribution must follow its CC BY 4.0 attribution requirements and selected-product availability.
+- Himawari-9 geostationary satellite: JMA HimawariCloud access is registration-restricted to National Meteorological and Hydrological Services in the coverage area. NOAA's open Himawari-9 archive is a separate cloud data product that requires a processing/tiling pipeline; it is not a drop-in browser tile endpoint. Do not label the current daily MODIS layer as live Himawari imagery.
 
 ## Free-use and licensing notes
 
