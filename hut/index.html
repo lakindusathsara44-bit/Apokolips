@@ -75,7 +75,7 @@ footer{border-top:1px solid var(--line);padding:22px 12px;text-align:center;colo
  const salt=new TextEncoder().encode('HUT-static-demo-2026');
  const expected='bLfP1I3Q+2KM0FnApjTtSidLR2LGCMGJFyOJI9EIQbM=';
  let items=loadItems(),active=-1,failures=0,lockUntil=0;
- const starterItems=[{provider:'pornhub',url:'https://www.pornhub.com/embed/6b1abf3a0e3ae',title:'Kylei Palvin · Video 01'}];
+ const starterItems=[{provider:'pornhub',url:'https://www.pornhub.com/embed/661d80df6ccf0',title:'Kylei Palvin · Video 02'},{provider:'pornhub',url:'https://www.pornhub.com/embed/6b1abf3a0e3ae',title:'Kylei Palvin · Video 01'}];
  function loadItems(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');const saved=Array.isArray(x)?x.filter(v=>v&&typeof v.url==='string'&&allowed[v.provider]):[];for(const item of starterItems){if(!saved.some(v=>v.url===item.url))saved.unshift(item)}return saved}catch{return starterItems.slice()}}
  function saveItems(){localStorage.setItem(KEY,JSON.stringify(items))}
  function digest(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
