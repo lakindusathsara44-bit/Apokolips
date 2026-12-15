@@ -132,11 +132,11 @@
       const cx=canvas.getContext('2d'),img=cx.createImageData(w,h);
       const rgba=config.colors.map(hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]);
       for(let py=0;py<h;py++)for(let px=0;px<w;px++){
-        const lon=west+(east-west)*px/(w-1),lat=north-(north-south)*py/(h-1);
-        let near=samples.map(p=>({p,d:(p.lon-lon)**2*Math.cos(lat*Math.PI/180)**2+(p.lat-lat)**2})).sort((a,b)=>a.d-b.d).slice(0,4);
-        let total=0,value=0;for(const n of near){const wt=1/Math.max(n.d,.00001);total+=wt;value+=n.p.value*wt;}value/=total;
+        const gx=px/(w-1)*(cols-1),gy=py/(h-1)*(rows-1),x0=Math.min(cols-2,Math.floor(gx)),y0=Math.min(rows-2,Math.floor(gy)),fx=gx-x0,fy=gy-y0;
+        const a=samples[y0*cols+x0]?.value??samples[0].value,b=samples[y0*cols+x0+1]?.value??a,c=samples[(y0+1)*cols+x0]?.value??a,d=samples[(y0+1)*cols+x0+1]?.value??a;
+        const value=(a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;
         const t=Math.max(0,Math.min(1,(value-config.min)/(config.max-config.min)))*(rgba.length-1),idx=Math.min(rgba.length-2,Math.floor(t)),f=t-idx;
-        const off=(py*w+px)*4;img.data[off]=rgba[idx][0]*(1-f)+rgba[idx+1][0]*f;img.data[off+1]=rgba[idx][1]*(1-f)+rgba[idx+1][1]*f;img.data[off+2]=rgba[idx][2]*(1-f)+rgba[idx+1][2]*f;img.data[off+3]=Math.round(150*Math.min(1,Math.max(.12,Math.min(1,near[0].d*120+0.35))));
+        const off=(py*w+px)*4;img.data[off]=rgba[idx][0]*(1-f)+rgba[idx+1][0]*f;img.data[off+1]=rgba[idx][1]*(1-f)+rgba[idx+1][1]*f;img.data[off+2]=rgba[idx][2]*(1-f)+rgba[idx+1][2]*f;img.data[off+3]=150;
       }
       cx.putImageData(img,0,0);
       if(state.map.getLayer('weather-grid-raster'))state.map.removeLayer('weather-grid-raster');
