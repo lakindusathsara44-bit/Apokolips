@@ -105,8 +105,7 @@
     try{
       const list=await fetchExpTech('/api/v2/tiles/wind/'+model+'/list');
       if(!Array.isArray(list)||!list.length)throw new Error('No '+model.toUpperCase()+' forecast frames are currently available.');
-      state.windFrames=list;state.windIndex=list.findIndex(x=>x.t>=Date.now()/1000);
-      if(state.windIndex<0)state.windIndex=list.length-1;
+      state.windFrames=list;const now=Math.floor(Date.now()/1000);state.windIndex=list.reduce((best,item,i)=>Math.abs(item.t-now)<Math.abs(list[best].t-now)?i:best,0);
       showWindFrame(state.windIndex);
       setStatus('wind-tile-status',model.toUpperCase()+' READY');
       $('radar-play').onclick=()=>{
