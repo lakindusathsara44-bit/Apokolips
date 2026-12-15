@@ -2,13 +2,14 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const day = (offset=1) => { const d=new Date(); d.setUTCDate(d.getUTCDate()-offset); return d.toISOString().slice(0,10); };
-  const state = { map:null, active:'visible', marker:null, stormMarkers:[], selected:null, lastWeather:null, gibsDate:day(1), radarFrame:null, radarFrames:[], radarIndex:0, radarTimer:0 };
+  const state = { map:null, active:'visible', marker:null, stormMarkers:[], selected:null, lastWeather:null, gibsDate:day(1), radarFrame:null, radarFrames:[], radarIndex:0, radarTimer:0, satelliteFrames:[], satelliteIndex:0, windFrames:[], windIndex:0, windModel:'gfs', exptechApi:'https://api.core-tnn1.exptech.dev', exptechStatic:'https://static.core-tnn1.exptech.dev' };
   const layerInfo = {
-    visible:{label:'SATELLITE VISIBLE',type:'gibs',id:'MODIS_Terra_CorrectedReflectance_TrueColor',format:'jpg',title:'NASA MODIS true colour'},
-    infrared:{label:'INFRARED',type:'gibs',id:'MODIS_Terra_Brightness_Temp_Band31_Day',format:'png',title:'MODIS thermal brightness temperature'},
-    'water-vapor':{label:'WATER VAPOR',type:'gibs',id:'MODIS_Terra_Water_Vapor_5km_Day',format:'png',title:'MODIS water vapour (day)'},
-    rainfall:{label:'RAINFALL RADAR',type:'radar',title:'RainViewer global composite radar · past observations'},
-    wind:{label:'WIND FIELD',type:'grid',title:'Open-Meteo wind speed model grid'},
+    visible:{label:'HIMAWARI-9 TRUE COLOR',type:'satellite',channel:'truecolor',title:'JMA Himawari-9 true-colour imagery'},
+    infrared:{label:'HIMAWARI-9 INFRARED',type:'satellite',channel:'13',style:'jma',title:'Himawari-9 AHI channel 13 infrared'},
+    'water-vapor':{label:'HIMAWARI-9 WATER VAPOUR',type:'satellite',channel:'watervapor',title:'Himawari-9 water vapour imagery'},
+    'cloud-top':{label:'CLOUD TOP',type:'satellite',channel:'cloudtop',title:'NOAA cloud-top temperature retrieval from Himawari-9'},
+    rainfall:{label:'RAINFALL RADAR',type:'radar',title:'RainViewer past radar observations'},
+    wind:{label:'GLOBAL WIND FORECAST',type:'windtiles',title:'NOAA GFS / ECMWF 10 m wind forecast'},
     temperature:{label:'TEMPERATURE FIELD',type:'grid',title:'Open-Meteo 2 m air temperature model grid'},
     pressure:{label:'PRESSURE FIELD',type:'grid',title:'Open-Meteo mean sea-level pressure model grid'},
     cyclones:{label:'CYCLONES',type:'feed',title:'GDACS tropical cyclone events'},
@@ -26,23 +27,100 @@
     state.map=new maplibregl.Map({container:'weather-map',style,center:[15,12],zoom:2,minZoom:1,maxZoom:9,renderWorldCopies:true,attributionControl:false});
     state.map.addControl(new maplibregl.NavigationControl({showCompass:true}), 'top-right');
     state.map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
-    state.map.on('load',()=>{ $('map-loading').classList.add('hidden'); addGibsLayer('visible'); setStatus('gibs-status','READY'); updateZoom(); });
+    state.map.on('load',()=>{ $('map-loading').classList.add('hidden'); loadExpTechSatellite('visible'); updateZoom(); });
     state.map.on('zoom',updateZoom);
-    state.map.on('moveend',()=>{if(['wind','temperature','pressure'].includes(state.active))loadGridLayer(state.active);});
+    state.map.on('moveend',()=>{if(['temperature','pressure'].includes(state.active))loadGridLayer(state.active);});
     state.map.on('click',e=>selectPoint(e.lngLat.lat,e.lngLat.lng));
-    state.map.on('error',e=>{if(e?.sourceId==='gibs-overlay')setStatus('gibs-status','CHECK FEED');if(e?.sourceId==='rainfall-radar')setStatus('radar-status','CHECK FEED');});
+    state.map.on('error',e=>{if(e?.sourceId==='exptech-satellite')setStatus('gibs-status','TILE ERROR');if(e?.sourceId==='exptech-wind')setStatus('wind-tile-status','TILE ERROR');if(e?.sourceId==='gibs-overlay')setStatus('gibs-status','CHECK FEED');if(e?.sourceId==='rainfall-radar')setStatus('radar-status','CHECK FEED');});
   }
   function updateZoom(){if(state.map)$('zoom-readout').textContent='ZOOM '+state.map.getZoom().toFixed(1);}
-  function addGibsLayer(key){
-    const info=layerInfo[key], map=state.map;if(!map||!info?.id)return;
-    if(map.getLayer('gibs-overlay'))map.removeLayer('gibs-overlay');
-    if(map.getSource('gibs-overlay'))map.removeSource('gibs-overlay');
-    const url='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'+info.id+'/default/'+state.gibsDate+'/GoogleMapsCompatible_Level9/{z}/{y}/{x}.'+info.format;
-    map.addSource('gibs-overlay',{type:'raster',tiles:[url],tileSize:256, minzoom:0,maxzoom:9});
-    map.addLayer({id:'gibs-overlay',type:'raster',source:'gibs-overlay',paint:{'raster-opacity':0.78,'raster-fade-duration':200}});
-    setStatus('gibs-status','REQUESTED');
-    $('map-footnote').textContent=info.title+' · Observation date '+state.gibsDate+' · NASA GIBS. Actual acquisition and publication time may differ.';
+  function decodeDeltaTimes(list){const out=[];for(let i=0;i<(list||[]).length;i++)out.push(i===0?list[i]:out[i-1]+list[i]);return out;}
+  async function fetchExpTech(path){
+    const nodes=[
+      {api:'https://api.core-tnn1.exptech.dev',static:'https://static.core-tnn1.exptech.dev'},
+      {api:'https://api.core-tyo1.exptech.dev',static:'https://static.core-tyo1.exptech.dev'}
+    ];
+    let last;
+    for(const node of nodes){try{const response=await fetch(node.api+path,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();state.exptechApi=node.api;state.exptechStatic=node.static;return data;}catch(error){last=error;}}
+    throw last||new Error('ExpTech public endpoints unavailable');
   }
+  function removeWeatherRaster(id){if(state.map?.getLayer(id))state.map.removeLayer(id);if(state.map?.getSource(id))state.map.removeSource(id);}
+  function setTimelineLabel(title,stamp){document.querySelector('.timeline-top b').textContent=title;$('imagery-date-label').textContent=stamp;}
+  function showSatelliteFrame(index){
+    if(!state.map||!state.satelliteFrames.length)return;
+    state.satelliteIndex=Math.max(0,Math.min(state.satelliteFrames.length-1,index));
+    const frame=state.satelliteFrames[state.satelliteIndex],info=layerInfo[state.active];
+    removeWeatherRaster('exptech-satellite');
+    const style=info.style||'normal',url=state.exptechStatic+'/api/v2/tiles/satellite/'+info.channel+'/'+style+'/'+frame+'/{z}/{x}/{y}.webp';
+    state.map.addSource('exptech-satellite',{type:'raster',tiles:[url],tileSize:256,minzoom:0,maxzoom:11,attribution:'JMA Himawari-9 via NOAA Open Data · ExpTech Studio'});
+    state.map.addLayer({id:'exptech-satellite',type:'raster',source:'exptech-satellite',paint:{'raster-opacity':.88,'raster-fade-duration':150}});
+    $('timeline-range').min='0';$('timeline-range').max=String(state.satelliteFrames.length-1);$('timeline-range').value=String(state.satelliteIndex);
+    $('timeline-range').oninput=e=>{stopRadarPlayback();showSatelliteFrame(Number(e.target.value));};
+    const stamp=new Date(frame*1000).toISOString().replace('T',' ').slice(0,16)+' UTC';
+    setTimelineLabel('Himawari-9 · 10-minute imagery',stamp);
+    $('map-footnote').textContent=info.title+' · scene '+stamp+' · JMA/NOAA Open Data, tiles by ExpTech. Satellite observation, not a forecast.';
+  }
+  async function loadExpTechSatellite(key){
+    const info=layerInfo[key];if(!state.map||!info?.channel)return;
+    stopRadarPlayback();$('imagery-date').style.display='none';$('wind-model-select').style.display='none';
+    setStatus('gibs-status','LOADING');
+    $('map-footnote').textContent='Loading latest Himawari-9 satellite scenes…';
+    try{
+      const list=await fetchExpTech('/api/v2/tiles/satellite/'+info.channel+'/list');
+      const frames=decodeDeltaTimes(list);
+      if(!frames.length)throw new Error('No recent satellite scenes are currently listed.');
+      state.satelliteFrames=frames;
+      showSatelliteFrame(frames.length-1);
+      setStatus('gibs-status','LIVE SCENES OK');
+      $('radar-play').onclick=()=>{
+        if(state.radarTimer){stopRadarPlayback();return;}
+        if(state.satelliteIndex>=frames.length-1)showSatelliteFrame(0);
+        $('radar-play').textContent='Ⅱ Pause';
+        state.radarTimer=setInterval(()=>{if(state.satelliteIndex>=frames.length-1){stopRadarPlayback();return;}showSatelliteFrame(state.satelliteIndex+1);},650);
+      };
+    }catch(error){
+      setStatus('gibs-status','UNAVAILABLE');
+      $('map-footnote').textContent='Himawari-9 tile service unavailable: '+error.message+'. NASA daily imagery remains documented as a separate fallback source; no fake live imagery is displayed.';
+    }
+  }
+  async function loadExpTechWind(model='gfs'){
+    if(!state.map)return;
+    stopRadarPlayback();stopWindParticles();$('imagery-date').style.display='none';$('wind-model-select').style.display='';
+    state.windModel=model;setStatus('wind-tile-status','LOADING');
+    $('map-footnote').textContent='Loading global '+model.toUpperCase()+' wind forecast frames…';
+    try{
+      const list=await fetchExpTech('/api/v2/tiles/wind/'+model+'/list');
+      if(!Array.isArray(list)||!list.length)throw new Error('No '+model.toUpperCase()+' forecast frames are currently available.');
+      state.windFrames=list;state.windIndex=list.findIndex(x=>x.t>=Date.now()/1000);
+      if(state.windIndex<0)state.windIndex=list.length-1;
+      showWindFrame(state.windIndex);
+      setStatus('wind-tile-status',model.toUpperCase()+' READY');
+      $('radar-play').onclick=()=>{
+        if(state.radarTimer){stopRadarPlayback();return;}
+        if(state.windIndex>=state.windFrames.length-1)showWindFrame(0);
+        $('radar-play').textContent='Ⅱ Pause';
+        state.radarTimer=setInterval(()=>{if(state.windIndex>=state.windFrames.length-1){stopRadarPlayback();return;}showWindFrame(state.windIndex+1);},650);
+      };
+    }catch(error){
+      setStatus('wind-tile-status','UNAVAILABLE');
+      $('map-footnote').textContent='Global '+model.toUpperCase()+' wind tiles unavailable: '+error.message+'. No interpolated substitute is displayed for the wind layer.';
+    }
+  }
+  function showWindFrame(index){
+    if(!state.map||!state.windFrames.length)return;
+    state.windIndex=Math.max(0,Math.min(state.windFrames.length-1,index));
+    const frame=state.windFrames[state.windIndex],model=state.windModel;
+    removeWeatherRaster('exptech-wind');
+    const url=state.exptechStatic+'/api/v2/tiles/wind/'+model+'/'+frame.c+'/'+frame.t+'/{z}/{x}/{y}.webp';
+    state.map.addSource('exptech-wind',{type:'raster',tiles:[url],tileSize:256,minzoom:0,maxzoom:11,attribution:(model==='gfs'?'NOAA GFS':'ECMWF Open Data CC BY 4.0')+' · ExpTech Studio'});
+    state.map.addLayer({id:'exptech-wind',type:'raster',source:'exptech-wind',paint:{'raster-opacity':.9,'raster-fade-duration':100}});
+    $('timeline-range').min='0';$('timeline-range').max=String(state.windFrames.length-1);$('timeline-range').value=String(state.windIndex);
+    $('timeline-range').oninput=e=>{stopRadarPlayback();showWindFrame(Number(e.target.value));};
+    const stamp=new Date(frame.t*1000).toISOString().replace('T',' ').slice(0,16)+' UTC';
+    setTimelineLabel(model.toUpperCase()+' forecast timeline',stamp);
+    $('map-footnote').textContent='10 m wind speed forecast · '+model.toUpperCase()+' · valid '+stamp+' · 0.25° model grid · forecast, not live observation. Source: '+(model==='gfs'?'NOAA GFS':'ECMWF Open Data')+', tiles by ExpTech.';
+  }
+  $('wind-model-select').addEventListener('change',e=>{if(state.active==='wind')loadExpTechWind(e.target.value);});
   function setActive(key){
     state.active=key;const info=layerInfo[key];$('active-layer-label').textContent=info.label;
     document.querySelectorAll('.metric').forEach(el=>el.classList.remove('focused'));
@@ -51,18 +129,22 @@
     document.querySelectorAll('.layer').forEach(b=>{const active=b.dataset.layer===key;b.classList.toggle('active',active);const s=b.querySelector('.layer-state');if(s)s.textContent=active?(info.type==='info'?'INFO':'ON'):'OFF';});
     if(key!=='rainfall'){stopRadarPlayback();if(state.map?.getLayer('rainfall-radar'))state.map.setLayoutProperty('rainfall-radar','visibility','none');}
     if(key!=='wind'&&state.map?.getLayer('weather-grid-raster'))state.map.setLayoutProperty('weather-grid-raster','visibility','none');
+    if(key!=='wind')removeWeatherRaster('exptech-wind');if(!['visible','infrared','water-vapor','cloud-top'].includes(key))removeWeatherRaster('exptech-satellite');
     if(!['wind','temperature','pressure'].includes(key)){stopWindParticles();if(state.map?.getLayer('weather-grid-raster'))state.map.setLayoutProperty('weather-grid-raster','visibility','none');}
-    if(key==='rainfall'){stopWindParticles();$('imagery-date').style.display='none';loadRainRadar();return;}
-    if(info.type==='grid'){loadGridLayer(key);return;}
-    if(info.type==='gibs'){stopWindParticles();$('imagery-date').style.display='';document.querySelector('.timeline-top').querySelector('b').textContent='Satellite imagery date';$('timeline-range').oninput=e=>{const offset=7-Number(e.target.value);state.gibsDate=day(offset);$('imagery-date').value=state.gibsDate;$('imagery-date-label').textContent='Selected date · '+state.gibsDate;addGibsLayer(state.active);};addGibsLayer(key);return;}
+    if(key==='rainfall'){stopWindParticles();$('imagery-date').style.display='none';$('wind-model-select').style.display='none';loadRainRadar();return;}
+    if(info.type==='windtiles'){loadExpTechWind($('wind-model-select').value||'gfs');return;}
+    if(info.type==='satellite'){loadExpTechSatellite(key);return;}
+    if(info.type==='grid'){ $('wind-model-select').style.display='none';loadGridLayer(key);return;}
+    if(info.type==='gibs'){stopWindParticles();$('imagery-date').style.display='';$('wind-model-select').style.display='none';document.querySelector('.timeline-top').querySelector('b').textContent='Satellite imagery date';$('timeline-range').oninput=e=>{const offset=7-Number(e.target.value);state.gibsDate=day(offset);$('imagery-date').value=state.gibsDate;$('imagery-date-label').textContent='Selected date · '+state.gibsDate;addGibsLayer(key);};addGibsLayer(key);return;}
     if(state.map?.getLayer('gibs-overlay'))state.map.setLayoutProperty('gibs-overlay','visibility','none');
-    if(info.type==='feed'){stopWindParticles();loadCyclones();$('map-footnote').textContent='GDACS event feed. Event availability and update intervals are controlled by the source.';return;}
-    if(info.type==='point'||info.type==='marine'){if(state.selected)loadPointData(state.selected.lat,state.selected.lon);else $('map-footnote').textContent='Tap or click anywhere on the map to load '+info.title.toLowerCase()+'. The selected layer value will be highlighted in the inspector.';return;}
-    if(key==='alerts'){stopWindParticles();$('map-footnote').textContent='Global hazard bulletins are linked through GDACS. National weather warnings are not yet aggregated in this page; confirm with your official meteorological authority.';return;}
-    if(key==='lightning'){stopWindParticles();$('map-footnote').textContent='Lightning observations are regional: GOES GLM covers the Americas and MTG LI covers Europe/Africa. No single free feed provides uniform real-time global coverage.';return;}
-    if(key==='cloud-motion'){stopWindParticles();$('map-footnote').textContent='Cloud-motion vectors require sequential satellite images and optical-flow processing. This layer is identified but not presented as live until that processing service is deployed.';}
+    if(info.type==='feed'){stopWindParticles();$('wind-model-select').style.display='none';loadCyclones();$('map-footnote').textContent='GDACS event feed. Event availability and update intervals are controlled by the source.';return;}
+    if(info.type==='point'||info.type==='marine'){$('wind-model-select').style.display='none';if(state.selected)loadPointData(state.selected.lat,state.selected.lon);else $('map-footnote').textContent='Tap or click anywhere on the map to load '+info.title.toLowerCase()+'. The selected layer value will be highlighted in the inspector.';return;}
+    if(key==='alerts'){stopWindParticles();$('wind-model-select').style.display='none';$('map-footnote').textContent='Global hazard bulletins are linked through GDACS. National weather warnings are not yet aggregated in this page; confirm with your official meteorological authority.';return;}
+    if(key==='lightning'){stopWindParticles();$('wind-model-select').style.display='none';$('map-footnote').textContent='Lightning observations are regional: GOES GLM covers the Americas and MTG LI covers Europe/Africa. No single free feed provides uniform real-time global coverage.';return;}
+    if(key==='cloud-motion'){stopWindParticles();$('wind-model-select').style.display='none';$('map-footnote').textContent='Cloud-motion vectors require sequential satellite images and optical-flow processing. This layer is identified but not presented as live until that processing service is deployed.';}
   }
   document.querySelectorAll('.layer').forEach(b=>b.addEventListener('click',()=>setActive(b.dataset.layer)));
+  $('radar-play').onclick=()=>{};
   let fieldCanvas=null, fieldParticles=[], fieldAnimation=0, fieldGrid=[], windResizeHandler=null;
   function stopWindParticles(){
     if(fieldAnimation)cancelAnimationFrame(fieldAnimation);
