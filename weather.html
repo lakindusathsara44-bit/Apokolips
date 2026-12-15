@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="./assets/weather/weather.css?v=1">
+  <link rel="stylesheet" href="./assets/weather/weather.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -35,15 +35,16 @@
         <div class="panel-head"><div><span class="eyebrow">MAP CONTROLS</span><h2>Data layers</h2></div><button id="reset-view" class="icon-button" title="Reset map view" aria-label="Reset map view">⌖</button></div>
         <div class="layer-group-label">SATELLITE OBSERVATIONS</div>
         <div class="layer-list" id="layer-list">
-          <button class="layer active" data-layer="visible"><span class="layer-icon">◉</span><span><b>Satellite Visible</b><small>NASA MODIS true colour</small></span><i class="layer-state">ON</i></button>
-          <button class="layer" data-layer="infrared"><span class="layer-icon">◐</span><span><b>Infrared</b><small>Thermal brightness imagery</small></span><i class="layer-state">OFF</i></button>
-          <button class="layer" data-layer="water-vapor"><span class="layer-icon">≋</span><span><b>Water Vapor</b><small>Atmospheric moisture imagery</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer active" data-layer="visible"><span class="layer-icon">◉</span><span><b>Satellite Visible</b><small>Himawari-9 true colour · 10 min</small></span><i class="layer-state">ON</i></button>
+          <button class="layer" data-layer="infrared"><span class="layer-icon">◐</span><span><b>Infrared</b><small>Himawari-9 IR channel 13</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer" data-layer="water-vapor"><span class="layer-icon">≋</span><span><b>Water Vapor</b><small>Himawari-9 water vapour</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer" data-layer="cloud-top"><span class="layer-icon">☁</span><span><b>Cloud Top</b><small>NOAA cloud-top temperature</small></span><i class="layer-state">OFF</i></button>
           <button class="layer" data-layer="cloud-motion"><span class="layer-icon">⇢</span><span><b>Cloud Motion</b><small>Satellite sequence analysis</small></span><i class="layer-state">INFO</i></button>
         </div>
         <div class="layer-group-label">WEATHER & ATMOSPHERE</div>
         <div class="layer-list">
-          <button class="layer" data-layer="rainfall"><span class="layer-icon">▧</span><span><b>Rainfall</b><small>Precipitation at selected point</small></span><i class="layer-state">OFF</i></button>
-          <button class="layer" data-layer="wind"><span class="layer-icon">〰</span><span><b>Wind</b><small>Speed, gusts and direction</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer" data-layer="rainfall"><span class="layer-icon">▧</span><span><b>Rainfall</b><small>Past radar frames · coverage varies</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer" data-layer="wind"><span class="layer-icon">〰</span><span><b>Wind</b><small>NOAA GFS / ECMWF global forecast</small></span><i class="layer-state">OFF</i></button>
           <button class="layer" data-layer="temperature"><span class="layer-icon">♨</span><span><b>Temperature</b><small>2 m air temperature</small></span><i class="layer-state">OFF</i></button>
           <button class="layer" data-layer="pressure"><span class="layer-icon">◉</span><span><b>Pressure</b><small>Mean sea-level pressure</small></span><i class="layer-state">OFF</i></button>
         </div>
@@ -62,10 +63,10 @@
           <div class="map-label"><span class="live-dot"></span><b>GLOBAL MAP</b><span id="active-layer-label">SATELLITE VISIBLE</span></div>
           <div class="toolbar-actions"><button id="locate" class="tool-button">◎ <span>My location</span></button><button id="fullscreen" class="tool-button">⛶ <span>Full screen</span></button></div>
         </div>
-        <div class="map-wrap"><div id="weather-map" role="application" aria-label="Interactive global weather map"></div><div class="map-loading" id="map-loading"><span class="loader"></span><b>Loading global map</b><small>Connecting to open map and satellite services…</small></div><div class="map-attribution">Map: © OpenStreetMap contributors · Satellite: NASA GIBS · Radar: RainViewer</div><div class="zoom-readout" id="zoom-readout">ZOOM 2.0</div></div>
+        <div class="map-wrap"><div id="weather-map" role="application" aria-label="Interactive global weather map"></div><div class="map-loading" id="map-loading"><span class="loader"></span><b>Loading global map</b><small>Connecting to open map and satellite services…</small></div><div class="map-attribution">Map: © OpenStreetMap contributors · Satellite: JMA Himawari-9 / NOAA / ExpTech · Wind: NOAA GFS / ECMWF · Radar: RainViewer</div><div class="zoom-readout" id="zoom-readout">ZOOM 2.0</div></div>
         <div class="timeline">
           <div class="timeline-top"><div><b>Satellite imagery date</b><small id="imagery-date-label">Latest available daily image</small></div><input id="imagery-date" type="date" aria-label="Satellite imagery date"></div>
-          <div class="timeline-bottom"><span>OLDER</span><input id="timeline-range" type="range" min="0" max="6" value="6" aria-label="Imagery day offset"><span>LATEST</span><button id="refresh-data" class="refresh-button">↻ Refresh</button></div>
+          <div class="timeline-bottom"><span>OLDER</span><input id="timeline-range" type="range" min="0" max="6" value="6" aria-label="Imagery day offset"><span>LATEST</span><select id="wind-model-select" class="refresh-button" aria-label="Wind forecast model" style="display:none"><option value="gfs">NOAA GFS</option><option value="ecmwf">ECMWF</option></select><button id="radar-play" class="refresh-button" type="button">▶ Play</button><button id="refresh-data" class="refresh-button">↻ Refresh</button></div>
         </div>
         <div class="map-footnote" id="map-footnote">Satellite imagery is daily near-real-time observation, not a live video feed.</div>
       </section>
@@ -84,19 +85,19 @@
         </div>
         <div class="inspector-section"><div class="section-title">OCEAN CONDITIONS <small>WHEN OVER WATER</small></div><div class="ocean-row"><span>Sea surface temperature</span><b id="metric-sea">—</b></div><div class="ocean-row"><span>Significant wave height</span><b id="metric-wave">—</b></div><div class="ocean-row"><span>Wave direction / period</span><b id="metric-wave-dir">—</b></div></div>
         <div class="inspector-section"><div class="section-title">FORECAST SNAPSHOT <small>NEXT 24 HOURS</small></div><div class="forecast-row" id="forecast-row"><span>Waiting for a location…</span></div></div>
-        <div class="inspector-section source-status"><div class="section-title">SOURCE STATUS</div><div class="source-line"><span class="source-indicator"></span><span>NASA GIBS imagery</span><b id="gibs-status">READY</b></div><div class="source-line"><span class="source-indicator"></span><span>RainViewer radar</span><b id="radar-status">IDLE</b></div><div class="source-line"><span class="source-indicator"></span><span>Open-Meteo model API</span><b id="weather-status">IDLE</b></div><div class="source-line"><span class="source-indicator"></span><span>GDACS hazard feed</span><b id="gdacs-status">IDLE</b></div><small id="last-updated">No point data requested yet.</small></div>
+        <div class="inspector-section source-status"><div class="section-title">SOURCE STATUS</div><div class="source-line"><span class="source-indicator"></span><span>Himawari-9 satellite tiles</span><b id="gibs-status">READY</b></div><div class="source-line"><span class="source-indicator"></span><span>GFS / ECMWF wind tiles</span><b id="wind-tile-status">IDLE</b></div><div class="source-line"><span class="source-indicator"></span><span>RainViewer radar</span><b id="radar-status">IDLE</b></div><div class="source-line"><span class="source-indicator"></span><span>Open-Meteo model API</span><b id="weather-status">IDLE</b></div><div class="source-line"><span class="source-indicator"></span><span>GDACS hazard feed</span><b id="gdacs-status">IDLE</b></div><small id="last-updated">No point data requested yet.</small></div>
       </aside>
     </section>
 
     <section class="bottom-grid" id="data-sources">
-      <article class="info-card"><span class="eyebrow">OBSERVATION</span><h3>Satellite imagery</h3><p>NASA GIBS provides daily global imagery products. MODIS visible, thermal brightness and water-vapour products have different observation times and spatial coverage.</p><a href="https://nasa-gibs.github.io/gibs-api-docs/" target="_blank" rel="noopener">NASA GIBS documentation ↗</a></article>
-      <article class="info-card"><span class="eyebrow">RADAR DATA</span><h3>Rainfall radar</h3><p>RainViewer composite radar tiles provide recent observations where participating national radar networks supply coverage. Transparent areas are areas without radar coverage.</p><a href="https://www.rainviewer.com/api.html" target="_blank" rel="noopener">RainViewer API and terms ↗</a></article><article class="info-card"><span class="eyebrow">MODEL DATA</span><h3>Weather & ocean</h3><p>Point samples use Open-Meteo weather and marine model endpoints. The free API is intended for non-commercial use and requires attribution; commercial use needs a separate arrangement.</p><a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">API terms and attribution ↗</a></article>
+      <article class="info-card"><span class="eyebrow">GEOSTATIONARY SATELLITE</span><h3>Himawari-9</h3><p>10-minute AHI imagery tiles from JMA Himawari-9 via NOAA Open Data, delivered by ExpTech. The satellite Earth-disk coverage is strongest across Asia-Pacific; areas outside the disk remain transparent.</p><a href="https://exptech.dev/en/docs/api/tiles/satellite/" target="_blank" rel="noopener">Satellite tile API and channels ↗</a></article>
+      <article class="info-card"><span class="eyebrow">RADAR DATA</span><h3>Rainfall radar</h3><p>RainViewer composite radar tiles provide recent observations where participating national radar networks supply coverage. Transparent areas are areas without radar coverage.</p><a href="https://www.rainviewer.com/api.html" target="_blank" rel="noopener">RainViewer API and terms ↗</a></article><article class="info-card"><span class="eyebrow">GLOBAL FORECAST MODEL</span><h3>NOAA GFS / ECMWF</h3><p>Global 0.25° 10 m wind forecast tiles from NOAA GFS and ECMWF open data, with selectable model times. These are numerical forecasts, not observations.</p><a href="https://exptech.dev/en/docs/api/tiles/wind/" target="_blank" rel="noopener">Wind tile API and forecast times ↗</a></article><article class="info-card"><span class="eyebrow">POINT WEATHER</span><h3>Weather & ocean</h3><p>Point samples use Open-Meteo weather and marine APIs with source attribution. The free API is intended for non-commercial use.</p><a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Open-Meteo terms ↗</a></article>
       <article class="info-card"><span class="eyebrow">HAZARD INFORMATION</span><h3>Official warnings</h3><p>Global disaster events are linked to GDACS. Always confirm local warnings with the responsible national meteorological authority. This page is informational, not an emergency-warning service.</p><a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS ↗</a></article>
     </section>
     <footer class="footer"><span>© Apokolips · Global Weather Intelligence</span><span>OPEN DATA · SOURCE ATTRIBUTION · UTC</span></footer>
   </main>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="./assets/weather/weather.js?v=2"></script>
+  <script src="./assets/weather/weather.js?v=4"></script>
 </body>
 </html>
