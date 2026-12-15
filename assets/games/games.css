@@ -1,0 +1,65 @@
+:root{--games-blue:#70a9ff;--games-cyan:#8bd8ed}
+.games-shell{padding-top:70px}
+.games-eyebrow{display:flex;align-items:center;gap:10px;color:#9aa9bd;font:10px "DM Mono",monospace;letter-spacing:1.6px}
+.games-live-dot,.pill-dot{width:7px;height:7px;border-radius:50%;background:#71e4a8;box-shadow:0 0 12px #71e4a8;display:inline-block}
+.eyebrow-divider{width:26px;height:1px;background:#354256}
+.games-title-dot{color:var(--games-blue)}
+.games-lead{margin-bottom:30px}
+.games-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.game-card{overflow:hidden;border:1px solid rgba(137,171,220,.18);border-radius:16px;background:linear-gradient(145deg,#101722,#080b11);box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.game-art{position:relative;isolation:isolate;min-height:250px;aspect-ratio:16/7;overflow:hidden;background:#111a26}
+.game-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.game-card:hover .game-art img{transform:scale(1.035)}
+.art-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,7,13,.8),rgba(3,7,13,.18) 72%),linear-gradient(0deg,rgba(3,7,13,.88),transparent 65%);z-index:1}
+.art-topline{position:absolute;z-index:2;top:20px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.game-pill,.game-platform{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border-radius:999px;background:rgba(5,10,18,.62);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);color:#e8f2ff;font:9px "DM Mono",monospace;letter-spacing:1px}
+.pill-dot{width:6px;height:6px}
+.art-caption{position:absolute;z-index:2;left:clamp(20px,4vw,42px);bottom:clamp(22px,4vw,40px);max-width:650px}
+.art-kicker{font:10px "DM Mono",monospace;letter-spacing:2px;color:#9dc6ff}
+.art-caption h2{margin:8px 0 4px;font-size:clamp(30px,5vw,54px);letter-spacing:-2px;line-height:1.08}
+.art-caption p{margin:0;color:#d2dbea;font-size:13px}
+.game-info{padding:24px clamp(20px,3.4vw,36px) 28px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.9fr);gap:22px 34px}
+.game-description p{margin:0;color:#aeb9ca;font-size:13px;line-height:1.9;max-width:690px}
+.game-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}
+.game-tags span{padding:6px 9px;border:1px solid rgba(112,169,255,.2);background:rgba(112,169,255,.07);border-radius:5px;color:#b7d2fa;font:9px "DM Mono",monospace}
+.game-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;align-content:start}
+.game-facts div{display:grid;gap:5px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.game-facts span{font:9px "DM Mono",monospace;letter-spacing:1px;color:#77869a}
+.game-facts strong{font-size:11px;font-weight:650;color:#e1eaf7}
+.game-actions{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
+.game-button{min-height:43px;padding:0 17px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:7px;font-size:11px;font-weight:800;transition:transform .2s,background .2s,border-color .2s}
+.game-button:hover{transform:translateY(-2px)}
+.game-button svg{width:15px;height:15px}
+.game-button-primary{background:#eaf2ff;color:#07101d}
+.game-button-primary:hover{background:#fff}
+.game-button-secondary{border:1px solid rgba(150,184,230,.24);background:rgba(255,255,255,.035);color:#dce9fb}
+.game-button-secondary:hover{border-color:rgba(112,169,255,.65);background:rgba(112,169,255,.1)}
+.game-source-link{margin-left:auto;color:#a9caff;font:10px "DM Mono",monospace}
+.games-note{margin-top:18px;display:flex;align-items:flex-start;gap:14px;padding:19px 22px}
+.note-icon{color:#8ebeff;font-size:20px;line-height:1}
+.games-note strong{font-size:12px}
+.games-note p{margin:5px 0 0;color:#939fb0;font-size:11px;line-height:1.75}
+.games-note .license-note{color:#77869a;font-size:10px}
+.preview-modal[hidden]{display:none}
+.preview-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:clamp(8px,2vw,24px)}
+.preview-backdrop{position:absolute;inset:0;background:rgba(1,4,9,.88);backdrop-filter:blur(13px)}
+.preview-window{position:relative;z-index:1;width:min(1280px,100%);max-height:96vh;overflow:auto;border:1px solid rgba(145,183,236,.22);border-radius:13px;background:#080d15;box-shadow:0 30px 120px rgba(0,0,0,.7)}
+.preview-header{min-height:66px;padding:12px 16px 12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid rgba(255,255,255,.09)}
+.preview-overline{font:9px "DM Mono",monospace;letter-spacing:1.4px;color:#87baff}
+.preview-header h2{font-size:15px;margin:3px 0 0}
+.preview-controls{display:flex;align-items:center;gap:8px}
+.preview-controls a,.preview-controls button{padding:8px 11px;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#d9e7fb;font-size:10px;background:rgba(255,255,255,.04)}
+.preview-controls .preview-close{width:34px;height:34px;padding:0;font-size:22px;line-height:1}
+.preview-stage{position:relative;background:#000;aspect-ratio:16/9;min-height:250px;max-height:calc(96vh - 120px)}
+.preview-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.preview-loading{position:absolute;z-index:2;pointer-events:none;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#e7f1ff;text-align:center}
+.preview-loading small{color:#8e9bad;font-size:10px}
+.loading-ring{width:28px;height:28px;border:2px solid rgba(112,169,255,.2);border-top-color:#8bd8ed;border-radius:50%;animation:gameSpin .8s linear infinite}
+.preview-hint{margin:0;padding:10px 15px;color:#7f8da0;font-size:10px;text-align:center}
+@keyframes gameSpin{to{transform:rotate(360deg)}}
+body.preview-open{overflow:hidden}
+@media(max-width:760px){.games-shell{padding-top:52px}.game-art{aspect-ratio:16/10;min-height:230px}.game-info{grid-template-columns:1fr;gap:20px}.game-facts{grid-template-columns:1fr 1fr}.game-source-link{margin-left:0;width:100%}.games-note{padding:17px}.preview-modal{padding:0}.preview-window{width:100%;height:100%;max-height:100vh;border-radius:0;display:flex;flex-direction:column}.preview-header{align-items:flex-start;padding:12px}.preview-controls{gap:5px}.preview-controls a,.preview-controls button{padding:8px 7px;font-size:9px}.preview-stage{flex:1;min-height:0;max-height:none;aspect-ratio:auto}.preview-hint{padding:9px 12px}}
+@media(max-width:430px){.art-topline{top:12px;left:12px;right:12px}.game-platform{display:none}.art-caption h2{font-size:34px}.game-actions{align-items:stretch}.game-button{flex:1}.preview-header h2{font-size:13px}.preview-controls a{display:none}}
+@media(prefers-reduced-motion:reduce){.game-art img,.game-button{transition:none}.loading-ring{animation:none}}
+
+.preview-loading[hidden]{display:none}
