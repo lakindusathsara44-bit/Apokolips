@@ -9,7 +9,7 @@ This page is a static frontend. It does not claim that all twelve requested laye
 | Satellite Visible | NASA GIBS / MODIS Terra | WMTS raster tiles | Daily near-real-time observation; not live video |
 | Infrared | NASA GIBS / MODIS Terra Band 31 daytime brightness temperature | WMTS raster tiles | Day product and polar-orbiting coverage; not continuous geostationary imagery |
 | Water Vapor | NASA GIBS / MODIS Terra 5 km daytime water vapour | WMTS raster tiles | Day product; observation gaps and latency apply |
-| Rainfall | Open-Meteo weather models | Point sample on map click | Not a global rainfall raster |
+| Rainfall | RainViewer Weather Maps API | Global composite radar raster tiles, latest past frame | Radar coverage varies; transparent regions are not proof of dry weather. Free tier is for personal/educational use and attribution is required. Open-Meteo point rainfall remains available in the inspector. |
 | Wind | Open-Meteo weather models | Point sample on map click | Model estimate, not direct satellite observation |
 | Temperature | Open-Meteo weather models | Point sample on map click | 2 m air temperature |
 | Pressure | Open-Meteo weather models | Point sample on map click | Mean sea-level pressure |
@@ -21,7 +21,7 @@ This page is a static frontend. It does not claim that all twelve requested laye
 - Cloud Motion: derive vectors from time-sequenced geostationary imagery (e.g. Himawari for Asia-Pacific, GOES for Americas, Meteosat for Europe/Africa) using optical flow. Do not label as measured wind.
 - Lightning: regional observations from GOES GLM and EUMETSAT MTG LI. There is no single free, uniform, global real-time lightning feed.
 - Weather Alerts: ingest GDACS plus official national meteorological CAP/RSS feeds. GDACS is not a substitute for national warnings.
-- Global rainfall raster: NASA GPM IMERG products require a proper raster/NetCDF processing path before browser display.
+- Global rainfall forecast raster: NASA GPM IMERG products require a proper raster/NetCDF processing path before browser display. Recent observed radar is integrated through RainViewer, but its radar coverage is uneven.
 - Global wind, temperature and pressure rasters: process NOAA GFS or ECMWF Open Data GRIB files into tiles. ECMWF Open Data redistribution must follow its CC BY 4.0 attribution requirements and selected-product availability.
 
 ## Free-use and licensing notes
@@ -42,6 +42,7 @@ All timestamps are UTC. The app labels model estimates as model estimates, disti
 - NASA GIBS visualizations: https://nasa-gibs.github.io/gibs-api-docs/available-visualizations/
 - Open-Meteo terms: https://open-meteo.com/en/terms
 - Open-Meteo marine API: https://open-meteo.com/en/docs/marine-weather-api
+- RainViewer Weather Maps API: https://www.rainviewer.com/api.html
 - GDACS: https://www.gdacs.org/
 - NOAA GFS: https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast
 - ECMWF Open Data: https://www.ecmwf.int/en/forecasts/datasets/open-data
