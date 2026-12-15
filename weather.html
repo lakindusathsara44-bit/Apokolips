@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Global weather intelligence from open satellite imagery, weather models and official hazard feeds.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://apokolips.xyz/weather.html">
+  <title>Global Weather Intelligence | Apokolips</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="./assets/weather/weather.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html"><span class="brand-mark">A</span><span>APOKOLIPS</span></a>
+    <nav aria-label="Main navigation"><a href="./index.html">Home</a><a href="./My-project.html">My Projects</a><a class="active" href="./weather.html" aria-current="page">Weather</a></nav>
+    <a class="top-status" href="#data-sources"><span class="pulse"></span> OPEN DATA SYSTEM</a>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow">EARTH OBSERVATION / GLOBAL MONITORING</div>
+      <div class="intro-row">
+        <div><h1>Global Weather <span>Intelligence</span></h1><p>Explore satellite observations, atmospheric conditions and severe-weather information from open data providers.</p></div>
+        <div class="clock-card"><span>UTC SYSTEM TIME</span><strong id="utc-clock">--:--:--</strong><small id="utc-date">Loading…</small></div>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Weather map workspace">
+      <aside class="sidebar">
+        <div class="panel-head"><div><span class="eyebrow">MAP CONTROLS</span><h2>Data layers</h2></div><button id="reset-view" class="icon-button" title="Reset map view" aria-label="Reset map view">⌖</button></div>
+        <div class="layer-group-label">SATELLITE OBSERVATIONS</div>
+        <div class="layer-list" id="layer-list">
+          <button class="layer active" data-layer="visible"><span class="layer-icon">◉</span><span><b>Satellite Visible</b><small>NASA MODIS true colour</small></span><i class="layer-state">ON</i></button>
+          <button class="layer" data-layer="infrared"><span class="layer-icon">◐</span><span><b>Infrared</b><small>Thermal brightness imagery</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer" data-layer="water-vapor"><span class="layer-icon">≋</span><span><b>Water Vapor</b><small>Atmospheric moisture imagery</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer" data-layer="cloud-motion"><span class="layer-icon">⇢</span><span><b>Cloud Motion</b><small>Satellite sequence analysis</small></span><i class="layer-state">INFO</i></button>
+        </div>
+        <div class="layer-group-label">WEATHER & ATMOSPHERE</div>
+        <div class="layer-list">
+          <button class="layer" data-layer="rainfall"><span class="layer-icon">▧</span><span><b>Rainfall</b><small>Precipitation at selected point</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer" data-layer="wind"><span class="layer-icon">〰</span><span><b>Wind</b><small>Speed, gusts and direction</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer" data-layer="temperature"><span class="layer-icon">♨</span><span><b>Temperature</b><small>2 m air temperature</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer" data-layer="pressure"><span class="layer-icon">◉</span><span><b>Pressure</b><small>Mean sea-level pressure</small></span><i class="layer-state">OFF</i></button>
+        </div>
+        <div class="layer-group-label">HAZARDS & OCEAN</div>
+        <div class="layer-list">
+          <button class="layer" data-layer="cyclones"><span class="layer-icon">🌀</span><span><b>Cyclones</b><small>GDACS tropical cyclone feed</small></span><i class="layer-state">OFF</i></button>
+          <button class="layer" data-layer="lightning"><span class="layer-icon">ϟ</span><span><b>Lightning</b><small>Regional satellite coverage</small></span><i class="layer-state">INFO</i></button>
+          <button class="layer" data-layer="alerts"><span class="layer-icon">!</span><span><b>Weather Alerts</b><small>Official and GDACS bulletins</small></span><i class="layer-state">INFO</i></button>
+          <button class="layer" data-layer="ocean"><span class="layer-icon">≈</span><span><b>Ocean</b><small>Sea temperature and wave sample</small></span><i class="layer-state">OFF</i></button>
+        </div>
+        <div class="sidebar-note"><b>Data honesty</b><p>Point-based model values are shown only after selecting a map location. Layers without a reliable global live feed are labelled rather than simulated.</p></div>
+      </aside>
+
+      <section class="map-column">
+        <div class="map-toolbar">
+          <div class="map-label"><span class="live-dot"></span><b>GLOBAL MAP</b><span id="active-layer-label">SATELLITE VISIBLE</span></div>
+          <div class="toolbar-actions"><button id="locate" class="tool-button">◎ <span>My location</span></button><button id="fullscreen" class="tool-button">⛶ <span>Full screen</span></button></div>
+        </div>
+        <div class="map-wrap"><div id="weather-map" role="application" aria-label="Interactive global weather map"></div><div class="map-loading" id="map-loading"><span class="loader"></span><b>Loading global map</b><small>Connecting to open map and satellite services…</small></div><div class="map-attribution">Map: © OpenStreetMap contributors · Satellite: NASA GIBS</div><div class="zoom-readout" id="zoom-readout">ZOOM 2.0</div></div>
+        <div class="timeline">
+          <div class="timeline-top"><div><b>Satellite imagery date</b><small id="imagery-date-label">Latest available daily image</small></div><input id="imagery-date" type="date" aria-label="Satellite imagery date"></div>
+          <div class="timeline-bottom"><span>OLDER</span><input id="timeline-range" type="range" min="0" max="6" value="6" aria-label="Imagery day offset"><span>LATEST</span><button id="refresh-data" class="refresh-button">↻ Refresh</button></div>
+        </div>
+        <div class="map-footnote" id="map-footnote">Satellite imagery is daily near-real-time observation, not a live video feed.</div>
+      </section>
+
+      <aside class="inspector">
+        <div class="panel-head"><div><span class="eyebrow">DATA INSPECTOR</span><h2>Selected location</h2></div><span class="sample-tag">POINT SAMPLE</span></div>
+        <div class="location-box"><span class="pin">⌖</span><div><b id="location-name">Select a location</b><small id="coordinates">Tap or click anywhere on the map</small></div></div>
+        <div id="weather-state" class="state-message">Choose a point on the map to request the latest available weather and marine model values.</div>
+        <div class="metrics-grid" id="metrics-grid">
+          <div class="metric"><span>TEMPERATURE</span><strong id="metric-temp">—</strong><small>2 m air</small></div>
+          <div class="metric"><span>FEELS LIKE</span><strong id="metric-feels">—</strong><small>Apparent</small></div>
+          <div class="metric"><span>WIND</span><strong id="metric-wind">—</strong><small id="metric-wind-dir">Direction —</small></div>
+          <div class="metric"><span>HUMIDITY</span><strong id="metric-humidity">—</strong><small>Relative</small></div>
+          <div class="metric"><span>RAIN</span><strong id="metric-rain">—</strong><small>Current interval</small></div>
+          <div class="metric"><span>PRESSURE</span><strong id="metric-pressure">—</strong><small>Mean sea level</small></div>
+        </div>
+        <div class="inspector-section"><div class="section-title">OCEAN CONDITIONS <small>WHEN OVER WATER</small></div><div class="ocean-row"><span>Sea surface temperature</span><b id="metric-sea">—</b></div><div class="ocean-row"><span>Significant wave height</span><b id="metric-wave">—</b></div><div class="ocean-row"><span>Wave direction / period</span><b id="metric-wave-dir">—</b></div></div>
+        <div class="inspector-section"><div class="section-title">FORECAST SNAPSHOT <small>NEXT 24 HOURS</small></div><div class="forecast-row" id="forecast-row"><span>Waiting for a location…</span></div></div>
+        <div class="inspector-section source-status"><div class="section-title">SOURCE STATUS</div><div class="source-line"><span class="source-indicator"></span><span>NASA GIBS imagery</span><b id="gibs-status">READY</b></div><div class="source-line"><span class="source-indicator"></span><span>Open-Meteo model API</span><b id="weather-status">IDLE</b></div><div class="source-line"><span class="source-indicator"></span><span>GDACS hazard feed</span><b id="gdacs-status">IDLE</b></div><small id="last-updated">No point data requested yet.</small></div>
+      </aside>
+    </section>
+
+    <section class="bottom-grid" id="data-sources">
+      <article class="info-card"><span class="eyebrow">OBSERVATION</span><h3>Satellite imagery</h3><p>NASA GIBS provides daily global imagery products. MODIS visible, thermal brightness and water-vapour products have different observation times and spatial coverage.</p><a href="https://nasa-gibs.github.io/gibs-api-docs/" target="_blank" rel="noopener">NASA GIBS documentation ↗</a></article>
+      <article class="info-card"><span class="eyebrow">MODEL DATA</span><h3>Weather & ocean</h3><p>Point samples use Open-Meteo weather and marine model endpoints. The free API is intended for non-commercial use and requires attribution; commercial use needs a separate arrangement.</p><a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">API terms and attribution ↗</a></article>
+      <article class="info-card"><span class="eyebrow">HAZARD INFORMATION</span><h3>Official warnings</h3><p>Global disaster events are linked to GDACS. Always confirm local warnings with the responsible national meteorological authority. This page is informational, not an emergency-warning service.</p><a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS ↗</a></article>
+    </section>
+    <footer class="footer"><span>© Apokolips · Global Weather Intelligence</span><span>OPEN DATA · SOURCE ATTRIBUTION · UTC</span></footer>
+  </main>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="./assets/weather/weather.js?v=1"></script>
+</body>
+</html>
