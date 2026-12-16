@@ -9,12 +9,12 @@ const REACTIONS = [
   { type: 'fire', label: '🔥 Fire' }
 ];
 const POSTS = [
-  { id: 'lakindu-friends-walk-20250810', slug: 'lakindu-friends-walk-2025-08-10', title: 'A Walk to Remember', date: '2025-08-10', dateLabel: '10 August 2025', description: 'A cheerful group selfie captured during a walk along a peaceful, tree-lined path. A simple moment of friendship, smiles, and memories shared along the way.', src: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/IMG-20250810-WA0013.jpg', alt: 'Lakindu and friends taking a group selfie on a green, tree-lined path', type: 'photo' },
-  { id: 'lakindu-beach-sunset-20260928', slug: 'lakindu-beach-sunset-2026-09-28', title: 'By the Sea at Sunset', date: '2025-03-09', dateLabel: '9 March 2025', description: 'A personal beachside selfie captured at a beach in Batticaloa, Sri Lanka. The calm shoreline, ocean, and warm evening sky create a peaceful coastal memory.', src: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/IMG-20260928-WA0029.jpg', alt: 'Beachside selfie with the ocean and a warm sunset in the background', type: 'photo' },
+  { id: 'lakindu-friends-walk-20250810', slug: 'lakindu-friends-walk-2025-08-10', title: 'A Walk to Remember', date: '2025-08-10', dateLabel: '10 August 2025', description: 'A cheerful group selfie captured during a walk along a peaceful, tree-lined path. A simple moment of friendship, smiles, and memories shared along the way.', src: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/assets/images/whatsapp/IMG-20250810-WA0013.jpg', alt: 'Lakindu and friends taking a group selfie on a green, tree-lined path', type: 'photo' },
+  { id: 'lakindu-beach-sunset-20260928', slug: 'lakindu-beach-sunset-2026-09-28', title: 'By the Sea at Sunset', date: '2026-09-28', dateLabel: '28 September 2026', description: 'A personal beachside selfie captured at a beach in Batticaloa, Sri Lanka. The calm shoreline, ocean, and warm evening sky create a peaceful coastal memory.', src: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/assets/images/whatsapp/IMG-20260928-WA0029.jpg', alt: 'Beachside selfie with the ocean and a warm sunset in the background', type: 'photo' },
 
-  { id: 'travel-photo-20261016', slug: 'travel-memory-2026-10-16', title: 'A moment worth remembering', date: '2026-10-16', dateLabel: '16 October 2026', description: 'One of my captured moments. More travel memories will be added here.', src: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/IMG-20261016-WA0139.jpg', alt: 'Travel memory shared by Lakindu Sathsara', type: 'photo' },
-  { id: 'travel-photo-20261016-wa0120', slug: 'travel-photo-20261016-wa0120', title: 'Another moment to remember', date: '2026-10-16', dateLabel: '16 October 2026', description: 'Another captured moment from the journey.', src: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/IMG-20261016-WA0120%281%29.jpg', alt: 'Additional travel photograph shared by Lakindu Sathsara', type: 'photo' },
-  { id: 'travel-photo-20261110-wa0021', slug: 'travel-photo-2026-11-10-wa0021', title: 'A new moment to remember', date: '2026-11-10', dateLabel: '10 November 2026', description: 'Another captured moment, added to the Apokolips travel memories.', src: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/IMG-20261110-WA0021.jpg', alt: 'Travel photograph shared by Lakindu Sathsara on 10 November 2026', type: 'photo' }
+  { id: 'travel-photo-20261016', slug: 'travel-memory-2026-10-16', title: 'A moment worth remembering', date: '2026-10-16', dateLabel: '16 October 2026', description: 'One of my captured moments. More travel memories will be added here.', src: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/assets/images/whatsapp/IMG-20261016-WA0139.jpg', alt: 'Travel memory shared by Lakindu Sathsara', type: 'photo' },
+  { id: 'travel-photo-20261016-wa0120', slug: 'travel-photo-20261016-wa0120', title: 'Another moment to remember', date: '2026-10-16', dateLabel: '16 October 2026', description: 'Another captured moment from the journey.', src: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/assets/images/whatsapp/IMG-20261016-WA0120%281%29.jpg', alt: 'Additional travel photograph shared by Lakindu Sathsara', type: 'photo' },
+  { id: 'travel-photo-20261110-wa0021', slug: 'travel-photo-2026-11-10-wa0021', title: 'A new moment to remember', date: '2026-11-10', dateLabel: '10 November 2026', description: 'Another captured moment, added to the Apokolips travel memories.', src: 'https://raw.githubusercontent.com/lakindusathsara44-bit/Apokolips/main/assets/images/whatsapp/IMG-20261110-WA0021.jpg', alt: 'Travel photograph shared by Lakindu Sathsara on 10 November 2026', type: 'photo' }
 ];
 
 const UPLOADER_REPOSITORY = 'lakindusathsara44-bit/BlogUploader';
@@ -246,8 +246,9 @@ function SocialCard({ post }) {
   };
 
   const share = async () => {
-    const isUploaderPost = post.slug.startsWith('uploaded-') || post.slug.startsWith('post-');
-    const url = isUploaderPost ? new URL('./blog.html#' + post.id, window.location.href).href : new URL('./share/' + post.slug + '.html', window.location.href).href;
+    // Every post has a stable in-page anchor; avoid linking to optional share
+    // pages that may not exist for older or newly uploaded memories.
+    const url = new URL('./blog.html#' + encodeURIComponent(post.id), window.location.href).href;
     try {
       if (navigator.share) await navigator.share({ title: post.title + ' | Apokolips', text: 'Check out this travel memory on Apokolips.', url });
       else { await navigator.clipboard.writeText(url); setStatus('Link copied. Share it with your friends.'); }
