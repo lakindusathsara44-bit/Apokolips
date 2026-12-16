@@ -22,8 +22,12 @@ class BlogErrorBoundary extends React.Component {
 }
 
 initializeNeonBlog()
-  .then(() => createRoot(root).render(React.createElement(BlogErrorBoundary, null, React.createElement(App))))
   .catch(error => {
-    console.error('Neon Blog initialization failed:', error);
-    root.textContent = 'The blog service is temporarily unavailable. Please refresh in a moment.';
+    // A temporary Neon Auth outage must not hide the public travel journal.
+    // Static posts still render; database-backed actions report their own errors.
+    console.error('Neon Blog initialization failed; continuing in read-only mode:', error);
+    root.dataset.blogService = 'offline';
+  })
+  .finally(() => {
+    createRoot(root).render(React.createElement(BlogErrorBoundary, null, React.createElement(App)));
   });
