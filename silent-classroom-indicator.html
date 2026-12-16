@@ -50,7 +50,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <button type="button" class="sci-btn" id="sciTest">TEST BUZZER</button>
 </div>
 <p id="sciAudioInfo" class="sci-audio-status">Audio is disabled. Enable audio to hear the buzzer when an alert is triggered.</p>
-<p class="sci-footnote">Simulation model: MAX4466 microphone → filtered signal envelope → threshold with hysteresis → 5-minute warning qualification → 5-minute red LED / buzzer alert. This browser model mirrors the Hardware Monitor logic; it does not read a physical microphone.</p>
+
 <div class="sci-section"><div><h2>01 / Acoustic input</h2><p>Set a simulated classroom sound level and compare it with the configured trigger threshold.</p></div><span class="sci-label">INPUT / SIGNAL</span></div>
 <div class="sci-grid">
 <section class="sci-card">
@@ -85,7 +85,7 @@ button,input,a{font:inherit}a{color:inherit;text-decoration:none}
 <div class="sci-io-row"><i class="sci-led" id="sciRedLed"></i>Red LED <span class="sci-state" id="sciRedState">OFF</span></div>
 <div class="sci-io-row"><i class="sci-led" id="sciBuzzerLed"></i>Buzzer <span class="sci-state" id="sciBuzzerState">OFF</span></div>
 </div>
-<p class="sci-footnote">Hardware-free model: virtual MAX4466 ADC signal → firmware-matched 70/650 ms filter → WEB/FIXED threshold with 6-count hysteresis → 1.5-second silence grace → 5-minute warning timer → 5-minute alert. Calibration sets the simulated dB reference and displayed sound percentage; it does not change the Arduino ADC trigger. The dB value is an estimate for this simulation, not a real sound-pressure measurement.</p>
+
 </aside>
 </div>
 <div class="sci-footer"><span>SCI / SIM-01 · CLASSROOM ACOUSTIC MONITORING</span><span><a href="My-project.html">BACK TO MY PROJECTS ↑</a></span></div>
