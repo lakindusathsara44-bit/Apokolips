@@ -18,7 +18,10 @@ class ApokolipsMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
-        if (GroupChatActivity.isVisible) return
+        if (GroupChatActivity.isVisible) {
+            GroupChatActivity.refreshFromPush()
+            return
+        }
 
         val data = message.data
         val messageId = data["message_id"].orEmpty()
