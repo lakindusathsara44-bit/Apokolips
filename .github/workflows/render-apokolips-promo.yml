@@ -51,6 +51,7 @@ jobs:
           duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 promo-video/output/apokolips-promo-60s.mp4)
           python -c 'import sys; d=float(sys.argv[1]); assert abs(d - 60.0) < 0.05, f"Expected 60.000s, got {d:.6f}s"' "$duration"
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of default=noprint_wrappers=1 promo-video/output/apokolips-promo-60s.mp4
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate,channels -of default=noprint_wrappers=1 promo-video/output/apokolips-promo-60s.mp4
 
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
