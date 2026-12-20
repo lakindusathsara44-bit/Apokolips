@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="x-alpox">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b14">
+<title>pura · sinharaja</title>
+<style>
+:root{color-scheme:dark;--bg:#06150f;--panel:#0b2118;--panel2:#102b20;--line:#244536;--text:#e8f3e9;--muted:#a2bba8;--lime:#b9e69a;--gold:#d8c58a;--glow:#80c99b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1c5036 0,transparent 48%),linear-gradient(180deg,#06150f,#081b13 55%,#06130e);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh}
+main{width:min(1120px,100% - 32px);margin:auto;padding:22px 0 70px}
+header{min-height:68vh;display:grid;align-content:center;position:relative;overflow:hidden;border:1px solid #315b42;border-radius:30px;padding:clamp(24px,6vw,72px);background:linear-gradient(110deg,#06170feF 5%,#0b2418d9 48%,#102b1bb0),radial-gradient(ellipse at 80% 20%,#386f45,transparent 55%);box-shadow:0 28px 90px #0008}
+h1{font-size:clamp(38px,8vw,86px);font-weight:500;letter-spacing:2px;margin:0 0 20px;color:#d9f0c7}
+.hero-copy{max-width:720px;font-size:clamp(15px,2vw,19px);line-height:2.1;color:#d2e4d3}
+.kicker{color:var(--lime);letter-spacing:5px;font-size:12px;margin-bottom:18px}
+.hero-art{position:absolute;right:0;bottom:0;width:min(54%,590px);opacity:.9;pointer-events:none}
+.hero-art svg{width:100%;height:auto;display:block}
+section{margin-top:30px;padding:clamp(20px,4vw,38px);background:linear-gradient(145deg,#0c241a,#091b14);border:1px solid var(--line);border-radius:24px;box-shadow:0 16px 45px #0003}
+h2{font-size:clamp(23px,4vw,36px);font-weight:500;color:var(--lime);margin:0 0 22px}
+p{line-height:2.15;color:#d5e6d7;font-size:clamp(14px,1.7vw,17px);margin:0 0 17px}
+p:last-child{margin-bottom:0}.paragraph{padding:17px 0;border-bottom:1px solid #244536}.paragraph:last-child{border:0;padding-bottom:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.stat{background:#102b20;border:1px solid #31553e;border-radius:16px;padding:18px 14px;text-align:center}
+.stat strong{display:block;font-size:clamp(23px,4vw,38px);font-weight:500;color:var(--lime);margin-bottom:7px}
+.stat span{display:block;color:var(--muted);font-size:13px;line-height:1.8}
+.gallery{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;margin:18px 0}
+.art-card{min-height:230px;overflow:hidden;border-radius:18px;border:1px solid #31553e;background:linear-gradient(145deg,#153d29,#081b13);position:relative}
+.art-card svg{width:100%;height:100%;min-height:230px;display:block}
+.art-card.tall{grid-row:span 2;min-height:475px}.art-card.tall svg{min-height:475px}
+.anim-leaf{transform-origin:center;animation:sway 5s ease-in-out infinite alternate}.bird-flight{animation:fly 9s ease-in-out infinite alternate}.bird-flight.delay{animation-delay:-4s}.water{animation:water 3s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+@keyframes fly{0%{transform:translate(-18px,8px)}50%{transform:translate(30px,-16px)}100%{transform:translate(80px,6px)}}
+@keyframes water{from{opacity:.48;transform:translateX(-5px)}to{opacity:1;transform:translateX(7px)}}
+.fade{opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s ease}.fade.visible{opacity:1;transform:none}
+footer{text-align:center;padding:35px 10px 0;color:#87a792}
+@media(max-width:700px){header{min-height:590px;align-content:start}.hero-art{width:100%;opacity:.72}.hero-copy{position:relative;z-index:2}.stats{grid-template-columns:repeat(2,1fr)}.gallery{grid-template-columns:1fr}.art-card.tall{grid-row:auto;min-height:300px}.art-card.tall svg{min-height:300px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.fade{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker" id="kicker"></div>
+<h1 id="title"></h1>
+<div class="hero-copy" id="intro"></div>
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 700 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 410Q140 340 260 390T700 365V460H0Z" fill="#153d28"/>
+<path d="M20 430Q180 350 320 410T700 390" stroke="#5a9561" stroke-width="4"/>
+<g stroke="#477a4e" stroke-width="15" stroke-linecap="round"><path d="M95 400Q120 250 95 95"/><path d="M205 410Q220 250 190 35"/><path d="M560 405Q535 230 580 80"/></g>
+<g class="anim-leaf" fill="#3d7d49"><ellipse cx="80" cy="115" rx="90" ry="30" transform="rotate(-25 80 115)"/><ellipse cx="150" cy="165" rx="85" ry="28" transform="rotate(22 150 165)"/><ellipse cx="190" cy="65" rx="100" ry="32" transform="rotate(-18 190 65)"/><ellipse cx="570" cy="110" rx="105" ry="34" transform="rotate(22 570 110)"/><ellipse cx="625" cy="185" rx="95" ry="30" transform="rotate(-25 625 185)"/></g>
+<g fill="#285b37"><circle cx="90" cy="75" r="62"/><circle cx="165" cy="110" r="70"/><circle cx="215" cy="45" r="75"/><circle cx="565" cy="80" r="80"/><circle cx="635" cy="150" r="76"/></g>
+<path d="M260 460Q320 370 400 405Q490 440 535 460" fill="#4b8d9a" opacity=".8"/><path d="M300 430Q390 395 510 440" stroke="#9bd9c6" stroke-width="4" class="water"/>
+<g class="bird-flight" fill="#d4e7bd"><path d="M330 110q25-25 50 0q-25-9-50 0"/><path d="M390 145q18-20 38 0q-20-7-38 0"/></g>
+<g class="bird-flight delay" fill="#d4e7bd"><path d="M455 90q20-20 40 0q-20-7-40 0"/></g>
+</svg>
+</div>
+</header>
+
+<section class="fade">
+<h2 id="forestHead"></h2>
+<div id="forestText"></div>
+<div class="stats">
+<div class="stat"><strong>8,864</strong><span id="stat1"></span></div>
+<div class="stat"><strong>300–1,170</strong><span id="stat2"></span></div>
+<div class="stat"><strong>139</strong><span id="stat3"></span></div>
+<div class="stat"><strong>19 / 20</strong><span id="stat4"></span></div>
+</div>
+</section>
+
+<section class="fade">
+<h2 id="animalsHead"></h2>
+<div class="gallery">
+<div class="art-card tall">
+<svg viewBox="0 0 500 520" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="leafbg" x2="0" y2="1"><stop stop-color="#265b38"/><stop offset="1" stop-color="#071b12"/></linearGradient></defs>
+<rect width="500" height="520" fill="url(#leafbg)"/>
+<g fill="#477d49" opacity=".8"><ellipse cx="80" cy="110" rx="110" ry="35" transform="rotate(-35 80 110)"/><ellipse cx="430" cy="130" rx="120" ry="38" transform="rotate(30 430 130)"/><ellipse cx="120" cy="390" rx="130" ry="42" transform="rotate(15 120 390)"/></g>
+<path d="M0 450Q100 385 210 430T500 405V520H0Z" fill="#102e1c"/>
+<g transform="translate(72 180)">
+<path d="M70 170Q80 80 200 70Q300 65 340 150Q370 220 290 245Q180 275 90 230Z" fill="#b28a4c" stroke="#e0bd7c" stroke-width="7"/>
+<path d="M280 115Q330 80 365 115L390 165L350 205L300 190Z" fill="#c69a5b" stroke="#e0bd7c" stroke-width="6"/>
+<path d="M375 155Q425 160 405 205Q390 235 360 210" fill="#b28a4c" stroke="#e0bd7c" stroke-width="7"/>
+<path d="M105 220L95 285M170 235L160 295M280 225L285 290M330 205L350 275" stroke="#9b7441" stroke-width="24" stroke-linecap="round"/>
+<path d="M75 160Q25 130 45 85" stroke="#b28a4c" stroke-width="12" fill="none"/>
+<circle cx="367" cy="142" r="5" fill="#102016"/>
+<path d="M318 105Q290 40 330 28Q360 38 345 105" fill="#b28a4c" stroke="#e0bd7c" stroke-width="5"/>
+</g>
+<g class="anim-leaf" fill="#83ae65"><path d="M30 280Q80 190 135 260Q80 300 30 280Z"/><path d="M400 320Q460 230 485 315Q445 350 400 320Z"/></g>
+</svg>
+</div>
+<div class="art-card">
+<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="260" fill="#102d20"/><path d="M0 215Q110 160 220 210T420 195V260H0Z" fill="#183f2b"/>
+<g fill="#4f8b51"><ellipse cx="80" cy="70" rx="90" ry="26" transform="rotate(-20 80 70)"/><ellipse cx="300" cy="65" rx="110" ry="30" transform="rotate(18 300 65)"/></g>
+<g transform="translate(140 80)" fill="#c6d5d0"><path d="M30 55Q60 5 115 35Q150 55 130 100Q80 125 35 90Z"/><path d="M118 48L160 35L145 65Z" fill="#d8c58a"/><path d="M65 90L55 135M100 95L110 135" stroke="#c6d5d0" stroke-width="8"/><circle cx="122" cy="48" r="4" fill="#14261a"/></g>
+<g class="bird-flight" fill="#e3ead2"><path d="M40 120q30-35 60 0q-30-10-60 0"/><path d="M260 35q24-28 48 0q-24-8-48 0"/></g>
+</svg>
+</div>
+<div class="art-card">
+<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="260" fill="#0b2519"/><path d="M0 180Q90 145 170 185T420 170V260H0Z" fill="#173d29"/>
+<path d="M0 210Q100 180 210 220T420 200" stroke="#6fb1a0" stroke-width="13" fill="none" class="water"/>
+<g fill="#3e7547"><path d="M30 180Q45 50 100 25Q150 100 110 185Z"/><path d="M300 190Q270 65 340 20Q390 90 370 190Z"/></g>
+<path d="M150 205Q190 185 225 205Q250 220 280 205" stroke="#b4d9bc" stroke-width="5" fill="none"/>
+<g class="anim-leaf" fill="#86b56c"><ellipse cx="120" cy="80" rx="55" ry="16" transform="rotate(35 120 80)"/><ellipse cx="330" cy="90" rx="60" ry="18" transform="rotate(-30 330 90)"/></g>
+</svg>
+</div>
+</div>
+<div id="animalText"></div>
+</section>
+
+<section class="fade">
+<h2 id="birdsHead"></h2>
+<div id="birdsText"></div>
+</section>
+
+<section class="fade">
+<h2 id="lifeHead"></h2>
+<div id="lifeText"></div>
+</section>
+
+<section class="fade">
+<h2 id="protectHead"></h2>
+<div id="protectText"></div>
+</section>
+<footer id="footer"></footer>
+</main>
+<script>
+const BASE={
+1:"M10 6 L10 34 M10 20 Q22 14 30 22 Q34 28 24 34",2:"M6 14 Q20 2 34 14 L34 30 Q20 38 6 30 Z",3:"M8 10 L20 34 L32 10",4:"M12 6 C30 6 30 18 12 20 C30 22 30 34 12 34",5:"M6 30 C14 10 26 10 34 30",6:"M20 4 L20 36 M20 18 L34 8 M20 26 L6 36",7:"M8 8 Q20 20 8 32 Q24 22 34 32",8:"M10 34 L10 14 L22 6 L34 14 L34 30",9:"M6 20 A14 14 0 0 1 34 20 L34 34",10:"M8 8 L32 8 M20 8 L20 34 M12 22 L28 22",11:"M10 36 C6 20 18 6 30 10 C36 14 30 24 20 22",12:"M6 12 L18 4 L30 12 L30 30 L18 36 L6 30 Z",13:"M14 4 L14 36 M14 14 Q28 10 34 22 L26 30",14:"M6 34 L18 6 L30 34 M12 24 L24 24",15:"M30 6 Q8 14 8 22 Q8 32 22 34",16:"M8 20 L20 8 L32 20 L20 32 Z M20 14 L20 26",17:"M6 28 Q14 6 20 22 T34 14",18:"M10 6 Q30 10 10 22 Q30 26 10 36",19:"M22 4 L10 22 L24 22 L14 38",20:"M6 6 L34 6 L20 34 Z",21:"M8 36 L8 16 Q8 6 20 6 Q32 6 32 16 L32 36"};
+const MARK={1:"M22 -4 L22 4",2:"M34 12 Q44 16 36 26",3:"M20 38 L20 46",4:"M24 42 Q32 50 42 42",5:"M2 14 L-4 6",6:"M8 -2 Q20 -10 32 -2",7:"M8 44 L32 44"};
+const C={m:1,t:2,k:3,r:4,n:5,f:6,s:7,v:8,l:9,h:10,g:11,d:12,p:13,b:14,z:15,sh:16,j:17,y:18,w:19,ch:20,th:21};
+const V={a:1,e:2,i:3,o:4,u:5,ae:6,oe:7};
+const consonants=["sh","ch","th","m","t","k","r","n","f","s","v","l","h","g","d","p","b","z","j","y","w"];
+const vowels=["ae","oe","a","e","i","o","u"];
+function parseWord(word){
+ let s=word.toLowerCase(),out=[],i=0;
+ while(i<s.length){
+  let c=consonants.find(x=>s.startsWith(x,i));
+  if(c){i+=c.length;let v=vowels.find(x=>s.startsWith(x,i));if(v){out.push({b:C[c],v:V[v]});i+=v.length;}else out.push({b:C[c],v:0});}
+  else {let v=vowels.find(x=>s.startsWith(x,i));if(v){out.push({b:0,v:V[v]});i+=v.length;}else {i++;}}
+ }
+ return out;
+}
+function glyphWord(word){
+ const parts=parseWord(word);let x=0,inner='';
+ parts.forEach((p,i)=>{
+  const base=p.b?'<path d="'+BASE[p.b]+'"/>':'<path d="M8 30 L32 30"/>';
+  const mark=p.v?'<path d="'+MARK[p.v]+'"/>':'';
+  inner+='<g transform="translate('+x+' 0)">'+base+mark+'</g>';
+  if(i<parts.length-1)inner+='<path d="M'+(x+27)+' 38 L'+(x+34)+' 38" stroke-width="1.5"/>';
+  x+=38;
+ });
+ return '<svg class="glyph" role="img" aria-label="" viewBox="-8 -12 '+Math.max(50,x+10)+' 64" height="30" width="'+Math.max(25,Math.round((x+10)*.48))+'" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';
+}
+function renderLine(line){return line.split(/\s+/).filter(Boolean).map(glyphWord).join('<span class="word-gap"></span>');}
+function setWords(id,lines){document.getElementById(id).innerHTML=lines.map(s=>'<p class="paragraph">'+renderLine(s)+'</p>').join('');}
+const content={
+kicker:"pura · 01 · sinharaja",
+title:"sinharaja",
+intro:"na-ruv pura. na-sim nu pura. na-hur nu vel, ruk, yaxi. pura vak, pura ter, pura sen.",
+forestHead:"pura · na-ra",
+forest:[
+"na-ruv pura. pura teg, fela, mora, vel, qeri. ash nuk, ten sif, nar ter. pura-in yaxi, ruk, fen, sor, foga, liza.",
+"sin-ha-ra-ja pura sri-lan-ka-in. pura-in teg vak, kora vak, ruma vel. qeri ban na-vel. ten pura-in ur. ash pura-el nuk, lor.",
+"pura 8,864. nar 300–1,170. pura na-sim 139. pura ja-teg, ja-fela, ja-mora. nu pura na-ruv, nu pura na-bir."
+],
+stat1:"pura · nar",
+stat2:"nar · uxo",
+stat3:"ja-teg · pura",
+stat4:"ruk · na-sim",
+animalsHead:"yaxi · pura-in",
+animals:[
+"yaxi pura-in vak, mip, ram, wim. jaka vak yaxi. jaka ten hur, teg sim, pura-in ur. jaka ja-fen, ja-fela ot. se pura-in nil, se qeri hur.",
+"le-pa pura-in yaxi. le-pa mip, ram, nuk. le-pa sor, fen, ruk sim. se pura-in wim ur, se teg-in nil. se yaxi-el sen.",
+"lan-gur ja-yaxi. lan-gur teg-in ur, fela ot, ruk hur. lan-gur vu-nu-in ja-ruv. maka ja-yaxi; maka vak, ram, teg-in dov.",
+"ci-vet ja-yaxi. ci-vet pura-in nil, ten hur, fen ot. ci-vet mip, nuk. se raat-in ur. nu ci-vet, le-pa, jaka pura-in sim.",
+"vipa ja-sor. vipa pura-in, teg-in nil. vipa mip, hal, nuk. foga ja-yaxi; foga qeri-in ur, ten-in nil. liza ja-yaxi, teg-el kora-in ur.",
+"fen ja-fen, vel-in ur. fen ten-in nil, qeri-in ur. buta ja-yaxi; buta fela-in ur, teg-in nil. pura-in yaxi mip, vak, ram, wim, ter."
+],
+birdsHead:"ruk · ash-in",
+birds:[
+"ruk pura-in vak sena. 19 / 20 sri-lan-ka-el endem ruk ri pura-in sim. ruk teg-in nil, ash-in dov, pura-in ban. ruk-el hur pura na-lor.",
+"blu-ma-gpi ruk. blu-ma-gpi pura-in ur, teg-in nil, ash-in dov. green-bill cou-cal ruk pura-in ban. wood pi-geon pura-in ur.",
+"blue-magpie, green-billed coucal, wood pigeon, white-head starling, blue-face babbler, broad-bill roller. ri ruk pura-el ja-sen.",
+"ruk, yaxi, fen, sor, foga, liza. nu vu-sim, vu-hur. pura-in ruk-el hur, qeri-el ban, vel-el ur."
+],
+lifeHead:"pura · ja-ruv",
+life:[
+"teg vak, fela mip. pura-in ten, nar, ash. pura kora-in ruk, yaxi nil. vel-in fen ur. pura-in yaxi vu-nu, vu-sim, vu-hur.",
+"pura-in 43 mammal, 154 ruk, 71 reptile, 33 amphibian, 19 fen. nu pura-in ja-yaxi vak, mip, ram. nu pura-el sen hur.",
+"pura-in teg, fela, buta, foga, liza. ja-yaxi vu-nu-in ur, ot, nil, dov. nu vu-yaxi-in ko-dov, ko-tax, ko-bir."
+],
+protectHead:"pura · ceth",
+protect:[
+"pura na-ruv. pura na-sen. nu pura-in ko-bir, ko-tax, ko-dov. nu teg, vel, ruk, yaxi na-ruv.",
+"qeri ban, ten ur, teg bir. pura-in vu-nu. pura na-ter, pura na-lor. nu pura-el ceth."
+],
+footer:"pura · sinharaja · na-ruv · na-sen"
+};
+for(const [key,value] of Object.entries(content)){
+ const el=document.getElementById(key);
+ if(!el)continue;
+ if(Array.isArray(value))setWords(key,value);else el.innerHTML=renderLine(value);
+}
+document.querySelectorAll('.fade').forEach(el=>{if(!('IntersectionObserver' in window)){el.classList.add('visible');return;}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}}),{threshold:.12});io.observe(el);});
+</script>
+</body>
+</html>
