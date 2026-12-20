@@ -282,5 +282,72 @@ extraSections.forEach(group=>{
 
 document.querySelectorAll('.fade').forEach(el=>{if(!('IntersectionObserver' in window)){el.classList.add('visible');return;}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}}),{threshold:.12});io.observe(el);});
 </script>
+<script>
+(()=> {
+const B={1:"M10 6 L10 34 M10 20 Q22 14 30 22 Q34 28 24 34",2:"M6 14 Q20 2 34 14 L34 30 Q20 38 6 30 Z",3:"M8 10 L20 34 L32 10",4:"M12 6 C30 6 30 18 12 20 C30 22 30 34 12 34",5:"M6 30 C14 10 26 10 34 30",6:"M20 4 L20 36 M20 18 L34 8 M20 26 L6 36",7:"M8 8 Q20 20 8 32 Q24 22 34 32",8:"M10 34 L10 14 L22 6 L34 14 L34 30",9:"M6 20 A14 14 0 0 1 34 20 L34 34",10:"M8 8 L32 8 M20 8 L20 34 M12 22 L28 22",11:"M10 36 C6 20 18 6 30 10 C36 14 30 24 20 22",12:"M6 12 L18 4 L30 12 L30 30 L18 36 L6 30 Z",13:"M14 4 L14 36 M14 14 Q28 10 34 22 L26 30",14:"M6 34 L18 6 L30 34 M12 24 L24 24",15:"M30 6 Q8 14 8 22 Q8 32 22 34",16:"M8 20 L20 8 L32 20 L20 32 Z M20 14 L20 26",17:"M6 28 Q14 6 20 22 T34 14",18:"M10 6 Q30 10 10 22 Q30 26 10 36",19:"M22 4 L10 22 L24 22 L14 38",20:"M6 6 L34 6 L20 34 Z",21:"M8 36 L8 16 Q8 6 20 6 Q32 6 32 16 L32 36"};
+const M={1:"M22 -4 L22 4",2:"M34 12 Q44 16 36 26",3:"M20 38 L20 46",4:"M24 42 Q32 50 42 42",5:"M2 14 L-4 6",6:"M8 -2 Q20 -10 32 -2",7:"M8 44 L32 44"};
+const C={m:1,t:2,k:3,r:4,n:5,f:6,s:7,v:8,l:9,h:10,g:11,d:12,p:13,b:14,z:15,sh:16,j:17,y:18,w:19,ch:20,th:21},V={a:1,e:2,i:3,o:4,u:5,ae:6,oe:7};
+const cs=["sh","ch","th","m","t","k","r","n","f","s","v","l","h","g","d","p","b","z","j","y","w"],vs=["ae","oe","a","e","i","o","u"];
+function word(s){s=s.toLowerCase();let p=[],i=0;while(i<s.length){let c=cs.find(x=>s.startsWith(x,i));if(c){i+=c.length;let v=vs.find(x=>s.startsWith(x,i));if(v){p.push({b:C[c],v:V[v]});i+=v.length}else p.push({b:C[c],v:0})}else{let v=vs.find(x=>s.startsWith(x,i));if(v){p.push({b:0,v:V[v]});i+=v.length}else i++}}let x=0,z="";p.forEach((q,j)=>{z+='<g transform="translate('+x+' 0)">'+(q.b?'<path d="'+B[q.b]+'"/>':'<path d="M8 30 L32 30"/>')+(q.v?'<path d="'+M[q.v]+'"/>':'')+'</g>';if(j<p.length-1)z+='<path d="M'+(x+27)+' 38 L'+(x+34)+' 38" stroke-width="1.5"/>';x+=38});return '<svg aria-hidden="true" viewBox="-8 -12 '+Math.max(48,x+8)+' 64" width="'+Math.max(22,Math.round((x+8)*.46))+'" height="30" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+z+'</svg>'}
+function line(s){return s.split(/\s+/).filter(Boolean).map(word).join('<i class="wg"></i>')}
+const groups=[
+{h:"pura · nar · qeri",p:[
+"vo nu pura-in yaxi, ruk, fen, sor. sim nu teg, vel, mon, qeri.",
+"ur pura south-west sri-lanka wet-zone-in. pura nar 8864. pura-in nar 300 1170 uxo.",
+"vo nu pura-in forest-reserve 6092 nar. vo nu proposed-reserve 2772 nar. gin vel south-in ur; kalu vel north-in ur.",
+"ban qeri pura-in 3614 5006 mm. qeri south-west monsoon-in ur; qeri north-east monsoon-in ur. pura-in ten, vel, nar vu-nu na-ruv.",
+"vo nu pura-in teg 139. teg 16 rare. teg 60 percent endemic. pura-in yaxi, ruk, fela vu-nu-in ur.",
+"pura 1978 biosphere-reserve; 1988 world-heritage. pura old tropical evergreen forest. pura-in evolution, science, life vu-nu."
+]},
+{h:"yaxi · pura-in",p:[
+"sim nu jaka (leopard), elefan (elephant). jaka, elefan ja-yaxi. jaka raat-in ur; elefan nar, teg, vel-in ur. vu-nu threatened.",
+"sim nu lan-gur (purple-faced langur). lan-gur Sri Lanka endemic. lan-gur teg-in ur, fela, ash ot. lan-gur family, tuno vu-nu-in ur.",
+"sim nu maka (toque macaque). maka group-in ur, teg, fruit, insect ot. rusty-spotted cat mip. civet, mongoose, sambar, muntjac, mouse-deer vu-nu pura-in ur.",
+"pangolin ja-yaxi; ant, termite ot. otter vel-in ur. wild-boar nar-in ur. squirrel teg-in ur, seed dov.",
+"vo nu pura-in sor (snake), python, liza (lizard), vipa (viper). foga (frog) qeri-in ur. fen vel-in ur."
+]},
+{h:"ruk · ash-in",p:[
+"vo nu pura-in endemic ruk 19 / 20. blue-magpie, green-billed coucal, wood-pigeon, white-head starling pura-in ur.",
+"blue-magpie Sri Lanka endemic ruk. ruk blue, black, white. ruk group-in ur, insect, fruit, mip-yaxi ot.",
+"green-billed coucal endemic ruk. ruk understorey-in ur, insect, mip-reptile ot. broad-bill roller, red-face malkoha, ashy-head babbler vu-nu pura-in ur.",
+"jungle-fowl endemic ruk. male ruk color vak. whistling-thrush, hanging-parrot, wood-pigeon vu-nu pura-in ur.",
+"ruk vu-nu mixed-flock-in ur. ruk food, danger, call share. canopy, understorey, forest-floor-in ruk vu-nu ur."
+]},
+{h:"teg · ash · fela",p:[
+"vo nu pura-in endemic plant 139. dipterocarpus teg valley, lower-slope-in ur. shorea, stemonoporus, palm vu-nu-in ur.",
+"teg canopy vak; understorey mip. orchid, fern, moss, creeper, vine vu-nu teg-in ur. epiphyte teg-in ur.",
+"loxococcus rupicola, atalantia rotundifolia rare endemic teg. teg root nar-in ur; vel clean; ash, qeri regulate.",
+"butterfly, bee, beetle, ruk, yaxi vu-nu teg, fela, seed disperse. pura-in food-web. teg, yaxi, ruk, fen vu-nu dependent."
+]},
+{h:"na-ruv · ceth",p:[
+"pura world-heritage, biosphere-reserve. pura natural value, endemic life, old forest protect.",
+"illegal logging, gem-mining, poaching, forest-edge pressure pura-el threat. road, fire, waste, invasive plant pura-el na-ruv.",
+"nu teg ko-cut; yaxi ko-hunt; fen ko-tax; vel ko-pollute. nu waste ko-bir. visitor path, guide, ranger rule follow.",
+"nu pura-in quiet ur. ruk, yaxi, foga vu-nu distance-in sim. plant ko-break; animal ko-feed. pura na-ruv, future-in ceth."
+]}
+];
+const photos=[
+{n:"blue-magpie",f:"Srilankan_blue_magpie_in_Sinharaja_Forest_Reserve.jpg",u:"https://commons.wikimedia.org/wiki/File:Srilankan_blue_magpie_in_Sinharaja_Forest_Reserve.jpg"},
+{n:"lan-gur",f:"SL_Sinharaja_Forest_asv2020-01_img22.jpg",u:"https://commons.wikimedia.org/wiki/File:SL_Sinharaja_Forest_asv2020-01_img22.jpg"},
+{n:"green-billed-coucal",f:"Green-billed_coucal.jpg",u:"https://commons.wikimedia.org/wiki/File:Green-billed_coucal.jpg"},
+{n:"jungle-fowl",f:"Sri_lankan_Junglefowl.jpg",u:"https://commons.wikimedia.org/wiki/File:Sri_lankan_Junglefowl.jpg"},
+{n:"elefan",f:"Sinharaja_elephants_1.jpg",u:"https://commons.wikimedia.org/wiki/File:Sinharaja_elephants_1.jpg"},
+{n:"pura",f:"Sinharaja_Forest_Sri_Lanka.jpg",u:"https://commons.wikimedia.org/wiki/File:Sinharaja_Forest_Sri_Lanka.jpg"},
+{n:"lan-gur",f:"Purple-faced_langur_(Semnopithecus_vetulus_vetulus).jpg",u:"https://commons.wikimedia.org/wiki/File:Purple-faced_langur_(Semnopithecus_vetulus_vetulus).jpg"},
+{n:"blue-magpie",f:"Sri_Lanka_blue_magpie_(Urocissa_ornata).jpg",u:"https://commons.wikimedia.org/wiki/File:Sri_Lanka_blue_magpie_(Urocissa_ornata).jpg"}
+];
+const main=document.querySelector("main");
+main.innerHTML='<header><h1 id="alpox-title"></h1><div id="alpox-intro"></div><div class="art" aria-hidden="true"></div></header><div id="sections"></div><section class="fade"><h2 id="photos-head"></h2><div class="photos" id="photos"></div><p id="photo-note"></p></section><footer id="alpox-foot"></footer>';
+const css=document.createElement("style");css.textContent='main{width:min(1120px,calc(100% - 30px));margin:auto;padding:22px 0 65px}header{min-height:360px;display:grid;align-content:center;position:relative;overflow:hidden;border:1px solid #315b42;border-radius:28px;padding:clamp(24px,6vw,68px);background:linear-gradient(110deg,#06170fee,#0b2418d9 55%,#102b1bb0)}h1{font-size:clamp(40px,8vw,82px);font-weight:500;color:#d9f0c7;margin:0 0 18px}h2{font-size:clamp(22px,4vw,34px);font-weight:500;color:#b9e69a;margin:0 0 18px}section{margin-top:26px;padding:clamp(18px,4vw,34px);background:linear-gradient(145deg,#0c241a,#091b14);border:1px solid #244536;border-radius:22px}.para{line-height:2.2;padding:14px 0;border-bottom:1px solid #244536;color:#d5e6d7}.para:last-child{border:0}.wg{display:inline-block;width:10px}.glyph{display:inline-block;vertical-align:middle}.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.photo{display:block;border:1px solid #31553e;border-radius:15px;overflow:hidden;background:#102b20;color:inherit;text-decoration:none}.photo img{width:100%;height:210px;object-fit:cover;display:block}.photo div{padding:12px}.fade{opacity:0;transform:translateY(12px);transition:.6s}.fade.visible{opacity:1;transform:none}#alpox-intro{max-width:680px;line-height:2.2}.art{position:absolute;right:0;bottom:0;width:44%;height:90%;background:radial-gradient(ellipse at 50% 70%,#397a4b88,transparent 60%);pointer-events:none}@media(max-width:650px){header{min-height:430px}.art{width:100%;opacity:.5}.photo img{height:190px}}';document.head.appendChild(css);
+document.getElementById("alpox-title").innerHTML=line("sinharaja");
+document.getElementById("alpox-intro").innerHTML=['vo nu pura-in yaxi, ruk, fen, sor.','naru pura-el ceth. pura vak, ter, sen.'].map(x=>'<p class="para">'+line(x)+'</p>').join('');
+document.getElementById("sections").innerHTML=groups.map(g=>'<section class="fade"><h2>'+line(g.h)+'</h2>'+g.p.map(x=>'<p class="para">'+line(x)+'</p>').join('')+'</section>').join('');
+document.getElementById("photos-head").innerHTML=line("ja-yaxi · ja-ruk · image");
+document.getElementById("photo-note").innerHTML=line("image link kes; source, license, author vo.");
+document.getElementById("photos").innerHTML=photos.map(p=>'<a class="photo" href="'+p.u+'" target="_blank" rel="noopener"><img loading="lazy" alt="" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(p.f)+'"><div>'+line(p.n)+'</div></a>').join('');
+document.getElementById("alpox-foot").innerHTML=line("pura · sinharaja · na-ruv · ceth");
+document.querySelectorAll(".fade").forEach(el=>{if(!("IntersectionObserver"in window)){el.classList.add("visible");return}let io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target)}}),{threshold:.08});io.observe(el)});
+})();
+</script>
 </body>
 </html>
