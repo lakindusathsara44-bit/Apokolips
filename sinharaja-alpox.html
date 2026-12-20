@@ -199,11 +199,87 @@ protect:[
 ],
 footer:"pura · sinharaja · na-ruv · na-sen"
 };
+
+content.forest.push(
+"pura 6,092 nar na-ruv. 2,772 nar na-ruv nu. pura nar vak, nar uxo, nar kora. pura teg-in ur, vel-in ur, qeri-in ur. ri pura na-ter, na-lor.",
+"pura qeri 3,614–5,006 mm. qeri vak, qeri ram, qeri wim. qeri ash-in ban, ten-in ur, vel-in dov. qeri pura-el ja-ruv.",
+"pura nar-in kora, mora, ruma, uxo. teg vak nar-in. pura-in teg 45 m uxo. teg-el fela mip, ash nuk. teg, fela, mora vu-nu-in ur.",
+"gin vel pura-os ur. vel vu-nu, nar vu-nu. kalu vel na-nar-in ur. napola, koskulana, kudawa vel vu-nu kalu-in ur. ten pura-el na-ruv.",
+"pura-in na-vel, na-fela, na-mora. pura-in teg ja-bir, fela ja-bir, ash ja-bir. nu vu-yaxi, vu-ruk, vu-fen pura-el na-ruv."
+);
+content.animals.push(
+"jaka sri-lan-ka-el le-pa. jaka pura-in ur, teg-in sim, qeri-in nil. jaka pura-el kora yaxi. jaka wim, nuk, ram. jaka vu-sim rar; se pura-in ja-yaxi na-ruv.",
+"lan-gur purple-face. lan-gur ja-yaxi, ja-ruv teg-in. se fela, teg, ash-in ur. se ja-yaxi vu-nu-in. se pura-el teg-in vu-nu, yaxi mip-in vu-nu.",
+"maka toque. maka pura-in vu-nu, teg-in ur. maka fela, buta, fen ot. maka ban, hur, sim. se yaxi nu-nu, se pura-el ja-ruv.",
+"elephant ja-yaxi vak. pura-in elephan vu-nu rar. vu-nu pura-el na-nar-in ur. se teg, fela ot, vel hur. yaxi vak pura-el teg, ash, vel-in dov.",
+"civet ja-yaxi mip. civet raat-in ur, ash-in nil. civet fen, buta, yaxi mip ot. squirrel ja-yaxi ram; teg-in dov, fela ot. pangolin ja-yaxi, nar-in ur.",
+"muntjac, sambar, wild-boar, mongoose, otter, mouse-deer vu-nu pura-in. vu-nu teg-in ur, qeri hur, ash-in nil. vu-nu pura-el ja-ruv; nu vu-sim rar."
+);
+content.birds.push(
+"blue-magpie ruk zala, nila, vak. ruk pura-in vu-nu-in ur, ruk vu-nu-in ban. ruk ja-yaxi mip; se fen, buta, yaxi mip ot. ruk pura-el na-lor.",
+"green-billed coucal ruk. ruk teg-in ur, ash-in nil. ruk-el bill green. ruk pura-in rar; ruk-el ban pura-in hur. ruk pura-el ja-sen.",
+"wood-pigeon ruk. ruk ash-in dov, teg-in ur. ruk grey, black, white. ruk pura-in vu-nu-in. ruk-el hur pura-in na-ruv.",
+"white-head starling ruk. ruk-el ash white, body dark. ruk pura-in ur. ashy-head babbler ruk vu-nu-in ban. ruk pura-el kora-in ur.",
+"broad-bill roller ruk. ruk vak, blue, green. ruk uxo-in dov, pura-in ur. sri-lan-ka jungle-fowl ruk pura-in ur, nar-in sim.",
+"ruk vu-nu mixed-flock-in ur. ruk vu-nu 5–15 ja-ruk, 30–60 yaxi. vu-nu teg-in, ash-in, nar-in ur. vu-nu ban, hur, sim."
+);
+content.life.push(
+"pura-in 320 ja-yaxi. 43 mammal, 154 ruk, 71 reptile, 33 amphibian, 19 fen. ri gan sinharaja natural heritage area-in. gan pura-el ja-ruv vak.",
+"foga pura-in vu-nu. foga teg-in, nar-in, ash-in ur. liza qeri-in ur, ash-in dov. gecko teg-in ur. vipa ja-sor, green, teg-in nil.",
+"green-pit-viper teg-in ur, green ash. se foga ja-yaxi; se pura-in sim. hump-nose lizard pura-in ur, teg-in nil. kangaroo-lizard nar-in dov.",
+"frog qeri-in ban. frog qeri, vel, ash-in ur. frog egg ten-in. tadpole ten-in ur, baad frog nar-in dov. frog-el ban raati-in hur.",
+"fen vel-in ur. fen ten-in sim, ten-in dov. fen vu-nu pura-el ja-ruv. combtail, snakehead, barb, goby vu-nu vel-in ur. vel na-ruv.",
+"butterfly fela-in ur, ash-in dov, qeri-in ur. blue-bottle, blue-mormon, yeoman, tailed-jay vu-nu pura-in. ceylon-rose rare, na-sen, pura-el ja-fela.",
+"ant, beetle, spider, crab, worm, bee, moth vu-nu pura-in. vu-nu nar-in, ash-in, vel-in ur. vu-nu teg, fela, fen, yaxi vu-nu-in na-ruv."
+);
+
 for(const [key,value] of Object.entries(content)){
  const el=document.getElementById(key);
  if(!el)continue;
  if(Array.isArray(value))setWords(key,value);else el.innerHTML=renderLine(value);
 }
+
+const extraSections=[
+{head:"na-ruv · nar · qeri",lines:[
+"pura sri-lan-ka-el south-west nar-in. pura wet-zone-in, sea-in uxo. nar 300–1,170. pura ridges, valleys, kora, mora vu-nu-in.",
+"pura-in qeri 3,614–5,006 mm. qeri south-west monsoon-in May–July. qeri north-east monsoon-in November–January. qeri pura-in ten na-ruv.",
+"pura-in vel vu-nu. gin ganga south-in ur. kalu ganga north-in ur. napola dola, koskulana ganga, kudawa ganga vu-nu vel. vel pura-el ja-ruv.",
+"qeri, vel, nar vu-nu-in teg, yaxi, ruk na-ruv. vel ten-in fen na-ruv. qeri ash-in fela, teg, mora na-ruv. pura-el ja-ruv vu-nu-in."
+]},
+{head:"teg · fela · ash",lines:[
+"pura-in teg vu-nu, teg-el ash vu-nu. dipterocarpus teg valley-in, lower-slope-in. shorea, stemonoporus teg vu-nu. teg vak, teg uxo.",
+"teg canopy-in ash, fela, buta, orchid, fern, moss vu-nu-in. ash-in liza, foga, ruk vu-nu. teg-in epiphyte, creeper, vine ur.",
+"pura-in 139 endemic plant. 16 rare plant. 60 percent uxo teg endemic. loxococcus rupicola, atalantia rotundifolia vu-nu rare ja-teg.",
+"teg root nar-in ur, vel nar-in dov. ash qeri-in na-ruv. fela yaxi, fen, ruk-in food. teg vu-nu pura-el ja-ruv na-bir."
+]},
+{head:"yaxi · raat · din",lines:[
+"din-in ruk ban, yaxi ur, fen vel-in ur. raati-in jaka, civet, otter, frog, sor vu-nu-in ur. pura din, raati vu-nu-in ja-ruv.",
+"jaka din-in rar sim. jaka footprint, sound, scat vu-nu-in se pura-in ur. jaka pura-el top predator. se yaxi population na-ruv.",
+"lan-gur, maka, squirrel teg-in ur. vu-nu ash, fela, buta ot. vu-nu seed vu-nu-in dov. vu-nu teg seed spread; pura na-bir.",
+"butterfly fela-in ur. bee, beetle, fly vu-nu pollen transfer. ant nar-in ur. worm nar na-ruv. vu-nu pura-el food-web-in na-bir."
+]},
+{head:"ruk · flock · ban",lines:[
+"pura-in 19 / 20 sri-lan-ka endemic ruk. ri gan pura-in. blue-magpie, green-billed coucal, wood-pigeon, white-head starling, ashy-head babbler vu-nu.",
+"mixed flock-in ruk vu-nu-in ur. ground-in, understorey-in, canopy-in vu-nu. ruk vu-nu food, danger, shelter vu-nu-in sim.",
+"ruk call, wing, color, nest vu-nu-in. ruk insect, fruit, seed ot. ruk vu-nu teg seed dov. ruk pura-el ja-ruv na-bir.",
+"broad-bill roller, red-face malkoha, whistling-thrush, jungle-fowl, hanging-parrot vu-nu pura-in. ruk vu-nu pura-el na-lor."
+]},
+{head:"ceth · pura na-ruv",lines:[
+"pura 1978 UNESCO biosphere reserve. 1988 world heritage. pura natural heritage, rare species, evolution, forest science-in na-sen.",
+"pura-in illegal timber, gem mining, poaching, forest-edge pressure vu-nu threat. road, noise, fire, waste, invasive plant vu-nu pura-el na-ruv.",
+"nu teg ko-cut, yaxi ko-hunt, fen ko-tax, vel ko-pollute. nu path-in waste ko-bir. nu guide, ranger, researcher vu-nu-in ceth.",
+"visitor pura-in quiet ur. ruk, yaxi, foga vu-nu-in distance-in sim. plant ko-break, animal ko-feed. water, trail, forest rule vu-nu follow.",
+"pura na-ruv, nu na-ruv. pura na-sen, nu na-sen. teg, vel, ruk, yaxi, fen vu-nu-in ceth. nu pura-el future-in bir."
+]}
+];
+const footer=document.getElementById('footer');
+extraSections.forEach(group=>{
+ const section=document.createElement('section');section.className='fade';
+ const heading=document.createElement('h2');heading.innerHTML=renderLine(group.head);section.appendChild(heading);
+ const body=document.createElement('div');body.innerHTML=group.lines.map(line=>'<p class="paragraph">'+renderLine(line)+'</p>').join('');
+ section.appendChild(body);footer.parentNode.insertBefore(section,footer);
+});
+
 document.querySelectorAll('.fade').forEach(el=>{if(!('IntersectionObserver' in window)){el.classList.add('visible');return;}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}}),{threshold:.12});io.observe(el);});
 </script>
 </body>
