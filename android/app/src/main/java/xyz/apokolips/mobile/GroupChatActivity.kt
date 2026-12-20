@@ -6,6 +6,8 @@ import android.app.AlertDialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.ClipboardManager
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
@@ -27,6 +29,7 @@ import android.util.Base64
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -65,6 +68,19 @@ class GroupChatActivity : Activity() {
         private const val PUSH_PREFS = "apokolips_push_prefs"
         private const val PUSH_DEVICE_ID_KEY = "device_id"
         @Volatile var isVisible = false
+        @Volatile private var activeInstance: GroupChatActivity? = null
+
+        fun refreshFromPush() {
+            activeInstance?.let { activity ->
+                activity.runOnUiThread {
+                    if (activity.joined && !activity.isFinishing) {
+                        activity.lastRenderSignature = ""
+                        activity.loadMessages()
+                    }
+                }
+            }
+        }
+
         private const val KEY_ALIAS = "apokolips_group_chat_identity_v1"
         private const val PREFS = "apokolips_group_chat_identity"
         private val BG = Color.rgb(5, 6, 8)
@@ -126,6 +142,7 @@ class GroupChatActivity : Activity() {
     override fun onResume() {
         super.onResume()
         isVisible = true
+        activeInstance = this
         if (joined) {
             startPolling()
             syncPushRegistration()
@@ -134,6 +151,7 @@ class GroupChatActivity : Activity() {
 
     override fun onPause() {
         isVisible = false
+        if (activeInstance === this) activeInstance = null
         mainHandler.removeCallbacks(pollTask)
         super.onPause()
     }
@@ -309,6 +327,15 @@ class GroupChatActivity : Activity() {
             setHintTextColor(MUTED)
             setPadding(dp(12), dp(10), dp(12), dp(10))
             background = rounded(Color.rgb(3, 5, 8), dp(14), Color.rgb(25, 48, 70))
+            imeOptions = EditorInfo.IME_ACTION_SEND
+            setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == EditorInfo.IME_ACTION_SEND) {
+                    sendText()
+                    true
+                } else {
+                    false
+                }
+            }
         }
         composerRow.addView(composer, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val send = smallButton("SEND")
@@ -420,11 +447,27 @@ class GroupChatActivity : Activity() {
             setTextColor(MUTED)
         })
         if (joined && title == "PUBLIC GROUP CHAT") {
+            val headerActions = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
             val profile = smallButton("PROFILE")
             profile.setOnClickListener { showProfileScreen() }
-            row.addView(profile, LinearLayout.LayoutParams(
+            headerActions.addView(profile, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)
-            ).apply { topMargin = dp(10) })
+            ))
+            val refresh = smallButton("↻  REFRESH")
+            refresh.contentDescription = "Refresh messages"
+            refresh.setOnClickListener {
+                lastRenderSignature = ""
+                loadMessages()
+            }
+            headerActions.addView(refresh, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)
+            ).apply { leftMargin = dp(7) })
+            row.addView(headerActions, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)
+            ).apply { topMargin = dp(8) })
         }
         root.addView(row)
     }
@@ -480,7 +523,14 @@ class GroupChatActivity : Activity() {
         if (!::messagesColumn.isInitialized) return
         val signature = if (messages.length() == 0) "empty" else {
             (0 until messages.length()).joinToString(":") { index ->
-                messages.optJSONObject(index)?.optString("id").orEmpty()
+                val item = messages.optJSONObject(index)
+                val attachmentCount = item?.optJSONArray("attachments")?.length() ?: 0
+                if (item == null) "" else listOf(
+                    item.optString("id"),
+                    item.optString("body"),
+                    attachmentCount.toString(),
+                    item.optString("created_at")
+                ).joinToString("|")
             }
         }
         if (signature == lastRenderSignature) {
@@ -578,12 +628,20 @@ class GroupChatActivity : Activity() {
             ).apply { topMargin = dp(7) })
         }
         card.addView(TextView(this).apply {
-            text = message.optString("created_at").take(16).replace("T", " ")
+            text = formatMessageTime(message.optString("created_at"))
             textSize = 9f
             setTextColor(MUTED)
             gravity = Gravity.END
             setPadding(0, dp(5), 0, 0)
         })
+        if (body.isNotBlank() && body != "null") {
+            card.setOnLongClickListener {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("Apokolips message", body))
+                toast("Message copied.")
+                true
+            }
+        }
         val messageId = message.optString("id")
         if (mine && messageId.isNotBlank() && canDeleteWithinHour(message.optString("created_at"))) {
             val deleteButton = smallButton("DELETE FOR EVERYONE")
@@ -601,6 +659,19 @@ class GroupChatActivity : Activity() {
             ).apply { topMargin = dp(8) })
         }
         return card
+    }
+
+    private fun formatMessageTime(createdAt: String): String {
+        return try {
+            val source = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+                isLenient = false
+            }
+            val instant = source.parse(createdAt.take(19)) ?: return createdAt.take(16).replace("T", " ")
+            SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(instant)
+        } catch (_: Exception) {
+            createdAt.take(16).replace("T", " ")
+        }
     }
 
     private fun canDeleteWithinHour(createdAt: String): Boolean {
