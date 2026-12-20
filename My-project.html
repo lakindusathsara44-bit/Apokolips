@@ -1,263 +1,107 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Apokolips — Projects in 3D</title>
-<meta name="description" content="Software projects, learning resources and experiments by Lakindu Sathsara: a sphere of projects, a curated index and a studio page.">
-<meta name="theme-color" content="#050609">
-<link rel="icon" href="https://apokolips.xyz/file_00000000a7ec820890154ca6ed49b608.ico">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24212a">
+<title>Apokolips — Haunted Projects Hall</title>
+<meta name="description" content="Explore Lakindu Sathsara's software, learning, creative and hardware projects in an immersive curved gallery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Newsreader:ital,wght@0,300..500;1,300..500&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <style>
-:root{--bg:#050609;--ink:#e8f1ff;--mute:#7d8aa3;--pill:#0d1320;--pill-h:#141c2e;--line:#17213a;--ac:#38b6ff;--cy:#8fe3ff;--e:cubic-bezier(.16,1,.3,1);--sans:"Geist",ui-sans-serif,system-ui,sans-serif;--serif:"Newsreader",ui-serif,Georgia,serif}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;opacity:0;transition:opacity .4s;pointer-events:none;touch-action:none}
-.view{position:fixed;inset:0;opacity:0;visibility:hidden;pointer-events:none;z-index:3}
-#v-about{z-index:1}
-/* gallery */
-.lab{position:absolute;top:50%;font-size:13px}.lab.l{left:9%}.lab.r{right:9%;text-align:right}
-#cap{position:absolute;left:0;right:0;bottom:96px;height:22px;display:flex;justify-content:center;overflow:hidden;transition:opacity .3s}
-#cap span{display:flex;gap:6px;align-items:baseline}#cap b{font-weight:500;font-size:13px}#cap i{font:italic 14px var(--serif);color:var(--mute)}
-.hint{position:absolute;bottom:74px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.24em;color:var(--mute);transition:opacity .3s}
-body.z #cap,body.z .hint{opacity:0}
-#ov{position:fixed;left:50%;bottom:78px;width:min(600px,calc(100% - 24px));transform:translate(-50%,16px);opacity:0;visibility:hidden;pointer-events:auto;z-index:40;padding:14px 16px;border-radius:10px;background:rgba(10,15,26,.84);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);transition:opacity .5s,transform .7s var(--e),visibility .5s}
-#ov.on{opacity:1;transform:translate(-50%,0);visibility:visible}
-.oh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}#ot{font-weight:500;font-size:15px}#oc{font:15px var(--serif);color:var(--mute)}
-#oclose{margin-left:auto;height:26px;padding:0 10px;border-radius:5px;background:var(--pill-h);font-size:12px}
-#od{font:17px/1.35 var(--serif);color:#c3d0e6;margin:10px 0;max-width:54ch}
-.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tg{font-size:11px;padding:4px 8px;border-radius:4px;background:var(--pill-h);color:var(--mute)}
-#oo{margin-left:auto;font-size:12px;font-weight:500;height:28px;line-height:28px;padding:0 12px;border-radius:5px;background:var(--ac);color:#04101c;transition:box-shadow .3s}
-#oo:hover{box-shadow:0 0 18px rgba(56,182,255,.6)}
-#bd{position:fixed;inset:0;z-index:39;background:rgba(5,6,9,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}#bd.on{opacity:1;visibility:visible}
-/* dock */
-#dock{position:fixed;bottom:18px;left:0;right:0;margin:auto;width:max-content;display:flex;align-items:center;gap:4px;padding:5px;border-radius:12px;background:rgba(13,19,32,.66);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.06);box-shadow:0 12px 40px rgba(0,0,0,.45);z-index:50;opacity:0;pointer-events:none}
-.wm{font-weight:600;font-size:14px;letter-spacing:-.02em;padding:6px 10px 6px 8px}
-.dv{width:1px;height:18px;background:rgba(255,255,255,.1);margin:0 4px}
-.tab{display:flex;align-items:center;height:30px;padding:0 9px;border-radius:5px;transition:background .3s}
-.tab:hover{background:rgba(255,255,255,.06)}.tab.on{background:rgba(255,255,255,.1)}
-.tab i{font:italic 300 17px/1 var(--serif);max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .7s var(--e),margin .7s var(--e),opacity .4s}
-.tab.on i{max-width:120px;opacity:1;margin-right:3px}
-.tab b{font-weight:500;font-size:12px;transform:translateY(-1px);transition:font-size .7s var(--e),transform .7s var(--e)}
-.tab.on b{font-size:10px;transform:translateY(-6px)}
-#mb{width:30px;height:30px;border-radius:5px;display:grid;place-items:center}#mb:hover{background:rgba(255,255,255,.06)}
-#mb span{width:4px;height:4px;border-radius:50%;background:var(--ink);transition:transform .5s var(--e)}#mb.on span{transform:scale(2.2)}
-#mn{position:fixed;bottom:66px;left:50%;margin-left:-110px;width:220px;padding:14px;border-radius:8px;background:rgba(14,20,34,.84);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);z-index:49;transform:translateY(6px) scale(.98);transform-origin:bottom center;opacity:0;visibility:hidden;transition:opacity .35s,transform .5s var(--e),visibility .35s}
-#mn.on{transform:none;opacity:1;visibility:visible}
-#mn p{font-size:12px;color:var(--mute);margin-bottom:8px}
-#mn a{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font:17px var(--serif)}#mn a small{font:11px var(--sans);color:var(--mute)}
-/* projects */
-#v-projects{background:var(--bg);pointer-events:auto}
-#v-projects .sc{position:absolute;inset:0;overflow-y:auto;padding:200px 8px 240px}
-.ph{text-align:center;font:500 16px var(--sans);letter-spacing:-.01em;margin-bottom:80px}.ph i{font:400 17px var(--serif);letter-spacing:0}
-#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 8px}
-.t{cursor:pointer;display:block}
-.tv{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:16/9;background:var(--pill)}
-.tv canvas{width:100%;height:100%;display:block;transition:transform .9s var(--e),filter .5s}.t:hover canvas{transform:scale(1.04);filter:brightness(1.18)}
-.ch{position:absolute;left:8px;top:8px;padding:6px 8px 4px;border-radius:4px;background:rgba(5,6,9,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:500 12px var(--sans);white-space:pre}
-.t b{display:block;margin-top:12px;font:500 12px var(--sans)}.t em{display:block;margin-top:6px;font:normal 13px var(--serif);color:var(--mute)}
-.ft{margin-top:240px;text-align:center;font:13px var(--serif);color:var(--mute)}
-.edge{position:absolute;left:0;right:0;height:8vh;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);z-index:2;pointer-events:none}
-.edge.a{top:0;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
-.edge.b{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
-.bub{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(232,241,255,.94);color:#050609;font:italic 16px/64px var(--serif);text-align:center;pointer-events:none;opacity:0;z-index:30}
-/* about */
-#hl{position:absolute;left:0;top:0;font:300 75px/1.18 var(--serif);letter-spacing:-.01em;text-align:center;white-space:nowrap}
-#hl small{display:block;margin-top:56px;font:500 14px var(--sans);letter-spacing:0}
-.blk{position:absolute;left:0;top:0;width:max-content;max-width:320px;pointer-events:auto}
-.blk h4{font:500 12px var(--sans);color:var(--mute);margin-bottom:16px}
-.blk p{font:300 22px/29px var(--serif)}.blk p.sm{font-size:19px;line-height:26px}
-.blk ul{list-style:none;font:400 18px var(--serif)}.blk li+li{margin-top:7px}
-.blk q{display:block;quotes:none;font:italic 300 40px/1.12 var(--serif);margin-bottom:16px;max-width:440px}
-.num{font:300 72px/1 var(--serif);margin-bottom:14px}
-.lk{font-size:22px!important;font-weight:300!important}.lk a{transition:opacity .55s var(--e)}.lk a:hover{opacity:.5}
-#sh{position:absolute;bottom:78px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.22em;color:var(--mute)}
-#sh s{display:inline-block;text-decoration:none;animation:nu 1.6s ease-in-out infinite}@keyframes nu{50%{transform:translateX(5px)}}
-@media(max-width:1024px){.lab{display:none}#grid{grid-template-columns:repeat(2,1fr)}#hl{font-size:6.2vw}.blk q{font-size:30px}}
-@media(max-width:640px){#grid{grid-template-columns:1fr}#v-projects .sc{padding-top:120px}#hl{font-size:8vw}#hl small{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:root{--wall:#2c2933;--scene:#26232c;--ink:#f2ece2;--soft:rgba(242,236,226,.66);--line:rgba(242,236,226,.22);--faint:rgba(242,236,226,.1);--gold:#b8893e;--gold2:#e0b66e;--page:#231f29;--band:#2a2631;--mono:"DM Mono",monospace;--serif:"Newsreader",Georgia,serif;--display:"Oswald","Arial Narrow",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--wall);color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased}button,a{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}a{text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
+#hall{position:fixed;inset:0;touch-action:none;cursor:grab}#hall.dragging{cursor:grabbing}#hall canvas{display:block;width:100%;height:100%}
+header{position:fixed;z-index:10;top:0;left:0;right:0;height:64px;padding:0 30px;display:flex;align-items:center;gap:34px;background:linear-gradient(#24212ad9,transparent);pointer-events:none}header>*{pointer-events:auto}.brand{font:500 23px var(--serif);letter-spacing:-.03em}.brand span{color:var(--gold2)}.navlinks{display:flex;gap:25px;font-size:14px}.navlinks a{opacity:.78}.navlinks a:hover{opacity:1}.rightnav{margin-left:auto;display:flex;align-items:center;gap:14px;font:10px var(--mono);letter-spacing:.08em}.status{border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--soft)}
+#hud{position:fixed;z-index:5;inset:0;pointer-events:none}.hud-button,.toggle,.hint,.caption,.arrows{pointer-events:auto}.hint{position:absolute;right:30px;bottom:190px;text-align:right;font:10px/1.8 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}.toggle{position:absolute;right:30px;bottom:135px;border:1px solid var(--line);border-radius:30px;padding:3px;display:flex;gap:3px;background:#211e27a8}.toggle button{padding:8px 13px;border-radius:25px;font:10px var(--mono);letter-spacing:.1em;color:var(--soft)}.toggle button.active{background:var(--ink);color:#211e27}
+.caption{position:absolute;left:27px;bottom:27px}.kicker{font:10px var(--mono);letter-spacing:.16em;color:var(--soft);margin:0 0 7px 3px}.headline{font:600 clamp(70px,12vw,164px)/.82 var(--display);letter-spacing:.015em;margin:0;transform:scaleX(.88);transform-origin:left bottom}.enter{display:inline-block;margin:16px 0 0 4px;padding-bottom:5px;border-bottom:1px solid var(--line);font:10px var(--mono);letter-spacing:.12em}
+.arrows{position:absolute;left:27px;top:35%;display:flex;flex-direction:column;gap:10px}.arrows button{width:46px;height:46px;border:1px solid var(--line);border-radius:50%;font:22px var(--serif);transition:.2s}.arrows button:hover{background:var(--ink);color:var(--wall)}
+#focus{position:fixed;z-index:20;inset:0;background:#17151cbb;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:82px 5vw 34px}#focus.open{display:flex}.focus-card{width:min(1120px,100%);height:min(690px,100%);display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);background:var(--page);border:1px solid var(--line);box-shadow:0 25px 90px #0008;overflow:hidden}.preview-wrap{position:relative;min-height:300px;background:#17151b}.preview-wrap iframe{width:100%;height:100%;border:0;background:white}.preview-fallback{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;background:radial-gradient(ellipse at center,#54402a,#17151b 70%);font:16px var(--serif);color:var(--soft)}.preview-fallback b{font:500 36px var(--display);color:var(--ink);margin-bottom:8px}.preview-fallback small{font:10px var(--mono);letter-spacing:.1em}.preview-note{position:absolute;left:12px;bottom:12px;padding:7px 9px;background:#17151bcc;border:1px solid var(--line);font:9px var(--mono);color:var(--soft)}
+.details{padding:38px 38px 30px;overflow:auto;display:flex;flex-direction:column}.eyebrow{font:10px var(--mono);letter-spacing:.14em;color:var(--gold2);text-transform:uppercase}.details h2{font:600 clamp(30px,4vw,50px)/.98 var(--display);margin:16px 0 7px;text-transform:uppercase}.category{font:italic 19px var(--serif);color:var(--soft)}.description{font:17px/1.55 var(--serif);color:#d2c9bd;margin:25px 0}.tags{display:flex;flex-wrap:wrap;gap:7px}.tag{font:9px var(--mono);padding:7px 9px;border:1px solid var(--line);color:var(--soft)}.detail-actions{display:flex;gap:10px;margin-top:auto;padding-top:30px}.primary,.secondary{min-height:48px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;font:500 13px var(--display);letter-spacing:.1em;text-transform:uppercase}.primary{background:var(--ink);color:#211e27;flex:1}.secondary{border:1px solid var(--line)}.close{position:absolute;right:calc(5vw + 14px);top:78px;z-index:2;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#211e27;font-size:23px}
+#list{position:fixed;z-index:8;inset:0;background:var(--page);overflow:auto;display:none;padding:100px 5vw 70px}#list.open{display:block}.list-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:35px}.list-head h2{font:600 clamp(34px,5vw,58px)/1 var(--display);margin:0}.list-head p{font:10px var(--mono);color:var(--soft)}.project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:38px 18px}.project{display:block;min-width:0}.project-art{aspect-ratio:16/10;background:linear-gradient(135deg,#3a3030,#18161c);border:7px solid var(--gold);position:relative;overflow:hidden;display:grid;place-content:center;text-align:center;padding:18px;transition:transform .35s}.project:hover .project-art{transform:translateY(-5px)}.project-art:before{content:"";position:absolute;inset:8px;border:1px solid #f2ece255}.project-art strong{font:500 clamp(22px,3vw,42px)/1 var(--display);text-transform:uppercase;position:relative}.project-art small{font:9px var(--mono);color:var(--gold2);letter-spacing:.14em;margin-top:10px;position:relative}.project h3{font:500 18px var(--serif);margin:12px 0 4px}.project p{font:10px var(--mono);color:var(--soft);margin:0}
+#preview-tip{position:fixed;z-index:30;bottom:16px;left:50%;transform:translateX(-50%);font:9px var(--mono);letter-spacing:.1em;color:var(--soft);background:#17151bcc;padding:8px 12px;border:1px solid var(--faint);pointer-events:none}
+@media(max-width:800px),(orientation:portrait) and (max-width:1100px),(orientation:landscape) and (max-height:500px){
+ header{height:54px;padding:0 16px;gap:12px}.brand{font-size:20px}.navlinks,.status{display:none}.rightnav{gap:0}.hint{top:65px;left:16px;right:16px;bottom:auto;text-align:left;font-size:9px}.toggle{right:15px;bottom:24px}.toggle button{padding:7px 10px}.caption{left:15px;bottom:91px}.kicker{font-size:9px}.headline{font-size:min(22vw,17vh);line-height:.84;max-width:95vw;white-space:normal}.enter{font-size:9px;margin-top:11px}.arrows{left:15px;top:auto;bottom:20px;flex-direction:row;gap:8px}.arrows button{width:42px;height:42px}.focus-card{height:100%;grid-template-columns:1fr;grid-template-rows:minmax(220px,42%) 1fr;max-width:620px}.details{padding:20px 20px 18px}.details h2{font-size:34px;margin:9px 0 4px}.description{font-size:15px;margin:14px 0}.category{font-size:16px}.detail-actions{padding-top:18px}.close{right:16px;top:62px}#focus{padding:72px 12px 14px}.project-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}#list{padding:78px 15px 50px}.list-head{display:block}.list-head h2{font-size:36px}.list-head p{margin-top:8px}.project-art{border-width:5px}.project h3{font-size:15px}.project p{font-size:9px}
+}
+@media(orientation:landscape) and (max-height:500px){.headline{font-size:min(13vw,25vh);white-space:nowrap}.caption{bottom:14px}.hint{display:none}.arrows{left:auto;right:16px;bottom:18px}.toggle{right:16px;top:62px;bottom:auto}.focus-card{grid-template-columns:1fr 1fr;grid-template-rows:1fr}.details{padding:16px}.description{margin:10px 0}}
+@media(max-width:420px){.project-grid{grid-template-columns:1fr 1fr}.project-art strong{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<canvas id="gl"></canvas>
-
-<section class="view" id="v-gallery">
-  <div class="lab l">Lakindu Sathsara</div><div class="lab r">Software, learning &amp; experiments</div>
-  <div id="cap"></div><div class="hint">DRAG TO EXPLORE</div>
+<div id="hall" aria-label="Interactive 3D project gallery"></div>
+<header><a class="brand" href="https://apokolips.xyz/">Apokolips<span>.</span></a><nav class="navlinks"><a href="#gallery" id="nav-gallery">Gallery</a><a href="#projects" id="nav-projects">Projects</a><a href="https://apokolips.xyz/info.html">About</a></nav><div class="rightnav"><span class="status">INDEPENDENT PROJECT STUDIO</span></div></header>
+<div id="hud">
+ <div class="arrows"><button id="prev" aria-label="Previous project">←</button><button id="next" aria-label="Next project">→</button></div>
+ <div class="hint" id="hint">Scroll or drag to walk round<br>Click a frame to preview its project</div>
+ <div class="toggle"><button id="galleryBtn" class="active">GALLERY</button><button id="listBtn">LIST</button></div>
+ <div class="caption"><p class="kicker">A COLLECTION OF IDEAS</p><h1 class="headline">PROJECTS<br>IN MOTION</h1><a class="enter" href="#projects" id="enter">EXPLORE THE COLLECTION →</a></div>
+</div>
+<section id="focus" aria-modal="true" role="dialog" aria-label="Project preview">
+ <button class="close" id="closeFocus" aria-label="Close preview">×</button>
+ <div class="focus-card"><div class="preview-wrap"><div class="preview-fallback" id="fallback"><b>PROJECT PREVIEW</b><small>LOADING LIVE PAGE…</small></div><iframe id="livePreview" title="Live project preview" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><span class="preview-note" id="previewNote">LIVE WEBSITE PREVIEW · IF AVAILABLE</span></div>
+ <div class="details"><span class="eyebrow" id="projectNo">PROJECT 001</span><h2 id="projectTitle">Project title</h2><div class="category" id="projectCategory">Category</div><p class="description" id="projectDescription"></p><div class="tags" id="projectTags"></div><div class="detail-actions"><a class="primary" id="openProject" target="_blank" rel="noopener noreferrer">Open project ↗</a><button class="secondary" id="backHall">Back to hall</button></div></div></div>
 </section>
-
-<section class="view" id="v-projects">
-  <div class="sc"><h2 class="ph">A Curated Selection of <i>Web, Learning and Hardware Projects</i></h2><div id="grid"></div><p class="ft">Apokolips — Index 2026</p></div>
-  <div class="edge a"></div><div class="edge b"></div>
-</section>
-
-<section class="view" id="v-about"><div id="hl">Software, learning and<br>restless experiments,<br>built by Lakindu Sathsara.<small>Apokolips — personal project hub</small></div><div id="sh">SCROLL <s>→</s></div></section>
-
-<div class="bub" id="bub">View</div>
-<div id="bd"></div>
-<div id="ov"><div class="oh"><b id="ot"></b><span id="oc"></span><button id="oclose">Close</button></div><p id="od"></p><div class="tags"><span id="otg" class="tags"></span><a id="oo" target="_blank" rel="noopener">Open project ↗</a></div></div>
-
-<nav id="dock" aria-label="Views">
-  <a class="wm" href="#gallery">APOKOLIPS</a><span class="dv"></span>
-  <a class="tab" href="#gallery" data-v="gallery"><i>Gallery</i><b>1</b></a>
-  <a class="tab" href="#projects" data-v="projects"><i>Projects</i><b>2</b></a>
-  <a class="tab" href="#about" data-v="about"><i>About</i><b>3</b></a>
-  <span class="dv"></span><button id="mb" aria-label="Menu" aria-expanded="false"><span></span></button>
-</nav>
-<div id="mn"><p>Personal projects, tools and experiments.</p>
-  <a href="https://www.apokolips.xyz/index.html">Home<small>Site</small></a>
-  <a href="https://www.apokolips.xyz/info.html">About Me<small>Site</small></a>
-  <a href="https://www.apokolips.xyz/project.gallery.html">Community Gallery<small>Site</small></a></div>
-
+<section id="list"><div class="list-head"><h2>PROJECTS — THE COLLECTION</h2><p>SELECT A FRAME TO OPEN ITS LIVE PREVIEW</p></div><div class="project-grid" id="projectGrid"></div></section>
+<div id="preview-tip">DRAG OR SCROLL TO EXPLORE · SELECT A FRAME TO PREVIEW</div>
 <script type="module">
-import*as THREE from 'three';
-import{RoomEnvironment}from 'three/addons/environments/RoomEnvironment.js';
-const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// id, title, category, status, glyph, tags, description, url
-const P=[
-['001','English Tenses Learning Website','Education','Available','Aa','English Learning|Grammar|Web','An interactive learning website focused on English tenses, grammar explanations, and practice.','https://www.learn.english.apokolips.xyz'],
-['002','Constantine','Religious','Available','C','Catholic|Educational|Faith','A Catholic educational website focused on faith, Christian teachings, and learning.','https://www.constantine.apokolips.xyz'],
-['005','SLIATE GPA Calculator','Calculator','Available','GPA','Calculator|GPA|Learn','A tool that helps SLIATE students calculate and review their Grade Point Average.','https://www.gpa.calculator.apokolips.xyz'],
-['004','Vajrapani','Religious','Available','V','Buddhism|Educational|Teachings','A Buddhist educational website focused on teachings, knowledge, and learning.','https://lakindusathsara44-bit.github.io/Vajrap-i/HomeC.html'],
-['006','Apokolips Code Editor','Developer Tools','Available','</>','Code Editor|Live Preview|Web','A browser-based coding workspace for writing, editing, and running web projects with a live preview.','https://www.apokolips.xyz/editor.html'],
-['014','C# Code Analyzer','Developer Tools','Available','C#','C# Logic|Output Simulator|VS 2010','Upload a C# source file and analyze its program logic to generate simulated console output, with support for common beginner C# statements.','https://www.apokolips.xyz/csharp-lab/'],
-['008A','Silent Classroom — Simulation','Arduino','Available','∿','Simulation|Waveform|Education','Interactive classroom-noise simulation with animated waveforms, adjustable thresholds, a five-minute trigger timer and a buzzer demo.','https://www.apokolips.xyz/silent-classroom-indicator.html'],
-['008B','Silent Classroom — Hardware Monitor','Arduino','Available','⌁','Arduino UNO|MAX4466|USB Serial','Connect an Arduino board over USB to monitor microphone levels, threshold state and live serial data.','https://www.apokolips.xyz/silent-classroom-hardware.html'],
-['008C','Silent Classroom — Arduino Programmer','Arduino','Available','</>','Firmware|Serial Monitor|Editor','Edit sketches, save or download firmware, and use the serial console from the browser. Full compile and upload is being added.','https://www.apokolips.xyz/silent-classroom-programmer.html'],
-['012','Apokolips OS — Live Desktop Preview','Operating System','Experimental','OS','Linux|QEMU / KVM|noVNC','An experiment to boot the real Apokolips OS from its ISO and control the desktop through a browser. Live hosting is still being prepared.','https://www.apokolips.xyz/apokolips-os-preview.html'],
-['013','HEADSHOT PRO — Free Fire Training Lab','Gaming','Experimental','HS','Headshot Training|Reaction Time|Sensitivity Lab','A browser-based practice and settings journal for Free Fire players, with a headshot drill, reaction-time tracking and personal sensitivity profiles. It does not modify the game client.','https://www.apokolips.xyz/headshot-pro.html'],
-['003','NervaEdu','Education','Repairing','N','LMS|Marketplace|Web App','A Learning Management System and marketplace for learning resources and educational activities. Currently under repair.','https://lakindusathsara44-bit.github.io/NervaEduLa/'],
-['007','NEXIST Q-Intelligence','Research','Private preview','NX×Q','Evidence|AI|Quantum Research','An experimental data model with evidence-aware lifecycle controls, AI planning and a QAOA-style qubit simulator. Password-protected.','https://www.apokolips.xyz/nexist-qintelligence.html'],
-['009','Healthdiuno','Hardware','','HD','Arduino|ESP32|Diagnostics','A hardware diagnostic system for Arduino and ESP32 boards that tests pins, power and interfaces from a web dashboard.','https://www.apokolips.xyz/healthdiuno.html'],
-['010','AMV School Attendance System','Education','Prototype','AMV','Attendance|Local Database|Web App','A browser-based attendance prototype with student registration, class management, reports, CSV export and local backup.','https://www.apokolips.xyz/amv-school-attendance.html'],
-['011','WaveForge — Audio Studio','Audio','Available','♫','Visualizer|Converter|Player','A mobile-friendly audio studio with playlists, live visualizers, browser-based enhancement and MP3/WAV conversion.','https://www.apokolips.xyz/wave.html'],
-['015','HUT — Private Video Lounge','Private','Private','HUT','18+|Private|Video Lounge','A password-gated adults-only video discovery interface with permitted third-party embedded previews.','https://www.apokolips.xyz/hut/']];
-const N=P.length;
-
-function tile(p,i){const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d'),h=196+i*5;
- let g=x.createLinearGradient(0,0,640,360);g.addColorStop(0,`hsl(${h},70%,7%)`);g.addColorStop(1,`hsl(${h+16},75%,20%)`);x.fillStyle=g;x.fillRect(0,0,640,360);
- x.strokeStyle='rgba(120,200,255,.07)';for(let k=0;k<=640;k+=40){x.beginPath();x.moveTo(k,0);x.lineTo(k,360);x.stroke()}for(let k=0;k<=360;k+=40){x.beginPath();x.moveTo(0,k);x.lineTo(640,k);x.stroke()}
- g=x.createRadialGradient(320,170,0,320,170,230);g.addColorStop(0,'rgba(56,182,255,.3)');g.addColorStop(1,'rgba(56,182,255,0)');x.fillStyle=g;x.fillRect(0,0,640,360);
- const s=p[4];x.fillStyle='#e8f1ff';x.textAlign='center';x.textBaseline='middle';x.font=`italic 300 ${[0,170,150,118,96][Math.min(s.length,4)]}px Newsreader,Georgia,serif`;x.fillText(s,320,176);
- x.textAlign='left';x.font='500 22px Geist,system-ui,sans-serif';x.fillStyle='#8fe3ff';x.fillText('P-'+p[0],26,36);
- if(p[3]){x.fillStyle='rgba(232,241,255,.7)';x.textBaseline='alphabetic';x.fillText(p[3],26,334)}
- x.strokeStyle='rgba(143,227,255,.2)';x.strokeRect(.5,.5,639,359);return c}
-
-/* renderer, scenes */
-const cv=$('#gl'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0,0);
-const gal=new THREE.Scene(),gc=new THREE.PerspectiveCamera(60,1,.1,100),abt=new THREE.Scene(),ac=new THREE.PerspectiveCamera(45,1,.1,100);gc.position.z=12;ac.position.z=13;
-const sz=()=>{R.setSize(innerWidth,innerHeight,false);gc.aspect=ac.aspect=innerWidth/innerHeight;gc.updateProjectionMatrix();ac.updateProjectionMatrix()};sz();
-
-/* ---------- Gallery ---------- */
-const pl=[],sph=[],hs=Array(N).fill(1),Q=new THREE.Quaternion(),qa=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),AX=new THREE.Vector3(Math.sin(.4),Math.cos(.4),0),ray=new THREE.Raycaster(),S={ex:0,spread:RM?1:0};
-let zi=-1,hv=-1,vx=0,vy=0,touched=RM,dn=false,lx=0,ly=0,sx0=0,sy0=0,path=0,mv=null,cur=null;
-function buildGallery(){P.forEach((p,i)=>{const t=new THREE.CanvasTexture(tile(p,i));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
- const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:t,transparent:true,side:2,depthWrite:false}));gal.add(m);pl.push(m);
- const y=i*(2/N)-1+1/N,r=Math.sqrt(1-y*y),a=Math.PI*(3-Math.sqrt(5))*i;sph.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))})}
-function galFrame(){const W=innerWidth,H=innerHeight,u=24*Math.tan(Math.PI/6)/H,mid=W>1024&&W<=1440,ps=(W<=640?72:112)*(mid?.8:1),Rd=W<=640?W/2-24-ps/2:250*(mid?.8:1);
- vx*=.94;vy*=.94;
- if(zi<0){if(!touched)Q.premultiply(qa.setFromAxisAngle(AX,.001));Q.premultiply(qa.setFromAxisAngle(Y,vx));Q.premultiply(qa.setFromAxisAngle(X,vy));Q.normalize()}
- if(mv&&!dn&&zi<0){const h=pick(mv);mv=null;if(h!==hv){hv=h;cap(h);cv.style.cursor=h>=0?'pointer':'grab'}}
- pl.forEach((m,i)=>{const e=S.ex,p=sph[i].clone().multiplyScalar(Rd*u).applyQuaternion(Q).multiplyScalar(S.spread);
-  hs[i]+=((hv===i&&zi<0?1.12:1)-hs[i])*.15;let w=ps*u*hs[i]*(.4+.6*S.spread),op=Math.min(1,S.spread*2);
-  if(zi>=0){if(i===zi){const th=Math.min(H*.5,(W-24)*9/16);w+=(th*16/9*u-w)*e;p.lerp(new THREE.Vector3(0,105*u,0),e)}else{p.multiplyScalar(1+.8*e);op=1-.9*e}}
-  m.renderOrder=i===zi?9:0;m.position.copy(p);m.scale.set(w,w*9/16,1);m.material.opacity=op;m.visible=op>.01})}
-function pick(e){ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),gc);const h=ray.intersectObjects(pl)[0];return h?pl.indexOf(h.object):-1}
-function cap(i){const c=$('#cap');if(i<0){c.style.opacity=0;return}c.style.opacity=1;c.innerHTML=`<span><b>${P[i][1]}</b><i>${P[i][2]}</i></span>`;gsap.fromTo(c.firstChild,{yPercent:110},{yPercent:0,duration:.6,ease:'expo.out'})}
-function fill(i){const p=P[i];$('#ot').textContent=p[1];$('#oc').textContent=p[2]+(p[3]?', '+p[3]:'');$('#od').textContent=p[6];$('#otg').innerHTML=p[5].split('|').map(t=>`<span class="tg">${t}</span>`).join('');$('#oo').href=p[7]}
-function zoom(i){zi=i;hv=-1;cap(-1);document.body.classList.add('z');fill(i);$('#ov').classList.add('on');cv.style.cursor='default';gsap.to(S,{ex:1,duration:.8,ease:'power4.out'})}
-function collapse(){$('#ov').classList.remove('on');gsap.to(S,{ex:0,duration:.8,ease:'power4.out',onComplete:()=>{zi=-1;document.body.classList.remove('z');cv.style.cursor='grab'}})}
-function closeOv(){$('#ov').classList.remove('on');$('#bd').classList.remove('on');if(cur==='gallery'&&zi>=0)collapse()}
-cv.addEventListener('pointerdown',e=>{dn=true;lx=sx0=e.clientX;ly=sy0=e.clientY;path=0;cv.setPointerCapture(e.pointerId);if(zi<0)cv.style.cursor='grabbing'});
-cv.addEventListener('pointermove',e=>{mv=e;if(dn){const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;path+=Math.abs(dx)+Math.abs(dy);if(zi<0){vx+=dx*.001;vy+=dy*.001;touched=true}}});
-cv.addEventListener('pointerup',e=>{dn=false;if(zi<0)cv.style.cursor='grab';if(Math.hypot(e.clientX-sx0,e.clientY-sy0)<6&&path<10){const i=pick(e);if(zi<0){if(i>=0)zoom(i)}else if(i!==zi)collapse()}});
-
-/* ---------- Projects ---------- */
-let pj=false;
-function buildProjects(){const g=$('#grid'),bub=$('#bub'),fine=matchMedia('(hover:hover) and (min-width:1025px)').matches;
- P.forEach((p,i)=>{const d=document.createElement('div');d.className='t';d.tabIndex=0;d.setAttribute('role','button');
-  d.innerHTML=`<div class="tv"><span class="ch">${String(i+1).padStart(2,'0')}  ${p[2]}</span></div><b>${p[1]}</b><em>${p[2]}${p[3]?', '+p[3]:''}</em>`;
-  d.firstChild.prepend(tile(p,i));const open=()=>{fill(i);$('#ov').classList.add('on');$('#bd').classList.add('on')};
-  d.onclick=open;d.onkeydown=e=>{if(e.key==='Enter')open()};g.appendChild(d)});
- if(fine){const qx=gsap.quickTo(bub,'x',{duration:.5,ease:'power3.out'}),qy=gsap.quickTo(bub,'y',{duration:.5,ease:'power3.out'});let on=false;
-  g.addEventListener('mousemove',e=>{qx(e.clientX);qy(e.clientY);const h=!!e.target.closest('.tv');if(h!==on){on=h;gsap.to(bub,{opacity:h?1:0,scale:h?1:.6,duration:h?.75:.6,ease:'power4.out'})}});
-  g.addEventListener('mouseleave',()=>{on=false;gsap.to(bub,{opacity:0,scale:.6,duration:.6,ease:'power4.out'})});gsap.set(bub,{scale:.6})}
- if(!RM)gsap.from('.ph,.t',{opacity:0,y:60,duration:1.2,ease:'expo.out',stagger:.06,delay:.2})}
-
-/* ---------- About ---------- */
-const B=[['t','<h4>Learn</h4><p>English Tenses, a SLIATE GPA calculator and NervaEdu make studying easier to start and easier to finish.</p>'],
-['b','<h4>Faith &amp; learning</h4><ul><li>Constantine</li><li>Vajrapani</li></ul>'],
-['t','<h4>Part One  ·  Build</h4><div class="num">I</div><p class="sm">Every project here is a real page you can open and use.</p>'],
-['b','<q>“Ideas become something real.”</q><h4>— Apokolips</h4>'],
-['t','<h4>Hardware</h4><p>Silent Classroom and Healthdiuno bring Arduino and ESP32 boards into the browser.</p>'],
-['b','<h4>Tools</h4><ul><li>Apokolips Code Editor</li><li>WaveForge Audio Studio</li><li>AMV School Attendance</li></ul>'],
-['t','<h4>Experiments</h4><p>Apokolips OS Live Preview and NEXIST Q-Intelligence explore Linux in the browser and a QAOA-style qubit simulator.</p>'],
-['b','<h4>Explore</h4><ul class="lk"><li><a href="https://www.apokolips.xyz/My-project.html">My Project page →</a></li><li><a href="https://www.apokolips.xyz/project.gallery.html">Community Gallery →</a></li><li><a href="https://www.apokolips.xyz/info.html">About Me →</a></li></ul>']];
-const T={blk:[],L:1,hw:0,hh:0},K={x:0,y:0},E={y:1},rot={x:-.62,y:.59,z:.2},ms={x:innerWidth/2,y:innerHeight/2,moved:false};
-let off=0,tgt=0,tv=0,bot=null,rv=RM?1:0,fp=0,busy=false,alt=0,nb=3,tm=0;
-function buildAbout(){const tr=document.createElement('div');$('#v-about').insertBefore(tr,$('#sh'));
- B.forEach(([k,h])=>{const el=document.createElement('div');el.className='blk';el.innerHTML=h;tr.appendChild(el);T.blk.push({el,t:k==='t'})});T.hl=$('#hl');
- const ch=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:1,roughness:.07}),dk=new THREE.MeshPhysicalMaterial({color:0x040405,metalness:.3,roughness:.12,clearcoat:1,clearcoatRoughness:.04}),ey=new THREE.MeshBasicMaterial({color:0xf2f2ee}),
-  g=new THREE.Group(),inner=new THREE.Group(),mesh=(geo,m,par=inner)=>{const o=new THREE.Mesh(geo,m);par.add(o);return o};
- mesh(new THREE.SphereGeometry(1,64,48),ch).scale.set(1.1,1,.98);
- mesh(new THREE.SphereGeometry(1,48,32,Math.PI/2-1.02,2.04,Math.PI/2-.5,1),dk).scale.set(1.1165,1.015,.9947);
- const eyes=new THREE.Group();inner.add(eyes);[-1,1].forEach(s=>{const e=mesh(new THREE.CapsuleGeometry(.075,.2,6,12),ey,eyes);e.position.set(s*.3,.03,.945);e.scale.z=.45});
- mesh(new THREE.CylinderGeometry(.022,.03,.42,16),ch).position.y=1.15;mesh(new THREE.SphereGeometry(.095,24,16),ch).position.y=1.38;
- [-1,1].forEach(s=>{const t=mesh(new THREE.TorusGeometry(.2,.065,24,48),ch);t.position.x=s*1.1;t.rotation.y=Math.PI/2;const c=mesh(new THREE.CylinderGeometry(.15,.15,.05,24),dk);c.position.x=s*1.11;c.rotation.z=Math.PI/2});
- const halo=mesh(new THREE.TorusGeometry(.78,.05,24,96),ch);halo.position.y=-1.28;halo.rotation.x=.92*Math.PI/2;
- inner.position.y=-.07;g.add(inner);abt.add(g);
- abt.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
- bot={g,eyes,halo};layout();
- if(!RM)gsap.to({},{duration:3,delay:.4,onUpdate(){rv=gsap.parseEase('power2.out')(this.progress())}});
- addEventListener('pointermove',e=>{ms.x=e.clientX;ms.y=e.clientY;ms.moved=true});
- addEventListener('pointerdown',e=>{if(cur!=='about'||busy||rv<.8)return;ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),ac);if(ray.intersectObject(g,true).length)hit()})}
-function hit(){busy=true;const tl=gsap.timeline({onComplete:()=>busy=false});
- if(alt^=1)tl.to(K,{x:-.45,y:.18,duration:.16,ease:'power3.out'}).to(E,{y:.1,duration:.05},0).to(K,{x:0,y:0,duration:.9,ease:'elastic.out(1,.45)'}).to(E,{y:1,duration:.2},'<.1');
- else tl.to(K,{y:Math.PI*2,duration:1.1,ease:'power3.inOut'}).set(K,{y:0})}
-function layout(){const W=innerWidth,ph=W<=640;T.hw=T.hl.offsetWidth;T.hh=T.hl.offsetHeight;let x=W/2+(ph?70:200);
- T.blk.forEach(b=>{b.el.style.maxWidth=(ph?Math.min(W-56,300):320)+'px';b.w=b.el.offsetWidth;b.h=b.el.offsetHeight;b.x=x;b.s=0;x+=Math.max(.62*b.w,ph?150:200)+(ph?60:90)});
- const l=T.blk[T.blk.length-1];T.L=l.x+l.w+(ph?140:260)+W/2}
-function abFrame(dt){if(!bot)return;const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,ph=W<=640,L=T.L,wr=x=>((x+L/2)%L+L)%L-L/2,gap=ph?64:78,k=ph?.7875:1,Rx=.195*H*k,Ry=.233*H*k;
- tgt+=tv;tv*=.95;off+=(tgt-off)*.12;
- T.hl.style.transform=`translate(${cx+wr(off)-T.hw/2}px,${cy-T.hh/2}px)`;
- T.blk.forEach(b=>{const x=cx+wr(b.x+off),r=x+b.w,d=cx<x?x-cx:cx>r?cx-r:0;let need=0;
-  if(d<Rx){const h=Ry*Math.sqrt(1-(d/Rx)**2)+10;need=b.t?Math.min(0,gap-h):Math.max(0,h-gap)}
-  b.s+=(need-b.s)*.12;b.el.style.transform=`translate(${x}px,${b.t?cy-gap-b.h+b.s:cy+gap+b.s}px)`});
- const f=1-Math.pow(.92,60*dt);let tx=0,ty=0,tz=0;
- if(ms.moved||ph){if(!ph){const nx=(ms.x-cx)/cx,ny=(ms.y-cy)/cy;tx=Math.max(-.62,Math.min(.62,ny*.62));ty=Math.max(-.59,Math.min(.59,nx*.59));tz=.2*nx}}else{tx=-.62;ty=.59;tz=.2}
- rot.x+=(tx-rot.x)*f;rot.y+=(ty-rot.y)*f;rot.z+=(tz-rot.z)*f;
- if(!RM)fp+=dt*1.5;tm+=dt;if(tm>nb&&!RM){tm=0;nb=3+Math.random()*2;gsap.to(E,{y:.1,duration:.09,yoyo:true,repeat:1})}
- const ub=2*14*Math.tan(Math.PI/8)/H,s=200*ub*(W<=1024?.85:W<=1440?.9:1)/2.9*(.4+.6*rv);
- bot.g.scale.setScalar(s);bot.g.position.set(0,Math.sin(fp)*.2*rv,-1);bot.g.rotation.set(rot.x+K.x,rot.y+K.y,rot.z);bot.eyes.scale.y=E.y;bot.halo.rotation.z+=dt*.35}
-addEventListener('wheel',e=>{if(cur==='about'){tgt-=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;$('#sh').style.opacity=0}else if(cur==='gallery'&&zi<0){vx+=e.deltaY*.0002;touched=true}},{passive:true});
-let tl0=null;addEventListener('touchstart',e=>{tl0={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
-addEventListener('touchmove',e=>{if(cur!=='about'||!tl0)return;const t=e.touches[0],dx=t.clientX-tl0.x,dy=t.clientY-tl0.y;tl0={x:t.clientX,y:t.clientY};tv=Math.abs(dx)>Math.abs(dy)?dx:dy;tgt+=tv;$('#sh').style.opacity=0},{passive:true});
-
-/* ---------- Routing, dock ---------- */
-const hooks={gallery(){if(!pl.length)buildGallery();if(!S.done){S.done=1;if(!RM)gsap.to(S,{spread:1,duration:1.8,ease:'expo.out',delay:.15})}cv.style.cursor='grab'},
- projects(){if(!pj){pj=true;buildProjects()}},about(){if(!bot)buildAbout();else layout()}};
-function show(n){if(!hooks[n])n='gallery';if(n===cur)return;const prev=cur?$('#v-'+cur):null;closeOv();cur=n;const nx=$('#v-'+n);
- document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===n));
- cv.style.opacity=n==='projects'?0:1;cv.style.pointerEvents=n==='gallery'?'auto':'none';hooks[n]();
- const go=()=>{if(prev)prev.style.visibility='hidden';nx.style.visibility='visible';gsap.to(nx,{opacity:1,duration:.5,ease:'power2.out'})};
- if(prev)gsap.to(prev,{opacity:0,duration:.35,ease:'power2.in',onComplete:go});else go()}
-$('#mb').onclick=()=>{const o=$('#mn').classList.toggle('on');$('#mb').classList.toggle('on',o);$('#mb').setAttribute('aria-expanded',o)};
-addEventListener('click',e=>{if(!e.target.closest('#mn,#mb')){$('#mn').classList.remove('on');$('#mb').classList.remove('on')}});
-$('#oclose').onclick=closeOv;$('#bd').onclick=closeOv;addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
-addEventListener('hashchange',()=>show(location.hash.slice(1)));
-addEventListener('resize',()=>{sz();if(bot)layout()});
-
-/* ---------- Start ---------- */
-const fonts=Promise.race([Promise.all([document.fonts.load('italic 300 100px Newsreader'),document.fonts.load('300 40px Newsreader'),document.fonts.load('500 20px Geist')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
-fonts.then(()=>{show(location.hash.slice(1));gsap.to('#dock',{opacity:1,duration:.9,ease:'expo.out',delay:.4,onStart:()=>$('#dock').style.pointerEvents='auto'});
- let last=performance.now();(function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1);last=now;
-  if(cur==='gallery'&&pl.length){galFrame();R.render(gal,gc)}else if(cur==='about'){abFrame(dt);R.render(abt,ac)}})(last)});
+import * as THREE from 'three';
+const projects=[
+['001','English Tenses Learning Website','Education','Available','An interactive learning website focused on English tenses, grammar explanations, and practice.','English Learning|Grammar|Web','https://www.learn.english.apokolips.xyz'],
+['002','Constantine','Faith & Learning','Available','A Catholic educational website focused on faith, Christian teachings, and learning.','Catholic|Educational|Faith','https://www.constantine.apokolips.xyz'],
+['005','SLIATE GPA Calculator','Calculator','Available','A tool that helps SLIATE students calculate and review their Grade Point Average.','Calculator|GPA|Student Tool','https://www.gpa.calculator.apokolips.xyz'],
+['004','Vajrapani','Faith & Learning','Available','A Buddhist educational website focused on teachings, knowledge, and learning.','Buddhism|Educational|Teachings','https://lakindusathsara44-bit.github.io/Vajrap-i/HomeC.html'],
+['006','Apokolips Code Editor','Developer Tools','Available','A browser-based coding workspace for writing, editing, and running web projects with a live preview.','Code Editor|Live Preview|Web','https://www.apokolips.xyz/editor.html'],
+['014','C# Code Analyzer','Developer Tools','Available','Upload a C# source file and analyze its program logic to generate simulated console output.','C#|Logic|Output Simulator','https://www.apokolips.xyz/csharp-lab/'],
+['008A','Silent Classroom — Simulation','Arduino','Available','Interactive classroom-noise simulation with animated waveforms, adjustable thresholds and a buzzer demo.','Simulation|Waveform|Education','https://www.apokolips.xyz/silent-classroom-indicator.html'],
+['008B','Silent Classroom — Hardware Monitor','Arduino','Available','Connect an Arduino board over USB to monitor microphone levels, threshold state and live serial data.','Arduino UNO|MAX4466|USB Serial','https://www.apokolips.xyz/silent-classroom-hardware.html'],
+['008C','Silent Classroom — Arduino Programmer','Arduino','Available','Edit sketches, save or download firmware, and use the serial console from the browser.','Firmware|Serial Monitor|Editor','https://www.apokolips.xyz/silent-classroom-programmer.html'],
+['012','Apokolips OS — Live Desktop Preview','Operating System','Experimental','An experiment to boot the real Apokolips OS from its ISO and control the desktop through a browser.','Linux|QEMU / KVM|noVNC','https://www.apokolips.xyz/apokolips-os-preview.html'],
+['013','HEADSHOT PRO — Free Fire Training Lab','Gaming','Experimental','A browser-based practice and settings journal with a headshot drill and reaction-time tracking.','Training|Reaction Time|Sensitivity Lab','https://www.apokolips.xyz/headshot-pro.html'],
+['003','NervaEdu','Education','Repairing','A Learning Management System and marketplace for learning resources and educational activities.','LMS|Marketplace|Web App','https://lakindusathsara44-bit.github.io/NervaEduLa/'],
+['007','NEXIST Q-Intelligence','Research','Private preview','An experimental data model with evidence-aware lifecycle controls, AI planning and a qubit simulator.','Evidence|AI|Quantum Research','https://www.apokolips.xyz/nexist-qintelligence.html'],
+['009','Healthdiuno','Hardware','In development','A hardware diagnostic system for Arduino and ESP32 boards that tests pins, power and interfaces.','Arduino|ESP32|Diagnostics','https://www.apokolips.xyz/healthdiuno.html'],
+['010','AMV School Attendance System','Education','Prototype','A browser-based attendance prototype with student registration, class management, reports and backups.','Attendance|Local Database|Web App','https://www.apokolips.xyz/amv-school-attendance.html'],
+['011','WaveForge — Audio Studio','Audio','Available','A mobile-friendly audio studio with playlists, live visualizers, browser-based enhancement and conversion.','Visualizer|Converter|Player','https://www.apokolips.xyz/wave.html']
+];
+const hall=document.querySelector('#hall'),focus=document.querySelector('#focus'),list=document.querySelector('#list'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#26232c');scene.fog=new THREE.Fog('#26232c',11,44);
+const camera=new THREE.PerspectiveCamera(innerWidth<innerHeight?70:56,innerWidth/innerHeight,.05,100);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;hall.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xfffdf6,0x9b8061,1.4),new THREE.AmbientLight(0xfff6e6,.45));
+const R=18,RIN=12.2,H=6.2,PY=1.95,TAU=Math.PI*2;
+function gradientTexture(stops){const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);stops.forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const outer=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,160,1,true),new THREE.MeshBasicMaterial({map:gradientTexture([[0,'#1c1a21'],[.2,'#2a2730'],[.6,'#2a2730'],[.86,'#25222b'],[1,'#18161c']]),side:THREE.BackSide}));outer.position.y=H/2;scene.add(outer);
+const inner=new THREE.Mesh(new THREE.CylinderGeometry(RIN,RIN,H,120,1,true),new THREE.MeshBasicMaterial({map:gradientTexture([[0,'#1e1c23'],[.3,'#2e2b35'],[.8,'#2a2730'],[1,'#1a181f']]),side:THREE.FrontSide}));inner.position.y=H/2;scene.add(inner);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(R,160),new THREE.MeshBasicMaterial({color:'#1b1920'}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;scene.add(floor);
+const ceiling=new THREE.Mesh(new THREE.CircleGeometry(R,160),new THREE.MeshBasicMaterial({color:'#211e26',side:THREE.BackSide}));ceiling.rotation.x=-Math.PI/2;ceiling.position.y=H;scene.add(ceiling);
+const frames=[],ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let angle=.14,targetAngle=.14,focused=-1,focusTween=0,drag=null,view='gallery';
+function makeArt(p,i){const c=document.createElement('canvas');c.width=512;c.height=640;const x=c.getContext('2d');const hue=(i*31+22)%360;let g=x.createLinearGradient(0,0,512,640);g.addColorStop(0,`hsl(${hue},26%,25%)`);g.addColorStop(1,'#17151b');x.fillStyle=g;x.fillRect(0,0,512,640);g=x.createRadialGradient(256,170,5,256,230,340);g.addColorStop(0,'rgba(255,194,115,.32)');g.addColorStop(1,'rgba(255,194,115,0)');x.fillStyle=g;x.fillRect(0,0,512,640);x.strokeStyle='rgba(225,185,120,.55)';x.lineWidth=7;x.strokeRect(20,20,472,600);x.strokeStyle='rgba(242,236,226,.22)';x.lineWidth=1;x.strokeRect(34,34,444,572);x.fillStyle='#e9c98f';x.textAlign='center';x.font='500 25px "DM Mono"';x.fillText('APOKOLIPS · '+p[0],256,92);x.fillStyle='#f2ece2';x.font='600 54px Oswald, sans-serif';const words=p[1].toUpperCase().split(' ');let line='',lines=[];for(const w of words){if((line+' '+w).trim().length>15){lines.push(line);line=w}else line=(line+' '+w).trim()}if(line)lines.push(line);lines.slice(0,3).forEach((v,j)=>x.fillText(v,256,285+j*64));x.fillStyle='rgba(242,236,226,.7)';x.font='italic 27px Newsreader,serif';x.fillText(p[2],256,505);x.fillStyle='#d4aa6a';x.font='20px "DM Mono"';x.fillText(p[3].toUpperCase(),256,560);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+function addFrame(p,i,theta,r,side){const group=new THREE.Group();group.position.set(Math.cos(theta)*r,PY,Math.sin(theta)*r);const inward=new THREE.Vector3(-Math.cos(theta),0,-Math.sin(theta));if(side==='inner')inward.negate();group.rotation.y=Math.atan2(inward.x,inward.z);const pw=1.34,ph=1.76;const mat=new THREE.MeshBasicMaterial({color:'#b8893e'}),back=new THREE.Mesh(new THREE.BoxGeometry(pw+.08,ph+.08,.07),mat);back.position.z=.015;group.add(back);const art=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:makeArt(p,i),side:THREE.DoubleSide}));art.position.z=.058;art.userData.index=i;group.add(art);const glow=new THREE.Mesh(new THREE.PlaneGeometry(2.25,2.9),new THREE.MeshBasicMaterial({color:'#d79b55',transparent:true,opacity:.1,depthWrite:false,side:THREE.DoubleSide}));glow.position.set(0,.18,-.025);group.add(glow);group.userData={index:i,theta,side};scene.add(group);frames.push({group,art,index:i,theta,side})}
+projects.forEach((p,i)=>{const outerAngle=i*TAU/projects.length;addFrame(p,i,outerAngle,R-.02,'outer');addFrame(p,i,(i+.5)*TAU/projects.length,RIN+.02,'inner')});
+function pose(th,rad=15.55,y=1.9,yaw=-.32){camera.position.set(rad*Math.cos(th),y,rad*Math.sin(th));const tangent=new THREE.Vector3(Math.sin(th),0,-Math.cos(th)),normal=new THREE.Vector3(Math.cos(th),0,Math.sin(th));const dir=tangent.multiplyScalar(Math.cos(yaw)).add(normal.multiplyScalar(Math.sin(yaw)));camera.lookAt(camera.position.clone().add(dir).add(new THREE.Vector3(0,-.1,0)))}
+pose(angle);
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?70:56;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+function nearestAngle(a,b){while(b-a>Math.PI)b-=TAU;while(b-a< -Math.PI)b+=TAU;return b}
+function openProject(i){focused=i;view='focus';const p=projects[i];document.querySelector('#projectNo').textContent='PROJECT '+p[0];document.querySelector('#projectTitle').textContent=p[1];document.querySelector('#projectCategory').textContent=p[2]+' · '+p[3];document.querySelector('#projectDescription').textContent=p[4];document.querySelector('#projectTags').innerHTML=p[5].split('|').map(t=>'<span class="tag"></span>').join('');[...document.querySelectorAll('.tag')].forEach((el,j)=>el.textContent=p[5].split('|')[j]);document.querySelector('#openProject').href=p[6];const iframe=document.querySelector('#livePreview'),fallback=document.querySelector('#fallback');fallback.style.display='grid';iframe.src='about:blank';iframe.onload=()=>{try{if(iframe.contentWindow.location.href!=='about:blank')fallback.style.display='none'}catch{fallback.style.display='none'}};iframe.src=p[6];fallback.querySelector('b').textContent=p[1];fallback.querySelector('small').textContent='IF LIVE PREVIEW IS BLOCKED, OPEN THE PROJECT';focus.classList.add('open');document.querySelector('#hint').innerHTML='Project preview open<br>Close to return to the gallery'}
+function closeProject(){focus.classList.remove('open');document.querySelector('#livePreview').src='about:blank';focused=-1;view='gallery';document.querySelector('#hint').innerHTML='Scroll or drag to walk round<br>Click a frame to preview its project'}
+function selectFrame(i){if(i<0||i>=projects.length)return;openProject(i)}
+function cast(e){const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(frames.map(f=>f.art));if(hits.length)return hits[0].object.userData.index;return -1}
+renderer.domElement.addEventListener('pointerdown',e=>{if(view!=='gallery')return;drag={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};hall.classList.add('dragging');renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag||view!=='gallery')return;const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)drag.moved=true;if(drag.moved)targetAngle+=(Math.abs(dx)>Math.abs(dy)?dx:dy)*(innerWidth<800?.0042:.0022);drag.lastX=e.clientX;drag.lastY=e.clientY});
+renderer.domElement.addEventListener('pointerup',e=>{if(!drag)return;hall.classList.remove('dragging');if(!drag.moved){const i=cast(e);if(i>=0)selectFrame(i)}drag=null});
+renderer.domElement.addEventListener('pointercancel',()=>{drag=null;hall.classList.remove('dragging')});
+addEventListener('wheel',e=>{if(view!=='gallery')return;targetAngle-=e.deltaY*.0016},{passive:true});
+function step(d){if(view!=='gallery')return;const step=TAU/36;targetAngle=(Math.round((targetAngle-.14)/step)+d)*step+.14}
+document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1);
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(focus.classList.contains('open'))closeProject();else if(list.classList.contains('open'))showGallery()}if(e.key==='ArrowRight'||e.key==='ArrowDown')step(1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')step(-1)});
+function showList(){view='list';list.classList.add('open');document.querySelector('#listBtn').classList.add('active');document.querySelector('#galleryBtn').classList.remove('active');document.querySelector('#hud').style.display='none';}
+function showGallery(){list.classList.remove('open');view='gallery';document.querySelector('#hud').style.display='block';document.querySelector('#listBtn').classList.remove('active');document.querySelector('#galleryBtn').classList.add('active')}
+document.querySelector('#listBtn').onclick=showList;document.querySelector('#galleryBtn').onclick=showGallery;document.querySelector('#enter').onclick=e=>{e.preventDefault();showList()};document.querySelector('#nav-projects').onclick=e=>{e.preventDefault();showList()};document.querySelector('#nav-gallery').onclick=e=>{e.preventDefault();showGallery()};document.querySelector('#closeFocus').onclick=closeProject;document.querySelector('#backHall').onclick=closeProject;
+const grid=document.querySelector('#projectGrid');projects.forEach((p,i)=>{const a=document.createElement('a');a.href=p[6];a.className='project';a.innerHTML='<div class="project-art"><strong></strong><small></small></div><h3></h3><p></p>';a.querySelector('strong').textContent=p[1];a.querySelector('small').textContent='PROJECT '+p[0]+' · '+p[2];a.querySelector('h3').textContent=p[1];a.querySelector('p').textContent=p[2]+' · '+p[3];a.onclick=e=>{e.preventDefault();showGallery();selectFrame(i)};grid.appendChild(a)});
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(view==='gallery'){const k=reduce?1:1-Math.exp(-dt/.36);angle+=(targetAngle-angle)*k;pose(angle)}renderer.render(scene,camera)}requestAnimationFrame(animate);
 </script>
 </body>
 </html>
