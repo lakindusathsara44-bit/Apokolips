@@ -1,0 +1,251 @@
+/* APOLONIA AI — Glass Iris interface */
+#apo-jarvis-root.gi-root{
+  --gi-bg:#0e0e0e;--gi-panel:#151515;--gi-panel-2:#1d1d1d;
+  --gi-muted:#929292;--gi-line:rgba(255,255,255,.09);
+  --gi-blue:#2f6bff;--gi-violet:#5a4cf5;--gi-cyan:#00cfff;
+  font-family:'Inter Tight','Manrope',system-ui,sans-serif;
+}
+#apo-jarvis-root.gi-root #apo-jarvis-launch{
+  right:24px;bottom:22px;padding:13px 19px;border-radius:999px;
+  border:1px solid rgba(90,145,255,.42);
+  background:rgba(13,15,22,.94);color:#fff;
+  box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 28px rgba(47,107,255,.16);
+  letter-spacing:.7px;font-size:12px;
+}
+#apo-jarvis-root.gi-root #apo-jarvis-launch[hidden]{display:none}
+#apo-jarvis-root.gi-root #apo-jarvis-launch .j-orb{
+  width:9px;height:9px;background:#62a0ff;box-shadow:0 0 14px #2f6bff;
+}
+#apo-jarvis-root.gi-root #apo-jarvis-panel{
+  position:fixed;inset:0;right:auto;bottom:auto;z-index:99999;
+  width:100vw;height:100dvh;max-width:none;max-height:none;
+  display:none;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+  padding:0 clamp(16px,3.2vw,48px) max(14px,env(safe-area-inset-bottom));
+  border:0;border-radius:0;overflow:hidden;
+  color:#fff;background:#0e0e0e;
+  box-shadow:none;backdrop-filter:none;
+}
+#apo-jarvis-root.gi-root #apo-jarvis-panel.j-open{display:grid;animation:gi-enter .42s cubic-bezier(.2,.7,.2,1)}
+@keyframes gi-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#apo-jarvis-root.gi-root #apo-jarvis-panel:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(640px 340px at 50% -40px,rgba(64,110,255,.48),transparent 70%),
+    radial-gradient(520px 300px at 62% 0,rgba(124,72,240,.25),transparent 70%),
+    radial-gradient(420px 280px at 38% 0,rgba(0,210,255,.12),transparent 70%);
+}
+#apo-jarvis-root.gi-root #apo-jarvis-panel>*{position:relative;z-index:1;min-width:0}
+#apo-jarvis-root.gi-root .j-head{
+  min-height:68px;padding:13px 0;display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--gi-line);
+}
+#apo-jarvis-root.gi-root .j-brand{gap:11px;min-width:0}
+#apo-jarvis-root.gi-root .j-brand-orb{
+  width:36px;height:36px;border:1px solid rgba(125,170,255,.5);
+  color:#a9c6ff;background:radial-gradient(circle at 35% 30%,#fff 0,#7caaff 15%,#2f6bff 42%,#5a4cf5 76%,#101020 100%);
+  box-shadow:0 0 25px rgba(47,107,255,.35),inset 0 0 15px rgba(255,255,255,.3);
+}
+#apo-jarvis-root.gi-root .j-brand strong{font:600 14px 'Inter Tight',Manrope,sans-serif;letter-spacing:1.2px}
+#apo-jarvis-root.gi-root .j-brand small{font:9px 'Inter Tight',Manrope,sans-serif;letter-spacing:1.1px;color:#929292}
+#apo-jarvis-root.gi-root .gi-descriptor{
+  display:block;margin-left:2px;color:#747d91;font:10px 'Inter Tight',Manrope,sans-serif;
+  letter-spacing:1.3px;white-space:nowrap;
+}
+#apo-jarvis-root.gi-root .j-view-controls{margin-left:auto}
+#apo-jarvis-root.gi-root .j-view-button,#apo-jarvis-root.gi-root .j-close{
+  width:35px;height:35px;border-radius:10px;border:1px solid var(--gi-line);
+  background:rgba(255,255,255,.045);color:#d5dded;
+}
+#apo-jarvis-root.gi-root .j-voice-mode{border-radius:99px;padding:8px 12px;color:#b8ccff;border-color:rgba(90,140,255,.35)}
+#apo-jarvis-root.gi-root .j-close{font-size:22px}
+#apo-jarvis-root.gi-root .j-status{
+  min-height:34px;padding:8px 2px;border:0;color:#8c96a9;
+  font:10px 'Inter Tight',Manrope,sans-serif;letter-spacing:1px;
+}
+#apo-jarvis-root.gi-root .j-status-dot{background:#6e9dff;box-shadow:0 0 10px #2f6bff}
+#apo-jarvis-root.gi-root .j-status.j-ready .j-status-dot{background:#66dfb0;box-shadow:0 0 10px #66dfb0}
+#apo-jarvis-root.gi-root .j-body{
+  min-height:0;overflow:auto;padding:4px 0 14px;
+  display:flex;align-items:center;flex-direction:column;gap:15px;
+  scrollbar-width:thin;scrollbar-color:#30384b transparent;
+}
+#apo-jarvis-root.gi-root .j-welcome{
+  width:min(760px,100%);flex:0 0 auto;margin:auto auto 0;padding:0 0 2px;
+  border:0;background:transparent;text-align:center;
+}
+#apo-jarvis-root.gi-root .gi-kicker{
+  display:flex;justify-content:center;align-items:center;gap:9px;
+  color:#9ca8c0;font:10px 'Inter Tight',Manrope,sans-serif;letter-spacing:1.7px;
+}
+#apo-jarvis-root.gi-root .gi-live-dot{width:7px;height:7px;border-radius:50%;background:#4c91ff;box-shadow:0 0 12px #2f6bff}
+#apo-jarvis-root.gi-root .gi-kicker-divider{width:22px;height:1px;background:rgba(255,255,255,.22)}
+#apo-jarvis-root.gi-root .gi-orb-wrap{
+  width:clamp(100px,13vw,150px);height:clamp(100px,13vw,150px);
+  margin:8px auto 3px;position:relative;display:grid;place-items:center;
+}
+#apo-jarvis-root.gi-root .gi-orb{
+  position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 35% 28%,#fff 0,#b8d0ff 8%,#5689ff 23%,#2f6bff 43%,#5a4cf5 67%,#111128 100%);
+  box-shadow:0 0 35px rgba(47,107,255,.34),0 0 90px rgba(90,76,245,.17),inset -12px -15px 28px rgba(0,0,0,.55);
+  animation:gi-pulse 4s ease-in-out infinite;
+}
+#apo-jarvis-root.gi-root .gi-orb:before{
+  content:"";position:absolute;inset:-30%;border-radius:50%;
+  background:conic-gradient(from 20deg,transparent,rgba(255,255,255,.32),transparent 35%,rgba(0,220,255,.35),transparent 70%);
+  animation:gi-spin 12s linear infinite;
+}
+#apo-jarvis-root.gi-root .gi-orb-core{
+  position:absolute;inset:16%;border-radius:50%;
+  background:radial-gradient(circle at 42% 36%,rgba(255,255,255,.96),rgba(164,198,255,.75) 18%,rgba(47,107,255,.34) 48%,transparent 75%);
+  filter:blur(2px);
+}
+#apo-jarvis-root.gi-root .gi-orb-ring{
+  position:absolute;inset:10%;border:1px solid rgba(255,255,255,.3);border-radius:50%;
+  box-shadow:inset 0 0 24px rgba(160,190,255,.25),0 0 22px rgba(47,107,255,.25);
+}
+#apo-jarvis-root.gi-root .gi-orb-shine{
+  position:absolute;left:22%;top:15%;width:30%;height:16%;border-radius:50%;
+  background:rgba(255,255,255,.42);filter:blur(12px);transform:rotate(-28deg);
+}
+@keyframes gi-spin{to{transform:rotate(360deg)}}
+@keyframes gi-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+#apo-jarvis-root.gi-root .j-welcome h2{
+  margin:8px 0 7px;color:#fff;font:500 clamp(23px,3vw,34px)/1.18 'Inter Tight',Manrope,sans-serif;
+  letter-spacing:1.1px;
+}
+#apo-jarvis-root.gi-root .j-welcome p{
+  max-width:590px;margin:0 auto;color:#929292;
+  font:400 14px/1.65 'Inter Tight',Manrope,sans-serif;
+}
+#apo-jarvis-root.gi-root .gi-cards{
+  width:min(760px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;
+  flex:0 0 auto;
+}
+#apo-jarvis-root.gi-root .gi-card{
+  min-width:0;display:flex;align-items:center;gap:11px;padding:12px;
+  border:1px solid rgba(255,255,255,.08);border-radius:13px;
+  background:rgba(21,21,21,.84);color:#fff;text-align:left;cursor:pointer;
+  transition:transform .2s,border-color .2s,background .2s;
+}
+#apo-jarvis-root.gi-root .gi-card:hover{transform:translateY(-2px);border-color:rgba(70,125,255,.55);background:#191b22}
+#apo-jarvis-root.gi-root .gi-card-icon{
+  width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;
+  border-radius:10px;background:rgba(47,107,255,.16);color:#83aaff;font-size:18px;
+}
+#apo-jarvis-root.gi-root .gi-card-icon.violet{background:rgba(90,76,245,.17);color:#b1a5ff}
+#apo-jarvis-root.gi-root .gi-card-icon.cyan{background:rgba(0,207,255,.12);color:#78dff3}
+#apo-jarvis-root.gi-root .gi-card-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
+#apo-jarvis-root.gi-root .gi-card-copy strong{font:600 12px 'Inter Tight',Manrope,sans-serif}
+#apo-jarvis-root.gi-root .gi-card-copy small{color:#858585;font:11px 'Inter Tight',Manrope,sans-serif}
+#apo-jarvis-root.gi-root .gi-history{width:min(760px,100%);flex:0 0 auto;margin:0 auto 2px;text-align:left}
+#apo-jarvis-root.gi-root .gi-history-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#apo-jarvis-root.gi-root .gi-history-head h3{margin:0;color:#d8deea;font:600 12px 'Inter Tight',Manrope,sans-serif}
+#apo-jarvis-root.gi-root .gi-history-head span{color:#6f7890;font:9px 'Inter Tight',Manrope,sans-serif;letter-spacing:1px}
+#apo-jarvis-root.gi-root .gi-history-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#apo-jarvis-root.gi-root .gi-history-item{
+  min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 11px;border:1px solid rgba(255,255,255,.06);border-radius:9px;
+  background:rgba(255,255,255,.025);color:#aeb8ca;text-align:left;cursor:pointer;
+  font:11px/1.45 'Inter Tight',Manrope,sans-serif;
+}
+#apo-jarvis-root.gi-root .gi-history-item span:first-child{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#apo-jarvis-root.gi-root .gi-history-arrow{color:#6e9dff}
+#apo-jarvis-root.gi-root .gi-history-empty{margin:0;color:#6e7482;font:11px 'Inter Tight',Manrope,sans-serif}
+#apo-jarvis-root.gi-root .j-message{max-width:min(760px,92%);padding:13px 16px;border-radius:14px;font:14px/1.7 'Inter Tight',Manrope,sans-serif}
+#apo-jarvis-root.gi-root .j-message.j-user{background:rgba(47,107,255,.17);border-color:rgba(90,145,255,.24);color:#f0f4ff}
+#apo-jarvis-root.gi-root .j-message.j-ai{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09);color:#e5eaf4}
+#apo-jarvis-root.gi-root .j-compose{
+  width:min(760px,100%);min-height:94px;margin:0 auto;padding:12px 13px 10px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:1fr auto;
+  align-items:center;gap:9px;border:1px solid rgba(70,115,255,.5);border-radius:15px;
+  background:#151515;box-shadow:0 0 0 1px rgba(90,76,245,.12),0 8px 34px rgba(0,0,0,.22);
+}
+#apo-jarvis-root.gi-root .gi-input-wrap{grid-column:1/-1;min-width:0}
+#apo-jarvis-root.gi-root .j-compose input{
+  width:100%;min-height:30px;padding:4px 2px;border:0!important;outline:0;
+  background:transparent!important;color:#fff;font:14px 'Inter Tight',Manrope,sans-serif;
+  box-shadow:none!important;
+}
+#apo-jarvis-root.gi-root .j-compose input::placeholder{color:#747474}
+#apo-jarvis-root.gi-root .j-compose button{
+  min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);
+  background:#202020;color:#cbd5e8;font:11px 'Inter Tight',Manrope,sans-serif;
+}
+#apo-jarvis-root.gi-root .j-compose button[aria-label="Attach an image"]{grid-column:2}
+#apo-jarvis-root.gi-root .j-compose button[type="submit"]{
+  grid-column:3;width:38px;height:38px;min-height:38px;padding:0;border:0;border-radius:50%;
+  background:linear-gradient(135deg,#2f6bff,#5a4cf5);color:white;font-size:19px;
+  box-shadow:0 4px 18px rgba(47,107,255,.36);
+}
+#apo-jarvis-root.gi-root .gi-compose-hint{
+  width:min(760px,100%);margin:-2px auto 0;text-align:center;
+  color:#626b7b;font:10px 'Inter Tight',Manrope,sans-serif;
+}
+#apo-jarvis-root.gi-root .gi-tools{
+  width:min(760px,100%);margin:0 auto;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
+  padding:0 0 4px;
+}
+#apo-jarvis-root.gi-root .gi-tools button{
+  padding:7px 10px;border:1px solid rgba(255,255,255,.09);border-radius:99px;
+  background:rgba(255,255,255,.035);color:#9eabc2;font:10px 'Inter Tight',Manrope,sans-serif;
+}
+#apo-jarvis-root.gi-root .gi-tools button:hover{border-color:rgba(90,145,255,.4);color:#fff}
+#apo-jarvis-root.gi-root .j-note{display:none}
+#apo-jarvis-root.gi-root .j-speak-btn{display:inline-flex;margin-top:8px}
+#apo-jarvis-root.gi-root .j-markdown{max-width:100%;overflow-wrap:anywhere}
+#apo-jarvis-root.gi-root .j-markdown pre{max-width:100%;overflow:auto}
+#apo-jarvis-root.gi-root .j-markdown table{max-width:100%;overflow:auto}
+#apo-jarvis-root.gi-root .j-status{flex:0 0 auto}
+#apo-jarvis-root.gi-root .j-body:has(.j-message){align-items:stretch}
+#apo-jarvis-root.gi-root .j-body:has(.j-message) .j-welcome,
+#apo-jarvis-root.gi-root .j-body:has(.j-message) .gi-cards,
+#apo-jarvis-root.gi-root .j-body:has(.j-message) .gi-history{display:none}
+#apo-jarvis-root.gi-root .j-body:has(.j-message) .j-message{flex:0 0 auto}
+#apo-jarvis-root.gi-root .j-body:has(.j-message) .j-message.j-user{align-self:flex-end}
+#apo-jarvis-root.gi-root .j-body:has(.j-message) .j-message.j-ai{align-self:flex-start}
+#apo-jarvis-root.gi-root .j-body:has(.j-message) .j-message.j-ai{width:min(760px,92%)}
+#apo-jarvis-root.gi-root .j-body:has(.j-message) .j-message.j-user{width:fit-content;max-width:88%}
+body.gi-body-lock{overflow:hidden}
+@media(max-width:760px){
+  #apo-jarvis-root.gi-root #apo-jarvis-launch{right:14px;bottom:14px}
+  #apo-jarvis-root.gi-root #apo-jarvis-panel{padding:0 13px max(10px,env(safe-area-inset-bottom));grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
+  #apo-jarvis-root.gi-root .j-head{min-height:60px;padding:10px 0;gap:7px}
+  #apo-jarvis-root.gi-root .j-brand-orb{width:31px;height:31px}
+  #apo-jarvis-root.gi-root .j-brand strong{font-size:12px}
+  #apo-jarvis-root.gi-root .j-brand small{font-size:8px}
+  #apo-jarvis-root.gi-root .gi-descriptor{display:none}
+  #apo-jarvis-root.gi-root .j-view-controls{gap:4px}
+  #apo-jarvis-root.gi-root .j-view-button,#apo-jarvis-root.gi-root .j-close{width:30px;height:30px}
+  #apo-jarvis-root.gi-root .j-voice-mode{padding:7px 8px;font-size:8px}
+  #apo-jarvis-root.gi-root .j-status{font-size:9px;min-height:30px}
+  #apo-jarvis-root.gi-root .j-body{gap:12px;padding:2px 0 10px}
+  #apo-jarvis-root.gi-root .gi-orb-wrap{width:104px;height:104px;margin:4px auto 0}
+  #apo-jarvis-root.gi-root .gi-kicker{font-size:8px;letter-spacing:1.1px}
+  #apo-jarvis-root.gi-root .j-welcome h2{font-size:23px}
+  #apo-jarvis-root.gi-root .j-welcome p{font-size:12px;max-width:340px}
+  #apo-jarvis-root.gi-root .gi-cards{grid-template-columns:1fr;gap:7px}
+  #apo-jarvis-root.gi-root .gi-card{padding:9px 11px}
+  #apo-jarvis-root.gi-root .gi-card-icon{width:30px;height:30px;flex-basis:30px}
+  #apo-jarvis-root.gi-root .gi-card-copy{gap:2px}
+  #apo-jarvis-root.gi-root .gi-card-copy small{font-size:10px}
+  #apo-jarvis-root.gi-root .gi-history-list{grid-template-columns:1fr;gap:6px}
+  #apo-jarvis-root.gi-root .gi-history-item{padding:8px 10px}
+  #apo-jarvis-root.gi-root .j-message{font-size:13px;max-width:96%}
+  #apo-jarvis-root.gi-root .j-compose{min-height:88px;padding:10px;gap:7px}
+  #apo-jarvis-root.gi-root .j-compose input{font-size:14px}
+  #apo-jarvis-root.gi-root .j-compose button{padding:0 10px;font-size:10px}
+  #apo-jarvis-root.gi-root .gi-tools{gap:5px}
+  #apo-jarvis-root.gi-root .gi-tools button{padding:7px 9px;font-size:9px}
+}
+@media(max-height:720px) and (min-width:761px){
+  #apo-jarvis-root.gi-root .gi-orb-wrap{width:90px;height:90px;margin:0 auto}
+  #apo-jarvis-root.gi-root .j-welcome h2{font-size:25px}
+  #apo-jarvis-root.gi-root .j-welcome p{font-size:12px}
+  #apo-jarvis-root.gi-root .gi-card{padding:8px}
+  #apo-jarvis-root.gi-root .gi-history-item{padding:6px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  #apo-jarvis-root.gi-root .gi-orb{animation:none}
+  #apo-jarvis-root.gi-root .gi-orb:before{animation:none}
+  #apo-jarvis-root.gi-root #apo-jarvis-panel.j-open{animation:none}
+}
