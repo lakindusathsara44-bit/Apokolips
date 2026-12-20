@@ -94,9 +94,12 @@ try {
   // 45–55s: only the Community Gallery page.
   console.log("Scene 3/4 — Community Gallery (10s)");
   await page.goto(communityUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await waitForSelector(page, "#dock");
-  await waitFor3D(page);
-  await page.waitForFunction(() => document.querySelector("#dock .tab[data-v='gallery']")?.classList.contains("on"), null, { timeout: 12000 });
+  await waitForSelector(page, "#scene");
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("#scene");
+    return canvas && canvas.width > 0 && canvas.height > 0;
+  }, null, { timeout: 20000 });
+  await page.waitForFunction(() => document.fonts?.status === "loaded", null, { timeout: 10000 }).catch(() => {});
   await holdUntil(contentStart, 55);
 
   // 55–60s: branded closing card.
@@ -129,7 +132,7 @@ try {
     document.body.appendChild(overlay);
   });
   await holdUntil(contentStart, 60);
-  console.log("Finalizing exact 60-second silent MP4…");
+  console.log("Finalizing exact 60-second cinematic MP4 with Apokolips homepage music and sound effects…");
 } finally {
   if (context) await context.close();
   await browser.close();
@@ -140,11 +143,23 @@ if (!video) throw new Error("Playwright did not create a recording.");
 const rawVideo = await video.path();
 await access(rawVideo);
 const trimStart = Math.max(0, (contentStart - recordingStart) / 1000);
+const soundtrack = resolve(here, "../assets/h6o7uvrvdjllo7yl9njo.mp3");
+await access(soundtrack);
 await run("ffmpeg", [
   "-y", "-ss", trimStart.toFixed(3), "-i", rawVideo,
+  "-stream_loop", "-1", "-i", soundtrack,
+  "-f", "lavfi", "-i", "sine=frequency=52:sample_rate=48000:duration=60",
+  "-f", "lavfi", "-i", "anoisesrc=color=white:amplitude=0.22:sample_rate=48000:duration=60",
   "-t", String(targetSeconds),
+  "-filter_complex",
+  "[1:a]volume=0.68,afade=t=in:st=0:d=1.4,afade=t=out:st=56:d=4[music];" +
+  "[2:a]volume='0.42*if(lt(mod(t,15),0.9),exp(-5*mod(t,15)),0)':eval=frame[bass];" +
+  "[3:a]highpass=f=500,lowpass=f=7000,volume='0.28*max(0,1-abs(t-30)/1.2)+0.28*max(0,1-abs(t-45)/1.2)+0.32*max(0,1-abs(t-55)/1.1)':eval=frame[whoosh];" +
+  "[music][bass][whoosh]amix=inputs=3:duration=first:dropout_transition=0,alimiter=limit=0.92,afade=t=out:st=58:d=2[aout]",
+  "-map", "0:v:0", "-map", "[aout]",
   "-vf", "fps=30,tpad=stop_mode=clone:stop=1,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p",
-  "-frames:v", "1800", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+  "-frames:v", "1800", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+  "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
   "-movflags", "+faststart", outputFile
 ]);
 console.log(`Created: ${outputFile}`);
