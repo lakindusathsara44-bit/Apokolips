@@ -61,7 +61,7 @@ jobs:
           errors = []
           for name in pages:
               source = Path(name).read_text(encoding="utf-8")
-              references = re.findall(r"""(?:href|src)\\s*=\\s*["']([^"']+)["']""", source, re.IGNORECASE)
+              references = re.findall(r"""(?:href|src)\s*=\s*["']([^"']+)["']""", source, re.IGNORECASE)
               for reference in references:
                   host = (urlsplit(reference).hostname or "").lower()
                   if host in forbidden_hosts or host.endswith(".github.com"):
