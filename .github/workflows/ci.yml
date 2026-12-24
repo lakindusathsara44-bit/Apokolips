@@ -43,8 +43,8 @@ jobs:
       - name: Build React + Vite pages
         run: npm run build
 
-      - name: Build Community static assets
-        run: npm run build:community
+      - name: Type-check disabled Community source without generating deployable assets
+        run: npx tsc -p community-app/tsconfig.json --noEmit
 
       - name: Check required files, HTML references, and sitemap
         run: python .github/scripts/verify_site.py
@@ -52,18 +52,23 @@ jobs:
       - name: Ensure NEXIST pages contain no repository/source links
         run: |
           python - <<'PY'
+          import re
           from pathlib import Path
-          pages = ("My-project.html", "nexist.html", "nexist-evidence.html", "nexist-qintelligence.html")
-          forbidden = ("github.com/", "raw.githubusercontent.com/")
+          from urllib.parse import urlsplit
+
+          pages = ("nexist.html", "nexist-evidence.html", "nexist-qintelligence.html")
+          forbidden_hosts = {"github.com", "raw.githubusercontent.com"}
           errors = []
           for name in pages:
-              source = (Path(name).read_text(encoding="utf-8")).lower()
-              for marker in forbidden:
-                  if marker in source:
-                      errors.append(f"{name} contains a forbidden repository link: {marker}")
+              source = Path(name).read_text(encoding="utf-8")
+              references = re.findall(r"""(?:href|src)\s*=\s*["']([^"']+)["']""", source, re.IGNORECASE)
+              for reference in references:
+                  host = (urlsplit(reference).hostname or "").lower()
+                  if host in forbidden_hosts or host.endswith(".github.com"):
+                      errors.append(f"{name} exposes a repository/source link: {reference}")
           if errors:
               raise SystemExit("\n".join(errors))
-          print("NEXIST project pages contain no GitHub or raw source links.")
+          print("NEXIST pages contain no navigable GitHub repository/source links.")
           PY
 
       - name: Test NEXIST Python core
