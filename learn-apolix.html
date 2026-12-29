@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8fa">
+<title>Learn Apolix — Apokolips</title>
+<meta name="description" content="A clear, beginner-friendly guide to the supported Apolix 0.2 language: syntax, types, conditions, loops, functions and runtime behaviour.">
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#18202b;--muted:#667085;--line:#e5e9ef;--blue:#1769e0;--blue-soft:#eaf2ff;--code:#111827;--green:#16835d;--amber:#946200;--shadow:0 8px 28px #1720330a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button,input{font:inherit}.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 max(22px,calc((100vw - 1240px)/2));gap:18px;position:sticky;top:0;z-index:20}.brand{font-weight:800;font-size:18px;letter-spacing:-.5px;color:var(--ink)}.brand span{color:var(--blue)}.top small{color:var(--muted);border-left:1px solid var(--line);padding-left:17px}.top .back{margin-left:auto;font-size:13px;font-weight:650}.layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:245px minmax(0,1fr);gap:42px;padding:34px 22px 80px}.side{position:sticky;top:94px;align-self:start;max-height:calc(100vh - 115px);overflow:auto;padding:4px 8px 20px 0}.side label{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 10px}.side input{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 11px;margin-bottom:14px;outline:none}.side input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769e018}.side nav{display:grid;gap:3px}.side nav a{color:#465163;padding:8px 10px;border-radius:8px;font-size:13px}.side nav a:hover,.side nav a.active{background:var(--blue-soft);color:#1459bd;text-decoration:none}.main{min-width:0;max-width:900px}.hero{padding:26px 0 34px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--blue);text-transform:uppercase}.hero h1{font-size:clamp(38px,6vw,58px);line-height:1.06;letter-spacing:-2.5px;margin:10px 0 13px}.hero p{font-size:17px;color:#586477;max-width:680px;margin:0}.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.pill{font-size:11px;font-weight:700;padding:5px 9px;border-radius:30px;background:#edf0f4;color:#4c596b}.pill.blue{background:var(--blue-soft);color:#1559b8}.section{scroll-margin-top:88px;margin:0 0 28px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:25px 27px;box-shadow:var(--shadow)}.section h2{font-size:23px;letter-spacing:-.6px;line-height:1.25;margin:0 0 10px}.section h3{font-size:16px;margin:22px 0 7px}.section p{color:#4d596a;margin:8px 0}.section ul{padding-left:21px;color:#4d596a}.section li{padding:3px 0}.note{border-left:3px solid var(--blue);background:#f1f6ff;padding:12px 14px;border-radius:0 8px 8px 0;color:#344b6b;margin:16px 0;font-size:13px}.warn{border-left-color:#d49a25;background:#fff8e8;color:#68501c}.ok{color:var(--green);font-weight:700}.code{position:relative;background:var(--code);color:#e5edf8;border-radius:10px;margin:13px 0 15px;overflow:hidden}.code pre{margin:0;padding:18px 54px 18px 18px;overflow:auto;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}.copy{position:absolute;right:9px;top:9px;border:1px solid #ffffff2a;background:#ffffff12;color:#e5edf8;border-radius:6px;padding:5px 8px;font-size:11px;cursor:pointer}.copy:hover{background:#ffffff25}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.mini{border:1px solid var(--line);border-radius:10px;padding:14px}.mini b{display:block;margin-bottom:4px}.mini p{font-size:13px;margin:0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#344054;background:#f7f9fc}.inline{font:12px ui-monospace,monospace;background:#eef1f5;color:#263448;border-radius:4px;padding:2px 5px}.status{font-size:10px;font-weight:800;letter-spacing:.5px;border-radius:4px;padding:3px 6px;background:#e7f5ee;color:#176a49}.future{background:#fff3d8;color:#835800}.footer{padding:18px 4px;color:#778194;font-size:12px}.lesson-link{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;margin-top:8px}.top .version{font-size:11px;color:var(--muted);margin-left:4px}
+@media(max-width:850px){.layout{grid-template-columns:1fr;gap:18px;padding-top:18px}.side{position:static;max-height:none;padding:0}.side nav{display:flex;overflow:auto;gap:5px;padding-bottom:5px}.side nav a{white-space:nowrap;border:1px solid var(--line);background:#fff}.side label{margin-top:3px}.side input{max-width:380px}.hero{padding:15px 0 24px}.section{padding:20px 18px}.top{height:58px}.top small{display:none}}
+@media(max-width:540px){.cols{grid-template-columns:1fr}.hero h1{letter-spacing:-1.6px}.section h2{font-size:21px}.top .version{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="https://apokolips.xyz/">Apokolips<span>.</span></a><small>Learn Apolix</small><span class="version">LANGUAGE GUIDE · 0.2</span><a class="back" href="/My-project.html">← My projects</a></header>
+<div class="layout">
+<aside class="side"><label for="search">Find a lesson</label><input id="search" type="search" placeholder="Search topics…" aria-label="Search lessons"><nav id="nav">
+<a href="#start">Getting started</a><a href="#styles">Two syntax styles</a><a href="#output">Output & values</a><a href="#variables">Variables & declarations</a><a href="#types">Types & annotations</a><a href="#operators">Operators & expressions</a><a href="#conditions">Conditions</a><a href="#loops">Loops</a><a href="#functions">Functions</a><a href="#scope">Blocks & scope</a><a href="#strings">Strings & comments</a><a href="#runtime">Runtime rules</a><a href="#limits">What is not supported</a><a href="#practice">Practice path</a>
+</nav></aside>
+<main class="main">
+<div class="hero"><div class="eyebrow">A practical language guide</div><h1>Learn Apolix.</h1><p>Start with one short command, then learn real programming concepts step by step. This guide follows the Apolix 0.2 syntax and implementation described in the Apolix project files.</p><div class="meta"><span class="pill blue">Beginner friendly</span><span class="pill">Dot Syntax</span><span class="pill">Full Syntax</span><span class="pill">Rust compiler + VM</span></div></div>
+
+<section class="section" id="start"><h2>01 · Getting started</h2><p>Apolix source files use the <span class="inline">.apxl</span> extension. The command-line tool is <span class="inline">apolix</span>. A short program can be written without a program wrapper:</p>
+<div class="code"><button class="copy">Copy</button><pre><code>.l "Hello, world!"</code></pre></div>
+<p>Save it as <span class="inline">hello.apxl</span>. Check it before running:</p><div class="code"><button class="copy">Copy</button><pre><code>apolix check hello.apxl
+apolix run hello.apxl</code></pre></div>
+<div class="note">The page teaches the documented 0.2 subset. A keyword being recognised by the lexer does not automatically mean that its feature is implemented.</div></section>
+
+<section class="section" id="styles"><h2>02 · Two ways to write Apolix</h2><p>Both styles use the same parser pipeline and core language rules.</p><div class="cols"><div class="mini"><b>Dot Syntax</b><p>Compact commands for short scripts and first lessons.</p><div class="code"><button class="copy">Copy</button><pre><code>.l "Hi!"
+.v score = 10
+.l score</code></pre></div></div><div class="mini"><b>Full Syntax</b><p>Explicit program structure and functions for larger files.</p><div class="code"><button class="copy">Copy</button><pre><code>apolix "FirstProgram" {
+    main {
+        let score: Int := 10;
+        out(score);
+    }
+}</code></pre></div></div></div><p>Use Dot Syntax for compact examples. Use Full Syntax when a program needs functions or a clear overall structure.</p></section>
+
+<section class="section" id="output"><h2>03 · Displaying output</h2><p><span class="inline">.l</span> is the short output command. In shared core syntax, use <span class="inline">out(...)</span>. Both write a value followed by a new line.</p><div class="code"><button class="copy">Copy</button><pre><code>.l "Apolix"
+.l 2026
+.l true
+
+# The same output using core syntax:
+out("Hello from Apolix");</code></pre></div><p>Text is printed without quotation marks. Real numbers are displayed with a decimal point.</p></section>
+
+<section class="section" id="variables"><h2>04 · Variables and declarations</h2><p>Use <span class="inline">let</span> for a value that cannot be reassigned. Use <span class="inline">var</span> for a mutable value. Both use <span class="inline">:=</span> to introduce the initial value.</p><div class="code"><button class="copy">Copy</button><pre><code>let language: Text := "Apolix";
+let year := 2026;
+
+var score: Int := 10;
+score <- score + 5;
+
+out(language);
+out(score);</code></pre></div><p>Dot Syntax also provides <span class="inline">.v name = expression</span> for a mutable variable with an inferred type:</p><div class="code"><button class="copy">Copy</button><pre><code>.v score = 10
+score <- score + 5
+.l score</code></pre></div><ul><li><span class="inline">let</span> is immutable: assigning a new value is an error.</li><li><span class="inline">var</span> and <span class="inline">.v</span> are mutable.</li><li>Every declaration needs an initial value.</li><li>Names are case-sensitive and may contain letters, digits and underscores, but cannot start with a digit.</li></ul></section>
+
+<section class="section" id="types"><h2>05 · Types and type annotations</h2><p>A type annotation tells the compiler what kind of value a declaration or function parameter expects. Apolix can infer a local variable's type from its initial value.</p><div class="table-wrap"><table><thead><tr><th>Type</th><th>Purpose</th><th>Example</th></tr></thead><tbody><tr><td><b>Text</b></td><td>Text values</td><td><span class="inline">"Hello"</span></td></tr><tr><td><b>Int</b></td><td>Signed 64-bit whole numbers</td><td><span class="inline">42</span></td></tr><tr><td><b>Real</b></td><td>64-bit floating-point numbers</td><td><span class="inline">3.14</span></td></tr><tr><td><b>Bool</b></td><td>Logical true or false</td><td><span class="inline">true</span></td></tr><tr><td><b>Unit</b></td><td>Function with no returned value</td><td>Function result type</td></tr></tbody></table></div><div class="code"><button class="copy">Copy</button><pre><code>let title: Text := "Learn Apolix";
+let count: Int := 12;
+let ratio: Real := 2.5;
+let ready: Bool := true;
+
+out(title);
+out(count);
+out(ratio);
+out(ready);</code></pre></div><p><span class="inline">Byte</span> is reserved in internal representations but is not a supported source-level type in the current core analyzer. User-defined types are not implemented.</p></section>
+
+<section class="section" id="operators"><h2>06 · Operators and expressions</h2><div class="table-wrap"><table><thead><tr><th>Group</th><th>Operators</th><th>Meaning</th></tr></thead><tbody><tr><td>Arithmetic</td><td><span class="inline">+ - * / %</span></td><td>Add, subtract, multiply, divide, remainder</td></tr><tr><td>Comparison</td><td><span class="inline">&lt; &lt;= &gt; &gt;=</span></td><td>Compare numeric values or two Text values</td></tr><tr><td>Equality</td><td><span class="inline">== !=</span></td><td>Equal / not equal; operand types must match</td></tr><tr><td>Logical</td><td><span class="inline">and or not !</span></td><td>Boolean logic</td></tr><tr><td>Unary</td><td><span class="inline">+ -</span></td><td>Unary numeric plus / minus</td></tr></tbody></table></div><div class="code"><button class="copy">Copy</button><pre><code>let total: Int := 8 + 4 * 2;
+let is_big: Bool := total >= 12;
+let message: Text := "Total: " + to_text(total);
+
+out(total);
+out(is_big);
+out(message);</code></pre></div><p>Multiplication, division and remainder are evaluated before addition and subtraction. Parentheses can make the intended order explicit. Mixed Int and Real arithmetic produces a Real.</p><div class="note warn">In the current VM, <span class="inline">and</span> and <span class="inline">or</span> evaluate both operands. They are not short-circuit operators.</div></section>
+
+<section class="section" id="conditions"><h2>07 · Conditions</h2><p>Use <span class="inline">when</span> with an optional <span class="inline">else</span> block. The condition must produce a Bool.</p><div class="code"><button class="copy">Copy</button><pre><code>let marks: Int := 72;
+
+when marks >= 50 {
+    out("Pass");
+} else {
+    out("Try again");
+}</code></pre></div><p>Dot Syntax offers a compact equivalent: <span class="inline">.c</span> starts the condition and <span class="inline">.e</span> introduces its alternative block.</p><div class="code"><button class="copy">Copy</button><pre><code>.v marks = 72
+.c marks >= 50 {
+    .l "Pass"
+}
+.e {
+    .l "Try again"
+}</code></pre></div><p><span class="inline">.e</span> must immediately follow a <span class="inline">.c</span> block (separators may appear between them); it is not a standalone statement.</p></section>
+
+<section class="section" id="loops"><h2>08 · Loops</h2><h3>Counted repeat — loop a known number of times</h3><p><span class="inline">loop expression times</span> repeats a block. The count must be an Int.</p><div class="code"><button class="copy">Copy</button><pre><code>loop 5 times {
+    out("Apolix");
+}</code></pre></div><p>Dot Syntax has the shorter <span class="inline">.r</span> command:</p><div class="code"><button class="copy">Copy</button><pre><code>.r 5 {
+    .l "Repeat"
+}</code></pre></div><h3>While — repeat while a condition is true</h3><p><span class="inline">while</span> checks a Bool condition before each iteration.</p><div class="code"><button class="copy">Copy</button><pre><code>var count: Int := 1;
+while count <= 3 {
+    out(count);
+    count <- count + 1;
+}</code></pre></div><p>Dot Syntax also supports <span class="inline">.w</span>:</p><div class="code"><button class="copy">Copy</button><pre><code>.v count = 1
+.w count <= 3 {
+    .l count
+    count <- count + 1
+}</code></pre></div><div class="note">The documented core currently has counted loops and while loops. It does not document a for-each loop or collection iteration.</div></section>
+
+<section class="section" id="functions"><h2>09 · Functions</h2><p>Declare functions in Full Syntax using <span class="inline">fn</span>. Parameters have type annotations, and every function declares a return type after <span class="inline">-&gt;</span>.</p><div class="code"><button class="copy">Copy</button><pre><code>apolix "Functions" {
+    fn add(left: Int, right: Int) -> Int {
+        return left + right;
+    }
+
+    main {
+        let answer: Int := add(7, 5);
+        out(answer);
+    }
+}</code></pre></div><p>Use <span class="inline">return value;</span> to return a value. A function that does not return a value uses <span class="inline">Unit</span> as its result type and can use a bare <span class="inline">return;</span>.</p><div class="code"><button class="copy">Copy</button><pre><code>apolix "Greeting" {
+    fn greet(name: Text) -> Unit {
+        out("Hello, " + name);
+        return;
+    }
+
+    main {
+        greet("Apolix");
+    }
+}</code></pre></div><ul><li>Functions are declared at the top level, beside <span class="inline">main</span>.</li><li>Function parameters are immutable.</li><li>Argument count and types must match the declaration.</li><li>A non-Unit function must return a compatible value on every path.</li><li>Dot Syntax does not support declaring your own functions.</li></ul></section>
+
+<section class="section" id="scope"><h2>10 · Blocks and scope</h2><p>Curly braces <span class="inline">{ }</span> group statements into a block. A declaration is available in its own scope and nested blocks. A nested block may shadow a name from an outer block, but duplicate declarations in the same scope are errors.</p><div class="code"><button class="copy">Copy</button><pre><code>apolix "Scope" {
+    main {
+        let value: Int := 10;
+        when true {
+            let value: Int := 20;
+            out(value); # 20
+        }
+        out(value); # 10
+    }
+}</code></pre></div><p>Use semicolons or line breaks to separate simple statements. Compound statements own their blocks, so an extra semicolon after a block is not required.</p></section>
+
+<section class="section" id="strings"><h2>11 · Text, comments and conversion</h2><p>Text literals use double quotes. Supported escape sequences are <span class="inline">\"</span>, <span class="inline">\\</span>, <span class="inline">\n</span>, <span class="inline">\r</span>, <span class="inline">\t</span> and <span class="inline">\0</span>. A raw line break cannot appear inside a string literal.</p><div class="code"><button class="copy">Copy</button><pre><code>out("First line\nSecond line");
+out("A quote: \" ");
+out("A backslash: \\");</code></pre></div><p>A hash begins a line comment. The built-in <span class="inline">to_text(value)</span> converts supported values to Text.</p><div class="code"><button class="copy">Copy</button><pre><code># This is a comment
+let age: Int := 18;
+out("Age: " + to_text(age));</code></pre></div></section>
+
+<section class="section" id="runtime"><h2>12 · Runtime behaviour and safety rules</h2><ul><li><b>Int:</b> signed 64-bit integer. Overflow and division by zero produce runtime errors.</li><li><b>Real:</b> IEEE-754 binary64. Division/remainder by zero and non-finite arithmetic results are runtime errors.</li><li><b>Text:</b> UTF-8 strings; concatenation and ordering are supported. Indexing and slicing are not.</li><li><b>Bool:</b> supports logical operations and equality.</li><li><b>Type checking:</b> invalid names, duplicate declarations, reassignment of let bindings, incompatible types and invalid conditions are rejected before execution.</li><li><b>Execution:</b> the current CLI compiles to verified custom bytecode and runs it on the Apolix VM.</li></ul><div class="note">Apolix is an experimental 0.x language. Its syntax and semantics may change before a stable 1.0 release. Check the project specification when updating old examples.</div></section>
+
+<section class="section" id="limits"><h2>13 · Features not yet supported in this baseline</h2><p>These are not part of the documented current core language, so this guide does not present them as working syntax.</p><div class="table-wrap"><table><thead><tr><th>Feature</th><th>Current status</th></tr></thead><tbody><tr><td>Arrays, lists, maps and sets</td><td><span class="status future">Not implemented</span></td></tr><tr><td>Classes and user-defined data types</td><td><span class="status future">Not implemented</span></td></tr><tr><td>Modules, imports and packages</td><td><span class="status future">Not implemented</span></td></tr><tr><td>For-each loops and collection iteration</td><td><span class="status future">Not implemented</span></td></tr><tr><td>File, network and standard-input APIs</td><td><span class="status future">Not implemented</span></td></tr><tr><td>Exceptions, async and concurrency</td><td><span class="status future">Not implemented</span></td></tr><tr><td>Indexing, slicing and member access</td><td><span class="status future">Not implemented</span></td></tr><tr><td>Web UI / HTML / CSS constructs</td><td><span class="status future">Proposed only</span></td></tr><tr><td>Nullable values and null literals</td><td><span class="status future">Not implemented</span></td></tr><tr><td>General user-defined attributes / annotations</td><td><span class="status future">Not implemented</span></td></tr></tbody></table></div><p>In this guide, “type annotation” means the supported declaration and parameter type syntax, such as <span class="inline">name: Text</span>. It does not mean metadata attributes like <span class="inline">@derive</span>.</p></section>
+
+<section class="section" id="practice"><h2>14 · A good learning path</h2><div class="cols"><div class="mini"><b>Start</b><p>Output, literals, variables and basic expressions.</p></div><div class="mini"><b>Think</b><p>Types, comparisons, conditions and loops.</p></div><div class="mini"><b>Build</b><p>Functions, parameters, return values and scope.</p></div><div class="mini"><b>Explore</b><p>Read the compiler diagnostics and experiment with small .apxl files.</p></div></div><p>Try changing the examples, then run <span class="inline">apolix check</span> before <span class="inline">apolix run</span>. The compiler's error messages are part of the learning process.</p><a class="lesson-link" href="https://github.com/lakindusathsara44-bit/Apolix">View the Apolix source repository ↗</a></section>
+<div class="footer">Learn Apolix · Based on the uploaded Apolix project documentation · Core language baseline 0.2.</div>
+</main></div>
+<script>
+document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{const code=button.parentElement.querySelector('code').innerText;try{await navigator.clipboard.writeText(code);button.textContent='Copied';setTimeout(()=>button.textContent='Copy',1300)}catch{button.textContent='Select code';}}));
+const search=document.querySelector('#search'),links=[...document.querySelectorAll('#nav a')],sections=links.map(a=>document.querySelector(a.getAttribute('href')));
+search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));a.style.display=(!q||a.textContent.toLowerCase().includes(q)||s.innerText.toLowerCase().includes(q))?'':'none'})});
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-18% 0px -70% 0px'});sections.forEach(s=>s&&observer.observe(s));
+</script>
+</body></html>
