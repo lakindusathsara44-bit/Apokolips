@@ -38,5 +38,11 @@ android {
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-messaging")
+
+    // Pinned to the libsignal-client version used by the supplied Signal-Androidapx source.
+    // This is an experimental dependency only; no E2EE feature is enabled by adding it.
+    implementation("org.signal:libsignal-android:0.109.2")
+    implementation("org.signal:libsignal-client:0.109.2")
+
     testImplementation("junit:junit:4.13.2")
 }
