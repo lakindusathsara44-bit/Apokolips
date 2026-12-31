@@ -38,12 +38,13 @@ class MainActivity : Activity() {
     private var chooser: ValueCallback<Array<Uri>>? = null
 
     private val urls = listOf(
+        "https://www.apokolips.xyz/Community.chat.html",
         "https://www.apokolips.xyz/blog.html",
         "https://www.apokolips.xyz/network-folder.html",
         "https://www.apokolips.xyz/admin/blog-uploader/index.html"
     )
-    private val labels = listOf("Group Chat", "Blog", "Uploader", "Network Folder")
-    private val icons = listOf("◉", "▤", "↑", "▣")
+    private val labels = listOf("Group Chat", "Community", "Blog", "Uploader", "Network Folder")
+    private val icons = listOf("◉", "✦", "▤", "↑", "▣")
 
     companion object {
         private const val PICK_FILE = 4107
@@ -185,7 +186,7 @@ class MainActivity : Activity() {
 
                     Toast.makeText(
                         this@MainActivity,
-                        "Only Blog, Network Folder, and Uploader pages are available in this app.",
+                        "Only Community, Blog, Network Folder, and Uploader pages are available in this app.",
                         Toast.LENGTH_SHORT
                     ).show()
                     return true
@@ -395,16 +396,17 @@ class MainActivity : Activity() {
             return
         }
 
-        if (index !in 1..3) return
+        if (index !in 1..4) return
         lastWebTab = index
         currentTab = index
         subtitle.text = "IDEAS BECOME SOMETHING REAL.  /  ${labels[index].uppercase()}"
         styleTabs()
 
         val urlIndex = when (index) {
-            1 -> 0 // Blog
-            2 -> 2 // Uploader
-            3 -> 1 // Network Folder
+            1 -> 0 // Community
+            2 -> 1 // Blog
+            3 -> 3 // Uploader
+            4 -> 2 // Network Folder
             else -> return
         }
         if (web.url != urls[urlIndex]) {

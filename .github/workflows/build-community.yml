@@ -8,6 +8,7 @@ on:
       - 'Community.chat.html'
       - 'community-app/**'
       - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/build-community.yml'
   pull_request:
     branches:
@@ -16,6 +17,7 @@ on:
       - 'Community.chat.html'
       - 'community-app/**'
       - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/build-community.yml'
   workflow_dispatch:
 
@@ -40,9 +42,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Create a reproducible dependency lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-
       - name: Install pinned dependencies
         run: npm ci --no-audit --no-fund
 
@@ -60,7 +59,7 @@ jobs:
       - name: Commit generated output on main
         if: github.event_name == 'push'
         run: |
-          git add -f Community.chat.html assets/community package-lock.json
+          git add -f Community.chat.html assets/community
           if git diff --cached --quiet; then
             echo "Community output is already up to date."
             exit 0
