@@ -22,7 +22,10 @@
   h1 span { color:var(--gold); text-shadow:0 0 28px rgba(255,160,50,.55);
             animation:drop .9s cubic-bezier(.2,1.5,.4,1) both, float 3s ease-in-out infinite; }
   footer { position:fixed; left:0; right:0; bottom:0; text-align:center; font-size:.85rem; pointer-events:none;
-           padding:1.2rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); }
+           padding:1.2rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+           animation:popup .8s 2s cubic-bezier(.2,1.8,.4,1) both, updown 1.4s 2.8s ease-in-out infinite; }
+  @keyframes popup { from { opacity:0; transform:translateY(60px) scale(.3); } }
+  @keyframes updown { 50% { translate:0 -12px; } }
   @keyframes drop { from { opacity:0; transform:translateY(-60vh) rotate(-25deg); } }
   @keyframes float { 50% { translate:0 -12px; } }
   @keyframes fade { from { opacity:0; transform:translateY(20px); } }
@@ -59,6 +62,7 @@ function Fireworks() {
     };
 
     const draw = () => {
+      // fade old frames to leave trails
       ctx.globalCompositeOperation = 'destination-out';
       ctx.fillStyle = 'rgba(0,0,0,0.2)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
