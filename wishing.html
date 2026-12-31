@@ -34,6 +34,8 @@
   @keyframes drop { from { opacity:0; transform:translateY(-60vh) rotate(-25deg); } }
   @keyframes float { 50% { translate:0 -12px; } }
   @keyframes fade { from { opacity:0; transform:translateY(20px); } }
+  .site-link { position:fixed; left:50%; bottom:calc(4px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); z-index:2; pointer-events:auto; color:var(--ink); text-decoration:none; font:500 .55rem system-ui,sans-serif; opacity:.65; padding:3px 7px; border:1px solid currentColor; border-radius:999px; }
+  .site-link:hover { opacity:1; }
 </style>
 </head>
 <body>
@@ -127,7 +129,8 @@ function App() {
             [h('span', { key: i, style: { animationDelay: `${1.6 + i * 0.1}s` } }, word), ' '])),
       h('h2', null, 'Happy New Year 2027! ✨')
     ),
-    h('footer', null, '---Lakindu Sathsara---')
+    h('footer', null, '---Lakindu Sathsara---'),
+    h('a', { className: 'site-link', href: 'https://apokolips.xyz', target: '_blank', rel: 'noopener noreferrer' }, 'apokolips.xyz')
   );
 }
 
