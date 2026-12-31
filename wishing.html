@@ -34,8 +34,8 @@
   @keyframes drop { from { opacity:0; transform:translateY(-60vh) rotate(-25deg); } }
   @keyframes float { 50% { translate:0 -12px; } }
   @keyframes fade { from { opacity:0; transform:translateY(20px); } }
-  .site-link { position:fixed; left:50%; bottom:calc(4px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); z-index:2; pointer-events:auto; color:var(--ink); text-decoration:none; font:500 .55rem system-ui,sans-serif; opacity:.65; padding:3px 7px; border:1px solid currentColor; border-radius:999px; }
-  .site-link:hover { opacity:1; }
+  .site-link { position:fixed; top:calc(7px + env(safe-area-inset-top, 0px)); right:8px; z-index:2; pointer-events:auto; color:#69c8ff; text-decoration:none; font:500 .55rem system-ui,sans-serif; padding:3px 7px; border:1px solid rgba(75,180,255,.55); border-radius:999px; background:rgba(5,25,55,.28); text-shadow:0 0 5px #168bff; box-shadow:0 0 5px rgba(30,144,255,.45); animation:blue-glow 2s ease-in-out infinite; }
+  @keyframes blue-glow { 50% { text-shadow:0 0 8px #168bff, 0 0 13px #168bff; box-shadow:0 0 9px rgba(30,144,255,.8); border-color:rgba(100,195,255,.9); } }
 </style>
 </head>
 <body>
