@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;800&display=swap" rel="stylesheet">
+<style>
+  :root { --sky1:#fff4dc; --sky2:#ffd3c4; --ink:#2b1654; --gold:#c2410c; --spark:45%; color-scheme:light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --sky1:#251a5c; --sky2:#06041a; --ink:#ffffff; --gold:#ffd166; --spark:65%; color-scheme:dark; }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body, #root { height:100%; }
+  body { overflow:hidden; color:var(--ink); font-family:'Unbounded', system-ui, sans-serif;
+         background:radial-gradient(circle at 50% 40%, var(--sky1), var(--sky2) 75%) var(--sky2); }
+  canvas { position:fixed; inset:0; width:100%; height:100%; cursor:pointer; }
+  main { position:relative; height:100%; display:flex; flex-direction:column; align-items:center;
+         justify-content:center; gap:1rem; text-align:center; pointer-events:none; }
+  h2 { font-weight:300; font-size:clamp(1.1rem, 4.8vw, 2.4rem); animation:fade 1.5s 1s ease both; }
+  h1 { display:flex; font-weight:800; font-size:clamp(4rem, 21vw, 13rem); line-height:1.1; }
+  h1 span { color:var(--gold); text-shadow:0 0 28px rgba(255,160,50,.55);
+            animation:drop .9s cubic-bezier(.2,1.5,.4,1) both, float 3s ease-in-out infinite; }
+  footer { position:fixed; left:0; right:0; bottom:0; text-align:center; font-size:.85rem; pointer-events:none;
+           padding:1.2rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); }
+  @keyframes drop { from { opacity:0; transform:translateY(-60vh) rotate(-25deg); } }
+  @keyframes float { 50% { translate:0 -12px; } }
+  @keyframes fade { from { opacity:0; transform:translateY(20px); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const { useEffect, useRef } = React;
+const h = React.createElement;
+
+function Fireworks() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas.getContext('2d');
+    let sparks = [];
+    let frame;
+
+    const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+
+    const burst = (x, y) => {
+      const light = getComputedStyle(document.documentElement).getPropertyValue('--spark').trim();
+      const color = `hsl(${Math.random() * 360}, 95%, ${light})`;
+      for (let i = 0; i < 60; i++) {
+        const angle = (Math.PI * 2 * i) / 60;
+        const speed = Math.random() * 4 + 1;
+        sparks.push({ x, y, color, life: 1, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
+      }
+    };
+
+    const draw = () => {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'source-over';
+
+      sparks = sparks.filter(s => s.life > 0);
+      for (const s of sparks) {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vx *= 0.98;
+        s.vy = s.vy * 0.98 + 0.05;
+        ctx.globalAlpha = s.life;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        s.life -= 0.012;
+      }
+      ctx.globalAlpha = 1;
+      frame = requestAnimationFrame(draw);
+    };
+
+    const tap = e => burst(e.clientX, e.clientY);
+    const launch = () => burst(Math.random() * canvas.width, Math.random() * canvas.height * 0.6);
+
+    resize();
+    launch();
+    draw();
+    const timer = setInterval(launch, 800);
+    addEventListener('resize', resize);
+    canvas.addEventListener('pointerdown', tap);
+
+    return () => {
+      clearInterval(timer);
+      cancelAnimationFrame(frame);
+      removeEventListener('resize', resize);
+      canvas.removeEventListener('pointerdown', tap);
+    };
+  }, []);
+
+  return h('canvas', { ref });
+}
+
+function App() {
+  return h(React.Fragment, null,
+    h(Fireworks),
+    h('main', null,
+      h('h1', { 'aria-label': '2027' },
+        [...'2027'].map((digit, i) =>
+          h('span', { key: i, style: { animationDelay: `${i * 0.25}s, ${1.2 + i * 0.2}s` } }, digit))),
+      h('h2', null, 'Happy New Year ✨')
+    ),
+    h('footer', null, '---Lakindu Sathsara---')
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
