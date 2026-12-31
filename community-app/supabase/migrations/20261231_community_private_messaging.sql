@@ -142,17 +142,9 @@ create policy "Users remove their own devices"
   on public.community_dm_devices for delete to authenticated
   using (user_id = (select auth.uid()));
 
-create policy "Conversation members can read available prekeys"
+create policy "Authenticated users can read public one-time prekeys"
   on public.community_dm_one_time_prekeys for select to authenticated
-  using (
-    exists (
-      select 1
-      from public.community_dm_devices d
-      join public.community_dm_members m on m.user_id = d.user_id
-      where d.id = device_id
-        and m.user_id = (select auth.uid())
-    )
-  );
+  using (true);
 
 create policy "Users publish prekeys for their own devices"
   on public.community_dm_one_time_prekeys for insert to authenticated
