@@ -10,7 +10,7 @@ Android companion app for:
 A Kotlin Android shell with WebView reuses the existing Apokolips pages and server-side services. It adds native four-item navigation, Android file selection for upload forms, Download Manager support, external-link handling, and a native single-room public Group Chat. No website pages or backend services are copied or changed.
 
 ## Build
-Requires JDK 17, Android SDK 35, and Gradle 8.9+.
+Requires JDK 21, Android SDK 35, and Gradle 8.9+.
 Run from this directory: `gradle --no-daemon :app:assembleDebug`
 APK: `app/build/outputs/apk/debug/app-debug.apk`
 
@@ -30,3 +30,15 @@ No database credentials or storage secrets are stored in the APK. Guest identity
 - The app refreshes the public message feed every three seconds; this is near-real-time polling rather than a persistent WebSocket subscription.
 - Senders can delete their own text, media, and voice messages for everyone within one hour; PostgreSQL validates ownership and the deadline using server time, and attachment metadata is removed with the message.
 - Upload limits: images/avatars 12 MB, videos 50 MB, documents 25 MB, voice 10 MB and up to 10 minutes.
+
+## Community private messaging foundation
+
+The selected design keeps Community accounts and its Supabase backend separate from Signal's service. A new SQL migration adds authenticated conversation membership, per-device public key records, one-time prekeys, and ciphertext-only message storage:
+
+`community-app/supabase/migrations/20261231_community_private_messaging.sql`
+
+Review and apply that migration in the Community Supabase project before implementing the client integration. Do not put service-role keys or private cryptographic keys in this repository.
+
+The Android build pins `org.signal:libsignal-android` and `org.signal:libsignal-client` to 0.109.2, matching the supplied Signal-Androidapx source. This only adds the dependency; it does not implement or enable encrypted messaging. Signal's libsignal project states that use outside Signal is unsupported and APIs may change without notice. Treat this as experimental until the protocol adapter, interoperability tests, key-change handling, device revocation, push privacy, and an independent security review are complete.
+
+The current browser Community app does not yet have a supported Signal-protocol implementation. Do not display an end-to-end encryption claim for browser messages until a reviewed protocol client is available there. Push payloads for private messages must never include plaintext or decrypted previews.
