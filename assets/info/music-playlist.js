@@ -85,7 +85,7 @@
 
       if (currentIndex !== index) {
         currentIndex = index;
-        audio.src = new URL(track.src, document.baseURI).href;
+        audio.src = new URL("/" + track.src.replace(/^\\/+/, ""), location.origin).href;
         audio.load();
         progress.style.width = "0%";
       }
@@ -119,7 +119,7 @@
         progress.style.width = (audio.currentTime / audio.duration * 100) + "%";
       }
     });
-    audio.addEventListener("error", () => setStatus("This audio file could not be loaded. Please check its path."));
+    audio.addEventListener("error", () => {\n      const code = audio.error?.code;\n      const reason = code === 2 ? "Network error" : code === 3 ? "Audio decoding failed" : code === 4 ? "Unsupported format or missing file" : "Audio could not be loaded";\n      setStatus(reason + ". Please try another track or reload the page.");\n      updateRows();\n    });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && !audio.paused) audio.pause();
     });
