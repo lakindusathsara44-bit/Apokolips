@@ -85,7 +85,7 @@
 
       if (currentIndex !== index) {
         currentIndex = index;
-        audio.src = new URL("/" + track.src.replace(/^\\/+/, ""), location.origin).href;
+        audio.src = new URL("/" + track.src.replace(/^\/+/, ""), location.origin).href;
         audio.load();
         progress.style.width = "0%";
       }
