@@ -12,6 +12,16 @@
     <link rel="apple-touch-icon" href="./file_00000000a7ec820890154ca6ed49b608.png?v=20261115d" />
     <link rel="manifest" href="./manifest.json?v=20261115d" />
     <link rel="stylesheet" href="./assets/info/info.css?v=20261115d" />
+    <style>
+      /* Disable the snowfall/rain overlay on the profile page only. */
+      body::before,
+      body::after,
+      #rain {
+        display: none !important;
+        animation: none !important;
+        background-image: none !important;
+      }
+    </style>
     <link rel="stylesheet" href="./assets/info/music-playlist.css?v=20261209a" />
     <link rel="stylesheet" href="./assets/academic-calendar/about-card.css?v=20261124a" />
     <link rel="stylesheet" href="./assets/academic-calendar/assignment-card.css?v=20261125a" />
