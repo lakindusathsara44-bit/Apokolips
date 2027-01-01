@@ -119,7 +119,12 @@
         progress.style.width = (audio.currentTime / audio.duration * 100) + "%";
       }
     });
-    audio.addEventListener("error", () => {\n      const code = audio.error?.code;\n      const reason = code === 2 ? "Network error" : code === 3 ? "Audio decoding failed" : code === 4 ? "Unsupported format or missing file" : "Audio could not be loaded";\n      setStatus(reason + ". Please try another track or reload the page.");\n      updateRows();\n    });
+    audio.addEventListener("error", () => {
+      const code = audio.error?.code;
+      const reason = code === 2 ? "Network error" : code === 3 ? "Audio decoding failed" : code === 4 ? "Unsupported format or missing file" : "Audio could not be loaded";
+      setStatus(reason + ". Please try another track or reload the page.");
+      updateRows();
+    });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && !audio.paused) audio.pause();
     });
