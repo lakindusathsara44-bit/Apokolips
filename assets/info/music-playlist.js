@@ -93,8 +93,14 @@
       try {
         await audio.play();
         setStatus("NOW PLAYING · " + track.title.toUpperCase());
-      } catch {
-        setStatus("Unable to play this file. Check the audio file and try again.");
+      } catch (error) {
+        const mediaCode = audio.error?.code;
+        const mediaReason = mediaCode === 2 ? "network error (MEDIA_ERR_NETWORK)"
+          : mediaCode === 3 ? "audio decoding error (MEDIA_ERR_DECODE)"
+          : mediaCode === 4 ? "unsupported audio or missing file (MEDIA_ERR_SRC_NOT_SUPPORTED)"
+          : "";
+        const detail = mediaReason || [error?.name, error?.message].filter(Boolean).join(": ") || "unknown playback error";
+        setStatus("Playback failed: " + detail + ". Source: " + audio.currentSrc);
       }
       updateRows();
     };
