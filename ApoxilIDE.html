@@ -35,7 +35,7 @@ const entries=[
 {key:'.c',label:'Text',desc:'Declare a text constant',insert:'.c name: Text := '},
 {key:'.c',label:'Real',desc:'Declare a real constant',insert:'.c name: Real := '},
 {key:'.c',label:'Bool',desc:'Declare a boolean constant',insert:'.c name: Bool := '},
-{key:'.e',label:'Else',desc:'Else block',insert:'.e {\\n    \\n}'},
+{key:'.e',label:'Else',desc:'Else block',insert:'.e {\n    \n}'},
 {key:'.w',label:'Condition',desc:'While condition — enter your condition',insert:'.w '},
 {key:'.r',label:'Repeat',desc:'Repeat count — enter your count',insert:'.r '},
 {key:'out',label:'Output',desc:'Full syntax output function',insert:'out()'},
@@ -47,22 +47,22 @@ const entries=[
 {key:'var',label:'Text',desc:'Mutable text variable',insert:'var name: Text := '},
 {key:'var',label:'Real',desc:'Mutable real variable',insert:'var name: Real := '},
 {key:'var',label:'Bool',desc:'Mutable boolean variable',insert:'var name: Bool := '},
-{key:'when',label:'Condition',desc:'Conditional block',insert:'when condition {\\n    \\n}'},
-{key:'loop',label:'Repeat',desc:'Repeat loop',insert:'loop  {\\n    \\n}'},
-{key:'while',label:'Condition',desc:'While loop',insert:'while condition {\\n    \\n}'},
+{key:'when',label:'Condition',desc:'Conditional block',insert:'when condition {\n    \n}'},
+{key:'loop',label:'Repeat',desc:'Repeat loop',insert:'loop  {\n    \n}'},
+{key:'while',label:'Condition',desc:'While loop',insert:'while condition {\n    \n}'},
 {key:'return',label:'Value',desc:'Return a value',insert:'return '}
 ];let matches=[],active=0;
-function lineNums(){nums.textContent=src.value.split('\\n').map((_,i)=>i+1).join('\\n')}
+function lineNums(){nums.textContent=src.value.split('\n').map((_,i)=>i+1).join('\n')}
 function hide(){popup.classList.remove('show');matches=[]}
 function suggest(){
- const before=src.value.slice(0,src.selectionStart),line=before.split('\\n').pop();
+ const before=src.value.slice(0,src.selectionStart);
+ const line=before.split('\n').pop();
  const trimmed=line.trimStart();
- const first=trimmed.match(/^(\\.[a-z]*|out|let|var|when|loop|while|return)\\b?/i);
  let q='';
- if(trimmed.startsWith('.')) q=trimmed.match(/^\\.[a-z]*/i)?.[0]||'';
+ if(trimmed.startsWith('.')) q=trimmed.match(/^\.[a-z]*/i)?.[0]||'.';
  else q=trimmed.match(/^[a-z]*/i)?.[0]||'';
  if(!q){hide();return}
- const candidates=entries.filter(x=>x.key.toLowerCase()===q.toLowerCase() || (q.startsWith('.')&&x.key.toLowerCase().startsWith(q.toLowerCase())) || (!q.startsWith('.')&&x.key.toLowerCase()===q.toLowerCase()));
+ const candidates=entries.filter(x=>x.key.toLowerCase().startsWith(q.toLowerCase()));
  if(!candidates.length){hide();return}
  matches=candidates;active=0;popup.innerHTML='';
  matches.forEach((x,i)=>{
@@ -75,9 +75,10 @@ function suggest(){
 }
 function accept(i){
  const x=matches[i];if(!x)return;
- const p=src.selectionStart,before=src.value.slice(0,p),start=before.lastIndexOf('\\n')+1;
- const line=before.slice(start),leading=line.match(/^\\s*/)?.[0]||'';
- src.setRangeText(leading+x.insert,start,p,'end');
+ const p=src.selectionStart,before=src.value.slice(0,p),start=before.lastIndexOf('\n')+1;
+ const line=before.slice(start),leading=line.match(/^\s*/)?.[0]||'';
+ const tokenStart=start+leading.length;
+ src.setRangeText(x.insert,tokenStart,p,'end');
  src.focus();lineNums();hide()
 }
 function tokenize(s,n){let a=[],i=0;while(i<s.length){if(/\s/.test(s[i])){i++;continue}if(/[0-9]/.test(s[i])){let st=i;while(/[0-9_]/.test(s[i]||''))i++;if(s[i]==='.'&&/[0-9]/.test(s[i+1]||'')){i++;while(/[0-9_]/.test(s[i]||''))i++}let raw=s.slice(st,i);if(/^_|_$|__/.test(raw))throw Error('Line '+n+': invalid number');a.push({k:'num',v:Number(raw.replaceAll('_',''))});continue}if(s[i]==='"'){i++;let v='',closed=false;while(i<s.length){let c=s[i++];if(c==='"'){closed=true;break}if(c==='\\'){let e=s[i++],map={'"':'"','\\':'\\','n':'\n','t':'\t'};if(!(e in map))throw Error('Line '+n+': invalid escape');v+=map[e]}else v+=c}if(!closed)throw Error('Line '+n+': unterminated string');a.push({k:'str',v});continue}if('+-*/%()'.includes(s[i])){a.push({k:s[i],v:s[i++]});continue}throw Error('Line '+n+': unexpected character '+s[i])}a.push({k:'eof'});return a}
