@@ -51,7 +51,7 @@ const entries=[
 {key:'var',label:'Text',desc:'Mutable text variable',insert:'var name: Text := "your text"'},
 {key:'var',label:'Real',desc:'Mutable real variable',insert:'var amount: Real := 0.0'},
 {key:'var',label:'Bool',desc:'Mutable boolean variable',insert:'var active: Bool := true'},
-{key:'return',label:'Value',desc:'Return a value from a function',insert:'return 0'}
+{key:'return',label:'Value',desc:'Return a value and stop execution',insert:'return 0'}
 ];let matches=[],active=0;
 function lineNums(){nums.textContent=src.value.split('\n').map((_,i)=>i+1).join('\n')}
 function hide(){popup.classList.remove('show');matches=[]}
@@ -127,7 +127,7 @@ function lexApolix(source){
   }
   if(/[A-Za-z_]/.test(ch)){
    const st=i++;while(i<source.length&&/[A-Za-z0-9_]/.test(source[i]))i++;
-   push('id',source.slice(st,i),ln);continue;
+   const word=source.slice(st,i);push(word==='and'||word==='or'?word:'id',word,ln);continue;
   }
   const two=source.slice(i,i+2);
   if([':=','==','!=','<=','>=','&&','||','..'].includes(two)){
@@ -275,8 +275,8 @@ function runApolix(source){
   }
   if(node.t==='binary'){
    const a=evaluate(node.left,env);
-   if(node.op==='and'||node.op==='&&'){if(typeof a!=='boolean')fail(node.line,'AND requires Bool values');return a&&Boolean(evaluate(node.right,env))}
-   if(node.op==='or'||node.op==='||'){if(typeof a!=='boolean')fail(node.line,'OR requires Bool values');return a||Boolean(evaluate(node.right,env))}
+   if(node.op==='and'||node.op==='&&'){if(typeof a!=='boolean')fail(node.line,'AND requires Bool values');if(!a)return false;const b=evaluate(node.right,env);if(typeof b!=='boolean')fail(node.line,'AND requires Bool values');return b}
+   if(node.op==='or'||node.op==='||'){if(typeof a!=='boolean')fail(node.line,'OR requires Bool values');if(a)return true;const b=evaluate(node.right,env);if(typeof b!=='boolean')fail(node.line,'OR requires Bool values');return b}
    const b=evaluate(node.right,env);
    if(node.op==='==')return a===b;
    if(node.op==='!=')return a!==b;
