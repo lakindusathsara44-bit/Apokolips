@@ -41,7 +41,7 @@ const entries=[
 {key:'.w',label:'While block',desc:'Working dot-syntax counter loop',insert:'var i: Int := 0\n.w i < 5 {\n    .l i\n    i := i + 1\n}'},
 {key:'.r',label:'Repeat block',desc:'Repeat block using dot syntax',insert:'.r 10 {\n    .l "inside loop"\n}'},
 {key:'when',label:'If condition',desc:'Executable condition example',insert:'when true {\n    .l "condition is true"\n}'},
-{key:'.e',label:'Else block',desc:'Complete executable when / else example',insert:'when false {\n    .l "condition is true"\n}\n.e {\n    .l "otherwise"\n}'},
+{key:'.e',label:'Else block',desc:'Adds an else branch to when, or a complete example when used alone',insert:'.e {\n    .l "otherwise"\n}'},
 {key:'out',label:'Output',desc:'Output a value',insert:'out("your text")'},
 {key:'let',label:'Int',desc:'Immutable integer variable',insert:'let count: Int := 0'},
 {key:'let',label:'Text',desc:'Immutable text variable',insert:'let name: Text := "your text"'},
@@ -81,7 +81,18 @@ function accept(i){
  const p=src.selectionStart,before=src.value.slice(0,p),start=before.lastIndexOf('\n')+1;
  const line=before.slice(start),leading=line.match(/^\s*/)?.[0]||'';
  const tokenStart=start+leading.length;
- src.setRangeText(x.insert,tokenStart,p,'end');
+ let insertion=x.insert;
+ if(x.key==='.e'){
+  let followsWhen=false;
+  try{
+   const prior=src.value.slice(0,tokenStart);
+   const previous=parseApolix(lexApolix(prior));
+   const last=previous[previous.length-1];
+   followsWhen=!!last&&last.t==='when'&&!last.no;
+  }catch(error){}
+  if(!followsWhen)insertion='when false {\n    .l "condition is true"\n}\n.e {\n    .l "otherwise"\n}';
+ }
+ src.setRangeText(insertion,tokenStart,p,'end');
  src.focus();lineNums();hide()
 }
 function lexApolix(source){
