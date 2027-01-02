@@ -60,7 +60,7 @@ function suggest(){
  const line=before.split('\n').pop();
  const trimmed=line.trimStart();
  let q='';
- if(trimmed.startsWith('.')) q=trimmed.match(/^\\.[a-z]*/i)?.[0]||'.';
+ if(trimmed.startsWith('.')) q=trimmed.match(/^\.[a-z]*/i)?.[0]||'.';
  else q=trimmed.match(/^[a-z]*/i)?.[0]||'';
  if(!q){hide();return}
  // A lone dot opens the complete template catalogue.
@@ -69,13 +69,13 @@ function suggest(){
  matches=candidates;active=0;popup.innerHTML='';
  // Anchor the suggestion panel just to the right of the textarea caret.
  popup.classList.add('show');
- const lineBefore=before.slice(before.lastIndexOf('\\n')+1);
+ const lineBefore=before.slice(before.lastIndexOf('\n')+1);
  const style=getComputedStyle(src),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  ctx.font=style.font;
  const editor=src.parentElement;
  const lineHeight=parseFloat(style.lineHeight);
  const caretX=src.offsetLeft+parseFloat(style.paddingLeft)+ctx.measureText(lineBefore).width-src.scrollLeft+8;
- const caretY=src.offsetTop+parseFloat(style.paddingTop)+(before.split('\\n').length-1)*lineHeight-src.scrollTop+lineHeight;
+ const caretY=src.offsetTop+parseFloat(style.paddingTop)+(before.split('\n').length-1)*lineHeight-src.scrollTop+lineHeight;
  const panelWidth=Math.min(340,editor.clientWidth-60);
  popup.style.left=Math.max(4,Math.min(caretX,editor.clientWidth-panelWidth-8))+'px';
  popup.style.top=Math.max(4,Math.min(caretY,editor.clientHeight-40))+'px';
