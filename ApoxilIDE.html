@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Apolix IDE</title>
+<title>Apoxil IDE</title>
 <style>
 :root{color-scheme:dark;--bg:#080d0c;--panel:#0d1512;--line:#20332c;--text:#e5f1eb;--muted:#8ca69a;--green:#6ee7a8;--red:#ff7777}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#123027,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 ui-monospace,Consolas,monospace}
@@ -13,23 +13,73 @@ header{height:54px;display:flex;align-items:center;justify-content:space-between
 <body>
 <header><div class="brand">APOL<span>IX</span> IDE</div><div><button id="clear">Clear output</button> <button class="run" id="run">▶ Run</button></div></header>
 <main>
-<section class="panel"><div class="bar"><span>● &nbsp; main.apxl</span><span id="status" class="status">Ready · Ctrl + Enter to run</span></div><div class="editor"><div class="nums" id="nums">1</div><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Apolix code editor"># Start writing Apolix here
+<section class="panel"><div class="bar"><span>● &nbsp; main.apxl</span><span id="status" class="status">Suggestions · Ctrl + Enter to run</span></div><div class="editor"><div class="nums" id="nums">1</div><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Apolix code editor"># Start writing Apolix here
 .l "Hello, Apolix!"
 .l 10 + 20
 .l (8 + 4) * 3
 .l 100 / 5 - 7</textarea><div class="suggest" id="suggest"></div></div></section>
-<section class="panel"><div class="bar"><span>OUTPUT</span><span id="count">Waiting to run</span></div><div class="output" id="output"><span class="empty">Program output will appear here.</span></div></section>
+<section class="panel"><div class="bar"><span>OUTPUT</span><span id="count">Waiting to run</span></div><div class="output" id="output"><span class="empty">Prototype runner currently executes .l with Text and numeric values. Other syntax entries are suggestions only.</span></div></section>
 </main>
 <script>
 const src=document.querySelector('#source'),out=document.querySelector('#output'),status=document.querySelector('#status'),nums=document.querySelector('#nums'),count=document.querySelector('#count'),popup=document.querySelector('#suggest');
 const entries=[
-['.l','Print / display a value','.l '],['.v','Declare a variable','.v name = '],['.c','Conditional block','.c condition {\n    \n}'],['.e','Else block','.e {\n    \n}'],['.r','Repeat block','.r 3 {\n    \n}'],['.w','While loop','.w condition {\n    \n}'],
-['out','Full Syntax output','out()'],['let','Immutable variable','let name: Int := '],['var','Mutable variable','var name: Int := '],['when','Conditional block','when condition {\n    \n}'],['loop','Repeat loop','loop 3 times {\n    \n}'],['while','While loop','while condition {\n    \n}'],['return','Return value','return ']
+{key:'.l',label:'Text',desc:'Print a text value · .l "your text"',insert:'.l '},
+{key:'.l',label:'Int',desc:'Print an integer · .l 100',insert:'.l '},
+{key:'.l',label:'Real',desc:'Print a decimal number · .l 10.5',insert:'.l '},
+{key:'.l',label:'Bool',desc:'Print true or false',insert:'.l '},
+{key:'.v',label:'Int',desc:'Declare an integer variable',insert:'.v name: Int := '},
+{key:'.v',label:'Text',desc:'Declare a text variable',insert:'.v name: Text := '},
+{key:'.v',label:'Real',desc:'Declare a real variable',insert:'.v name: Real := '},
+{key:'.v',label:'Bool',desc:'Declare a boolean variable',insert:'.v name: Bool := '},
+{key:'.c',label:'Int',desc:'Declare an integer constant',insert:'.c name: Int := '},
+{key:'.c',label:'Text',desc:'Declare a text constant',insert:'.c name: Text := '},
+{key:'.c',label:'Real',desc:'Declare a real constant',insert:'.c name: Real := '},
+{key:'.c',label:'Bool',desc:'Declare a boolean constant',insert:'.c name: Bool := '},
+{key:'.e',label:'Else',desc:'Else block',insert:'.e {\\n    \\n}'},
+{key:'.w',label:'Condition',desc:'While condition — enter your condition',insert:'.w '},
+{key:'.r',label:'Repeat',desc:'Repeat count — enter your count',insert:'.r '},
+{key:'out',label:'Output',desc:'Full syntax output function',insert:'out()'},
+{key:'let',label:'Int',desc:'Immutable integer variable',insert:'let name: Int := '},
+{key:'let',label:'Text',desc:'Immutable text variable',insert:'let name: Text := '},
+{key:'let',label:'Real',desc:'Immutable real variable',insert:'let name: Real := '},
+{key:'let',label:'Bool',desc:'Immutable boolean variable',insert:'let name: Bool := '},
+{key:'var',label:'Int',desc:'Mutable integer variable',insert:'var name: Int := '},
+{key:'var',label:'Text',desc:'Mutable text variable',insert:'var name: Text := '},
+{key:'var',label:'Real',desc:'Mutable real variable',insert:'var name: Real := '},
+{key:'var',label:'Bool',desc:'Mutable boolean variable',insert:'var name: Bool := '},
+{key:'when',label:'Condition',desc:'Conditional block',insert:'when condition {\\n    \\n}'},
+{key:'loop',label:'Repeat',desc:'Repeat loop',insert:'loop  {\\n    \\n}'},
+{key:'while',label:'Condition',desc:'While loop',insert:'while condition {\\n    \\n}'},
+{key:'return',label:'Value',desc:'Return a value',insert:'return '}
 ];let matches=[],active=0;
-function lineNums(){nums.textContent=src.value.split('\n').map((_,i)=>i+1).join('\n')}
+function lineNums(){nums.textContent=src.value.split('\\n').map((_,i)=>i+1).join('\\n')}
 function hide(){popup.classList.remove('show');matches=[]}
-function suggest(){let before=src.value.slice(0,src.selectionStart),line=before.split('\n').pop(),m=line.match(/(?:^|\s)(\.[a-z]*|out|let|var|when|loop|while|return)?$/i),q=m?.[1]?.toLowerCase()||'';if(!q||(!q.startsWith('.')&&q.length<2)){hide();return}matches=entries.filter(x=>x[0].toLowerCase().startsWith(q));if(!matches.length){hide();return}active=0;popup.innerHTML='';matches.forEach((x,i)=>{let el=document.createElement('div');el.className='item'+(i===0?' active':'');let a=document.createElement('span');a.className='sig';a.textContent=x[0];let b=document.createElement('span');b.className='desc';b.textContent=x[1];el.append(a,b);el.addEventListener('mousedown',e=>{e.preventDefault();accept(i)});popup.append(el)});popup.classList.add('show')}
-function accept(i){let x=matches[i];if(!x)return;let p=src.selectionStart,before=src.value.slice(0,p),start=before.lastIndexOf('\n')+1,fragment=before.slice(start),m=fragment.match(/(?:^|\s)(\.[a-z]*|out|let|var|when|loop|while|return)?$/i),from=m?.[1]?p-m[1].length:p;src.setRangeText(x[2],from,p,'end');src.focus();lineNums();hide()}
+function suggest(){
+ const before=src.value.slice(0,src.selectionStart),line=before.split('\\n').pop();
+ const trimmed=line.trimStart();
+ const first=trimmed.match(/^(\\.[a-z]*|out|let|var|when|loop|while|return)\\b?/i);
+ let q='';
+ if(trimmed.startsWith('.')) q=trimmed.match(/^\\.[a-z]*/i)?.[0]||'';
+ else q=trimmed.match(/^[a-z]*/i)?.[0]||'';
+ if(!q){hide();return}
+ const candidates=entries.filter(x=>x.key.toLowerCase()===q.toLowerCase() || (q.startsWith('.')&&x.key.toLowerCase().startsWith(q.toLowerCase())) || (!q.startsWith('.')&&x.key.toLowerCase()===q.toLowerCase()));
+ if(!candidates.length){hide();return}
+ matches=candidates;active=0;popup.innerHTML='';
+ matches.forEach((x,i)=>{
+  const el=document.createElement('div');el.className='item'+(i===0?' active':'');
+  const a=document.createElement('span');a.className='sig';a.textContent=x.key+' '+x.label;
+  const b=document.createElement('span');b.className='desc';b.textContent=x.desc;
+  el.append(a,b);el.addEventListener('mousedown',e=>{e.preventDefault();accept(i)});popup.append(el)
+ });
+ popup.classList.add('show')
+}
+function accept(i){
+ const x=matches[i];if(!x)return;
+ const p=src.selectionStart,before=src.value.slice(0,p),start=before.lastIndexOf('\\n')+1;
+ const line=before.slice(start),leading=line.match(/^\\s*/)?.[0]||'';
+ src.setRangeText(leading+x.insert,start,p,'end');
+ src.focus();lineNums();hide()
+}
 function tokenize(s,n){let a=[],i=0;while(i<s.length){if(/\s/.test(s[i])){i++;continue}if(/[0-9]/.test(s[i])){let st=i;while(/[0-9_]/.test(s[i]||''))i++;if(s[i]==='.'&&/[0-9]/.test(s[i+1]||'')){i++;while(/[0-9_]/.test(s[i]||''))i++}let raw=s.slice(st,i);if(/^_|_$|__/.test(raw))throw Error('Line '+n+': invalid number');a.push({k:'num',v:Number(raw.replaceAll('_',''))});continue}if(s[i]==='"'){i++;let v='',closed=false;while(i<s.length){let c=s[i++];if(c==='"'){closed=true;break}if(c==='\\'){let e=s[i++],map={'"':'"','\\':'\\','n':'\n','t':'\t'};if(!(e in map))throw Error('Line '+n+': invalid escape');v+=map[e]}else v+=c}if(!closed)throw Error('Line '+n+': unterminated string');a.push({k:'str',v});continue}if('+-*/%()'.includes(s[i])){a.push({k:s[i],v:s[i++]});continue}throw Error('Line '+n+': unexpected character '+s[i])}a.push({k:'eof'});return a}
 function calc(t,n){let p=0,peek=()=>t[p],take=k=>{if(peek().k!==k)throw Error('Line '+n+': expected '+k);return t[p++]};function primary(){if(peek().k==='num')return take('num').v;if(peek().k==='('){take('(');let v=add();take(')');return v}throw Error('Line '+n+': expected a number or (')}function unary(){if(peek().k==='+'){take('+');return unary()}if(peek().k==='-'){take('-');return -unary()}return primary()}function mul(){let v=unary();while(['*','/','%'].includes(peek().k)){let op=t[p++].k,b=unary();if((op==='/'||op==='%')&&b===0)throw Error('Line '+n+': division by zero');v=op==='*'?v*b:op==='/'?v/b:v%b}return v}function add(){let v=mul();while(['+','-'].includes(peek().k)){let op=t[p++].k,b=mul();v=op==='+'?v+b:v-b}return v}let v=add();if(peek().k!=='eof')throw Error('Line '+n+': unexpected token '+peek().v);if(!Number.isFinite(v))throw Error('Line '+n+': invalid numeric result');return v}
 function run(){hide();let result=[];try{src.value.split(/\r?\n/).forEach((line,i)=>{let s=line.trim();if(!s||s.startsWith('#'))return;if(!s.startsWith('.l')||(s.length>2&&!/\s/.test(s[2])))throw Error('Line '+(i+1)+': this prototype supports .l only');let body=s.slice(2).trim();if(!body)throw Error('Line '+(i+1)+': expected value after .l');let t=tokenize(body,i+1),v;if(t[0].k==='str'){if(t.length!==2)throw Error('Line '+(i+1)+': text output accepts one string');v=t[0].v}else v=String(calc(t,i+1));result.push(v)});out.textContent=result.join('\n')||'(no output)';count.textContent=result.length+' line(s)';status.textContent='Finished successfully';status.style.color='var(--green)'}catch(e){out.textContent='✖ '+e.message;out.className='output err';count.textContent='Error';status.textContent='Execution error';status.style.color='var(--red)'}if(!out.classList.contains('err'))out.className='output'}
