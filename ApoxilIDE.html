@@ -18,7 +18,7 @@ header{height:54px;display:flex;align-items:center;justify-content:space-between
 .l 10 + 20
 .l (8 + 4) * 3
 .l 100 / 5 - 7</textarea><div class="suggest" id="suggest"></div></div></section>
-<section class="panel"><div class="bar"><span>OUTPUT</span><span id="count">Waiting to run</span></div><div class="output" id="output"><span class="empty">Prototype runner currently executes .l with Text and numeric values. Other syntax entries are suggestions only.</span></div></section>
+<section class="panel"><div class="bar"><span>OUTPUT</span><span id="count">Waiting to run</span></div><div class="output" id="output"><span class="empty">Apolix interpreter · output, variables, loops, conditions and return</span></div></section>
 </main>
 <script>
 const src=document.querySelector('#source'),out=document.querySelector('#output'),status=document.querySelector('#status'),nums=document.querySelector('#nums'),count=document.querySelector('#count'),popup=document.querySelector('#suggest');
@@ -51,7 +51,7 @@ const entries=[
 {key:'var',label:'Text',desc:'Mutable text variable',insert:'var name: Text := "your text"'},
 {key:'var',label:'Real',desc:'Mutable real variable',insert:'var amount: Real := 0.0'},
 {key:'var',label:'Bool',desc:'Mutable boolean variable',insert:'var active: Bool := true'},
-{key:'return',label:'Value',desc:'Return a value from a function',insert:'return value'}
+{key:'return',label:'Value',desc:'Return a value from a function',insert:'return 0'}
 ];let matches=[],active=0;
 function lineNums(){nums.textContent=src.value.split('\n').map((_,i)=>i+1).join('\n')}
 function hide(){popup.classList.remove('show');matches=[]}
@@ -84,9 +84,290 @@ function accept(i){
  src.setRangeText(x.insert,tokenStart,p,'end');
  src.focus();lineNums();hide()
 }
-function tokenize(s,n){let a=[],i=0;while(i<s.length){if(/\s/.test(s[i])){i++;continue}if(/[0-9]/.test(s[i])){let st=i;while(/[0-9_]/.test(s[i]||''))i++;if(s[i]==='.'&&/[0-9]/.test(s[i+1]||'')){i++;while(/[0-9_]/.test(s[i]||''))i++}let raw=s.slice(st,i);if(/^_|_$|__/.test(raw))throw Error('Line '+n+': invalid number');a.push({k:'num',v:Number(raw.replaceAll('_',''))});continue}if(s[i]==='"'){i++;let v='',closed=false;while(i<s.length){let c=s[i++];if(c==='"'){closed=true;break}if(c==='\\'){let e=s[i++],map={'"':'"','\\':'\\','n':'\n','t':'\t'};if(!(e in map))throw Error('Line '+n+': invalid escape');v+=map[e]}else v+=c}if(!closed)throw Error('Line '+n+': unterminated string');a.push({k:'str',v});continue}if('+-*/%()'.includes(s[i])){a.push({k:s[i],v:s[i++]});continue}throw Error('Line '+n+': unexpected character '+s[i])}a.push({k:'eof'});return a}
-function calc(t,n){let p=0,peek=()=>t[p],take=k=>{if(peek().k!==k)throw Error('Line '+n+': expected '+k);return t[p++]};function primary(){if(peek().k==='num')return take('num').v;if(peek().k==='('){take('(');let v=add();take(')');return v}throw Error('Line '+n+': expected a number or (')}function unary(){if(peek().k==='+'){take('+');return unary()}if(peek().k==='-'){take('-');return -unary()}return primary()}function mul(){let v=unary();while(['*','/','%'].includes(peek().k)){let op=t[p++].k,b=unary();if((op==='/'||op==='%')&&b===0)throw Error('Line '+n+': division by zero');v=op==='*'?v*b:op==='/'?v/b:v%b}return v}function add(){let v=mul();while(['+','-'].includes(peek().k)){let op=t[p++].k,b=mul();v=op==='+'?v+b:v-b}return v}let v=add();if(peek().k!=='eof')throw Error('Line '+n+': unexpected token '+peek().v);if(!Number.isFinite(v))throw Error('Line '+n+': invalid numeric result');return v}
-function run(){hide();let result=[];try{src.value.split(/\r?\n/).forEach((line,i)=>{let s=line.trim();if(!s||s.startsWith('#'))return;if(!s.startsWith('.l')||(s.length>2&&!/\s/.test(s[2])))throw Error('Line '+(i+1)+': this prototype supports .l only');let body=s.slice(2).trim();if(!body)throw Error('Line '+(i+1)+': expected value after .l');let t=tokenize(body,i+1),v;if(t[0].k==='str'){if(t.length!==2)throw Error('Line '+(i+1)+': text output accepts one string');v=t[0].v}else v=String(calc(t,i+1));result.push(v)});out.textContent=result.join('\n')||'(no output)';count.textContent=result.length+' line(s)';status.textContent='Finished successfully';status.style.color='var(--green)'}catch(e){out.textContent='✖ '+e.message;out.className='output err';count.textContent='Error';status.textContent='Execution error';status.style.color='var(--red)'}if(!out.classList.contains('err'))out.className='output'}
+function lexApolix(source){
+ const tokens=[];let i=0,line=1;
+ const push=(k,v,ln)=>tokens.push({k,v,line:ln});
+ const fail=(message,ln=line)=>{throw Error('Line '+ln+': '+message)};
+ while(i<source.length){
+  const ch=source[i];
+  if(ch==='\n'){line++;i++;continue}
+  if(/\s/.test(ch)){i++;continue}
+  if(ch==='#'){while(i<source.length&&source[i]!=='\n')i++;continue}
+  const ln=line;
+  if(/[0-9]/.test(ch)){
+   const st=i;
+   while(i<source.length&&/[0-9_]/.test(source[i]))i++;
+   if(source[i]==='.'&&source[i+1]!=='.'&&/[0-9]/.test(source[i+1]||'')){
+    i++;while(i<source.length&&/[0-9_]/.test(source[i]))i++;
+   }
+   const raw=source.slice(st,i);
+   if(/^_|_$|__|\._|_\./.test(raw))fail('Invalid numeric literal '+raw,ln);
+   const value=Number(raw.replace(/_/g,''));
+   if(!Number.isFinite(value))fail('Invalid numeric literal '+raw,ln);
+   push('num',value,ln);continue;
+  }
+  if(ch==='"'){
+   i++;let value='',closed=false;
+   while(i<source.length){
+    const c=source[i++];
+    if(c==='"'){closed=true;break}
+    if(c==='\n')fail('Newline inside a string; use \\n instead',ln);
+    if(c==='\\'){
+     if(i>=source.length)fail('Unfinished string escape',ln);
+     const e=source[i++],map={'"':'"','\\':'\\','n':'\n','t':'\t'};
+     if(!Object.prototype.hasOwnProperty.call(map,e))fail('Unknown string escape \\'+e,ln);
+     value+=map[e];
+    }else value+=c;
+   }
+   if(!closed)fail('Unterminated text string',ln);
+   push('str',value,ln);continue;
+  }
+  if(ch==='.'&&/[A-Za-z]/.test(source[i+1]||'')){
+   push('cmd',source.slice(i,i+2).toLowerCase(),ln);i+=2;continue;
+  }
+  if(/[A-Za-z_]/.test(ch)){
+   const st=i++;while(i<source.length&&/[A-Za-z0-9_]/.test(source[i]))i++;
+   push('id',source.slice(st,i),ln);continue;
+  }
+  const two=source.slice(i,i+2);
+  if([':=','==','!=','<=','>=','&&','||','..'].includes(two)){
+   push(two,two,ln);i+=2;continue;
+  }
+  if('+-*/%(){}:,;<>!'.includes(ch)){push(ch,ch,ln);i++;continue}
+  fail('Unexpected character '+ch,ln);
+ }
+ tokens.push({k:'eof',v:'',line});
+ return tokens;
+}
+function parseApolix(tokens){
+ let p=0;
+ const peek=()=>tokens[p];
+ const is=k=>peek().k===k;
+ const match=k=>{if(is(k)){p++;return true}return false};
+ const take=(k,expected)=>{if(!is(k))throw Error('Line '+peek().line+': expected '+(expected||k)+', found '+(peek().v||'end of input'));return tokens[p++]};
+ const identifier=()=>take('id','an identifier').v;
+ function parseProgram(){const body=parseStatements('eof');take('eof');return body}
+ function parseStatements(end){
+  const body=[];
+  while(!is(end)&&!is('eof')){
+   if(match(';'))continue;
+   const before=p;body.push(parseStatement());
+   if(p===before)throw Error('Line '+peek().line+': parser could not advance');
+   match(';');
+  }
+  return body;
+ }
+ function parseBlock(){
+  take('{','{ to start a block');
+  const body=parseStatements('}');
+  take('}','} to close a block');
+  return body;
+ }
+ function parseDeclaration(kind,line){
+  const name=identifier();take(':',': after variable name');
+  const type=identifier();
+  if(!['Int','Real','Text','Bool'].includes(type))throw Error('Line '+line+': unknown type '+type);
+  take(':=',' := before the initial value');
+  return {t:'declare',kind,name,type,value:parseExpression(),line};
+ }
+ function parseStatement(){
+  const t=peek(),line=t.line;
+  if(t.k==='cmd'){
+   p++;
+   if(t.v==='.l')return {t:'print',value:parseExpression(),line};
+   if(t.v==='.v')return parseDeclaration('var',line);
+   if(t.v==='.c')return parseDeclaration('const',line);
+   if(t.v==='.w')return {t:'while',test:parseExpression(),body:parseBlock(),line};
+   if(t.v==='.r')return {t:'repeat',count:parseExpression(),body:parseBlock(),line};
+   if(t.v==='.e')throw Error('Line '+line+': .e must follow a when block');
+   throw Error('Line '+line+': unsupported command '+t.v);
+  }
+  if(t.k==='id'){
+   if(t.v==='for'){
+    p++;const name=identifier();take('id','in');if(tokens[p-1].v!=='in')throw Error('Line '+peek().line+': expected in after loop variable');
+    const from=parseExpression();take('..','.. in range');const to=parseExpression();
+    return {t:'for',name,from,to,body:parseBlock(),line};
+   }
+   if(t.v==='while'){p++;return {t:'while',test:parseExpression(),body:parseBlock(),line}}
+   if(t.v==='loop'){p++;return {t:'repeat',count:parseExpression(),body:parseBlock(),line}}
+   if(t.v==='when'){
+    p++;const test=parseExpression(),yes=parseBlock();let no=null;
+    if(is('cmd')&&peek().v==='.e'){p++;no=parseBlock()}
+    else if(is('id')&&peek().v==='else'){p++;no=parseBlock()}
+    return {t:'when',test,yes,no,line};
+   }
+   if(t.v==='let'||t.v==='var'){p++;return parseDeclaration(t.v==='let'?'const':'var',line)}
+   if(t.v==='out'){
+    p++;take('(','( after out');const value=parseExpression();take(')',' ) after output value');
+    return {t:'print',value,line};
+   }
+   if(t.v==='return'){p++;return {t:'return',value:is('}')||is('eof')?{t:'literal',value:null,line}:parseExpression(),line}}
+   if(t.v==='else')throw Error('Line '+line+': else must follow a when block');
+   if(tokens[p+1]&&tokens[p+1].k===':='){
+    const name=t.v;p+=2;return {t:'assign',name,value:parseExpression(),line};
+   }
+  }
+  return {t:'expression',value:parseExpression(),line};
+ }
+ function parseExpression(){return parseOr()}
+ function binary(next,ops){
+  return function(){
+   let left=next();
+   while(ops.includes(peek().k)){
+    const op=tokens[p++].k,right=next();left={t:'binary',op,left,right,line:left.line||peek().line};
+   }
+   return left;
+  }
+ }
+ const parseOr=binary(function(){return parseAnd()},['or','||']);
+ const parseAnd=binary(function(){return parseEquality()},['and','&&']);
+ const parseEquality=binary(function(){return parseCompare()},['==','!=']);
+ const parseCompare=binary(function(){return parseTerm()},['<','<=','>','>=']);
+ const parseTerm=binary(function(){return parseFactor()},['+','-']);
+ const parseFactor=binary(function(){return parseUnary()},['*','/','%']);
+ function parseUnary(){
+  if(match('!'))return {t:'unary',op:'!',value:parseUnary(),line:tokens[p-1].line};
+  if(is('id')&&peek().v==='not'){p++;return {t:'unary',op:'not',value:parseUnary(),line:tokens[p-1].line}}
+  if(match('-'))return {t:'unary',op:'-',value:parseUnary(),line:tokens[p-1].line};
+  if(match('+'))return {t:'unary',op:'+',value:parseUnary(),line:tokens[p-1].line};
+  return parsePrimary();
+ }
+ function parsePrimary(){
+  const t=peek();
+  if(match('num')||match('str'))return {t:'literal',value:t.v,line:t.line};
+  if(match('(')){const value=parseExpression();take(')',' ) to close expression');return value}
+  if(match('id')){
+   if(t.v==='true')return {t:'literal',value:true,line:t.line};
+   if(t.v==='false')return {t:'literal',value:false,line:t.line};
+   return {t:'variable',name:t.v,line:t.line};
+  }
+  throw Error('Line '+t.line+': expected a value or expression, found '+(t.v||'end of input'));
+ }
+ return parseProgram();
+}
+function runApolix(source){
+ const output=[];let steps=0,returned=false,returnValue=null;
+ const MAX_STEPS=50000,MAX_ITERATIONS=10000;
+ const root={values:new Map(),parent:null};
+ const fail=(line,message)=>{throw Error('Line '+line+': '+message)};
+ const tick=line=>{if(++steps>MAX_STEPS)fail(line,'Execution limit reached; check for an endless loop')};
+ const child=parent=>({values:new Map(),parent});
+ function findCell(env,name,line){
+  for(let e=env;e;e=e.parent)if(e.values.has(name))return e.values.get(name);
+  fail(line,'Unknown variable '+name);
+ }
+ function display(value){return value===null?'Unit':typeof value==='boolean'?(value?'true':'false'):String(value)}
+ function checkType(type,value,line){
+  const ok=type==='Int'?typeof value==='number'&&Number.isInteger(value):
+   type==='Real'?typeof value==='number'&&Number.isFinite(value):
+   type==='Text'?typeof value==='string':type==='Bool'?typeof value==='boolean':false;
+  if(!ok)fail(line,'Expected '+type+' value, received '+(value===null?'Unit':typeof value));
+  return value;
+ }
+ function evaluate(node,env){
+  if(node.t==='literal')return node.value;
+  if(node.t==='variable')return findCell(env,node.name,node.line).value;
+  if(node.t==='unary'){
+   const v=evaluate(node.value,env);
+   if(node.op==='! '||node.op==='not'||node.op==='!'){if(typeof v!=='boolean')fail(node.line,'Logical NOT requires Bool');return !v}
+   if(typeof v!=='number')fail(node.line,'Numeric unary operator requires a number');
+   return node.op==='-'?-v:v;
+  }
+  if(node.t==='binary'){
+   const a=evaluate(node.left,env);
+   if(node.op==='and'||node.op==='&&'){if(typeof a!=='boolean')fail(node.line,'AND requires Bool values');return a&&Boolean(evaluate(node.right,env))}
+   if(node.op==='or'||node.op==='||'){if(typeof a!=='boolean')fail(node.line,'OR requires Bool values');return a||Boolean(evaluate(node.right,env))}
+   const b=evaluate(node.right,env);
+   if(node.op==='==')return a===b;
+   if(node.op==='!=')return a!==b;
+   if(['<','<=','>','>='].includes(node.op)){
+    if(typeof a!==typeof b||!['number','string'].includes(typeof a))fail(node.line,'Comparison requires two numbers or two text values of the same type');
+    if(node.op==='<')return a<b;if(node.op==='<=')return a<=b;if(node.op==='>')return a>b;return a>=b;
+   }
+   let value;
+   if(node.op==='+'&&(typeof a==='string'||typeof b==='string'))value=display(a)+display(b);
+   else{
+    if(typeof a!=='number'||typeof b!=='number')fail(node.line,'Arithmetic requires numeric values');
+    if((node.op==='/'||node.op==='%')&&b===0)fail(node.line,'Division by zero');
+    value=node.op==='+'?a+b:node.op==='-'?a-b:node.op==='*'?a*b:node.op==='/'?a/b:a%b;
+   }
+   if(typeof value==='number'&&!Number.isFinite(value))fail(node.line,'Numeric result is not finite');
+   return value;
+  }
+  fail(node.line,'Invalid expression');
+ }
+ function declare(env,name,type,value,mutable,line){
+  if(env.values.has(name))fail(line,'Variable '+name+' is already declared in this scope');
+  checkType(type,value,line);
+  env.values.set(name,{value,type,mutable});
+ }
+ function executeBlock(body,parent){executeStatements(body,child(parent))}
+ function executeStatements(body,env){
+  for(const s of body){
+   if(returned)return;
+   tick(s.line);
+   if(s.t==='print'){output.push(display(evaluate(s.value,env)));continue}
+   if(s.t==='declare'){declare(env,s.name,s.type,evaluate(s.value,env),s.kind==='var',s.line);continue}
+   if(s.t==='assign'){
+    const cell=findCell(env,s.name,s.line);
+    if(!cell.mutable)fail(s.line,'Cannot change immutable value '+s.name);
+    const value=evaluate(s.value,env);checkType(cell.type,value,s.line);cell.value=value;continue;
+   }
+   if(s.t==='expression'){evaluate(s.value,env);continue}
+   if(s.t==='return'){returnValue=evaluate(s.value,env);returned=true;return}
+   if(s.t==='when'){
+    const condition=evaluate(s.test,env);
+    if(typeof condition!=='boolean')fail(s.line,'when condition must be Bool');
+    if(condition)executeBlock(s.yes,env);else if(s.no)executeBlock(s.no,env);
+    continue;
+   }
+   if(s.t==='for'){
+    const from=evaluate(s.from,env),to=evaluate(s.to,env);
+    if(!Number.isInteger(from)||!Number.isInteger(to))fail(s.line,'for range limits must be integers');
+    if(to-from>MAX_ITERATIONS)fail(s.line,'for loop exceeds the '+MAX_ITERATIONS+' iteration limit');
+    const loopEnv=child(env);declare(loopEnv,s.name,'Int',from,true,s.line);
+    for(let i=from;i<to&&!returned;i++){
+     tick(s.line);loopEnv.values.get(s.name).value=i;executeBlock(s.body,loopEnv);
+    }
+    continue;
+   }
+   if(s.t==='repeat'){
+    const times=evaluate(s.count,env);
+    if(!Number.isInteger(times)||times<0)fail(s.line,'repeat count must be a non-negative integer');
+    if(times>MAX_ITERATIONS)fail(s.line,'repeat count exceeds the '+MAX_ITERATIONS+' iteration limit');
+    for(let i=0;i<times&&!returned;i++){tick(s.line);executeBlock(s.body,env)}
+    continue;
+   }
+   if(s.t==='while'){
+    let iterations=0;
+    while(!returned){
+     const condition=evaluate(s.test,env);
+     if(typeof condition!=='boolean')fail(s.line,'while condition must be Bool');
+     if(!condition)break;
+     if(++iterations>MAX_ITERATIONS)fail(s.line,'while loop exceeded the '+MAX_ITERATIONS+' iteration limit');
+     tick(s.line);executeBlock(s.body,env);
+    }
+    continue;
+   }
+   fail(s.line,'Unsupported statement');
+  }
+ }
+ try{
+  const ast=parseApolix(lexApolix(source));
+  executeStatements(ast,root);
+  if(returned)output.push('Returned: '+display(returnValue));
+  return {ok:true,output,count:output.length,returned};
+ }catch(error){return {ok:false,error:error&&error.message?error.message:String(error),output,count:output.length}}
+}
+function run(){
+ hide();
+ const result=runApolix(src.value);
+ out.textContent=result.ok?(result.output.join('\n')||'(no output)'):'✖ '+result.error;
+ out.className=result.ok?'output':'output err';
+ count.textContent=result.ok?result.count+' output line(s)':'Error';
+ status.textContent=result.ok?'Executed successfully':'Execution error';
+ status.style.color=result.ok?'var(--green)':'var(--red)';
+}
 document.querySelector('#run').onclick=run;document.querySelector('#clear').onclick=()=>{out.textContent='';out.className='output';count.textContent='Waiting to run';status.textContent='Ready';status.style.color='var(--muted)'};
 src.addEventListener('input',()=>{lineNums();suggest()});src.addEventListener('scroll',()=>nums.scrollTop=src.scrollTop);src.addEventListener('click',suggest);src.addEventListener('keyup',e=>{if(!['ArrowUp','ArrowDown','Enter','Tab','Escape'].includes(e.key))suggest()});
 src.addEventListener('keydown',e=>{if(popup.classList.contains('show')){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();active=(active+(e.key==='ArrowDown'?1:matches.length-1))%matches.length;[...popup.children].forEach((el,i)=>el.classList.toggle('active',i===active));return}if(e.key==='Tab'||e.key==='Enter'){e.preventDefault();accept(active);return}if(e.key==='Escape'){hide();return}}if(e.key==='Tab'){e.preventDefault();src.setRangeText('    ',src.selectionStart,src.selectionEnd,'end');lineNums()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}});
